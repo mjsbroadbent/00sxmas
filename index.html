@@ -5,29 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The 00s Christmas Marathon</title>
 <meta name="description" content="48 hours of 2000s Christmas movies: trash, horror, crime and classics.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Creepster&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --night:#07111f; --night2:#0d1f35; --card:rgba(16,32,54,.78); --line:rgba(255,255,255,.09);
-  --snow:#f4f8ff; --muted:#9fb3c8; --red:#d7263d; --green:#2f9e62; --gold:#f2c14e; --ice:#9ad0ff;
-}
+:root{--night:#07111f;--night2:#0d1f35;--card:rgba(16,32,54,.8);--line:rgba(255,255,255,.09);--snow:#f4f8ff;--muted:#9fb3c8;--red:#d7263d;--green:#2f9e62;--gold:#f2c14e;--ice:#9ad0ff}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;background:var(--night)}
+html{background:var(--night)}
 body{margin:0;background:radial-gradient(ellipse at top,#16365c 0%,var(--night2) 35%,var(--night) 75%) fixed;color:var(--snow);font-family:Inter,system-ui,sans-serif;line-height:1.5;min-height:100vh}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:50}
 main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 18px 80px}
-a{color:inherit}
 
-/* hero */
-.hero{text-align:center;padding:70px 10px 30px}
+.hero{text-align:center;padding:64px 10px 20px}
 .hero .kicker{letter-spacing:.35em;text-transform:uppercase;font-size:.8rem;color:var(--ice)}
-.hero h1{font-family:"Mountains of Christmas",cursive;font-size:clamp(3rem,10vw,6.5rem);line-height:1;margin:.15em 0 .1em;
-  background:linear-gradient(180deg,#fff 0%,#ffe9a8 55%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  text-shadow:0 0 40px rgba(242,193,78,.25)}
-.hero .sub{font-size:1.15rem;color:var(--muted);max-width:640px;margin:0 auto}
-.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:28px 0 10px}
+.hero h1{font-family:"Mountains of Christmas",cursive;font-size:clamp(3rem,10vw,6.5rem);line-height:1;margin:.15em 0 .1em;background:linear-gradient(180deg,#fff 0%,#ffe9a8 55%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:1.15rem;color:var(--muted);max-width:620px;margin:0 auto}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 6px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 18px;min-width:120px}
 .stat b{display:block;font-size:1.6rem;font-weight:800}
 .stat span{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
@@ -38,65 +32,45 @@ a{color:inherit}
   radial-gradient(circle at 70px 18px,var(--ice) 5px,transparent 6px) 0 0/80px 26px;animation:twinkle 1.6s steps(2) infinite}
 @keyframes twinkle{50%{filter:brightness(.45)}}
 
-/* now playing */
-#now{display:none;margin:26px auto 0;max-width:640px;background:linear-gradient(90deg,rgba(215,38,61,.25),rgba(47,158,98,.25));border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px 18px;text-align:center}
-#now .lab{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
-#now .t{font-size:1.3rem;font-weight:800}
-#now .n{color:var(--muted);font-size:.9rem}
+h2.sec{font-family:"Mountains of Christmas",cursive;font-size:2.5rem;margin:0;text-align:center;line-height:1.1}
+p.secsub{text-align:center;color:var(--muted);margin:4px 0 20px}
 
-/* nav */
-nav{position:sticky;top:0;z-index:40;display:flex;gap:6px;overflow-x:auto;padding:10px 4px;margin:20px -4px 10px;background:linear-gradient(var(--night) 70%,transparent);scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav a{flex:none;text-decoration:none;font-size:.85rem;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
-nav a:hover{border-color:var(--gold)}
-
-/* blocks */
-.block{margin-top:46px;scroll-margin-top:70px}
-.block>header{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding-bottom:12px;border-bottom:2px dashed rgba(255,255,255,.15)}
-.bicon{font-size:2rem}
-.block h2{font-family:"Mountains of Christmas",cursive;font-size:2.2rem;margin:0;line-height:1;color:#fff}
-.block header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
-.bstart{margin-left:auto;flex:none;font-size:.85rem;color:var(--gold);font-weight:600}
-#b0 h2,#b3 h2{font-family:Creepster,cursive;letter-spacing:.04em;color:#ff5c6c}
-
-.film{display:grid;grid-template-columns:92px 1fr 170px;gap:16px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0;backdrop-filter:blur(3px);transition:transform .15s,border-color .15s}
-.film:hover{transform:translateY(-2px);border-color:rgba(242,193,78,.5)}
-.film.playing{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.35),0 0 30px rgba(242,193,78,.2)}
-.film.done{opacity:.55}
-.when{text-align:center;background:rgba(255,255,255,.05);border-radius:12px;padding:8px 4px}
-.when .day{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.15em;color:var(--ice)}
-.when .time{font-weight:800;font-size:1.02rem}
-.film h3{margin:0;font-size:1.15rem;line-height:1.25}
-.botw{display:inline-block;vertical-align:middle;font-size:.68rem;font-weight:800;letter-spacing:.05em;background:var(--gold);color:#1a1200;border-radius:6px;padding:2px 6px;margin-left:6px}
-.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted);margin:4px 0 6px}
-.meta .lb{color:#00e054}
-.why{margin:0;font-size:.95rem;color:#dbe6f2}
-.level{text-decoration:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:2px}
-.flakes{font-size:1.15rem;letter-spacing:1px;white-space:nowrap}
+#levels{margin-top:40px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
+.lvl{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.lvl h3{margin:0;font-size:1.08rem}
+.lvl h3 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);font-size:.9rem;margin-right:8px}
+.lvl:last-child h3 .n{background:var(--gold);color:#1a1200}
+.lvl p{margin:2px 0 0;color:#dbe6f2}
+.flakes{font-size:1.1rem;letter-spacing:1px;white-space:nowrap}
 .flakes .on{color:#fff;text-shadow:0 0 8px var(--ice)}
 .flakes .off{color:rgba(255,255,255,.15)}
-.lvnum{white-space:nowrap;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ice);font-weight:600}
-.lvname{font-size:.8rem;color:var(--muted);font-style:italic}
-
-/* levels */
-#levels{margin-top:70px;scroll-margin-top:70px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
-#levels>h2{font-family:"Mountains of Christmas",cursive;font-size:2.6rem;margin:0;text-align:center}
-#levels>p{text-align:center;color:var(--muted);margin:4px 0 22px}
-.lvl{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
-.lvl h3{margin:0;font-size:1.1rem}
-.lvl h3 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);font-size:.9rem;margin-right:6px}
-.lvl:nth-of-type(6) h3 .n{background:var(--gold);color:#1a1200}
-.lvl p{margin:2px 0 0;color:#dbe6f2}
 .flakes.big{font-size:1.5rem;text-align:center}
 
+#lineup{margin-top:60px}
+.film{position:relative;display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;color:inherit;text-decoration:none;backdrop-filter:blur(3px);transition:transform .15s,border-color .15s,box-shadow .15s}
+a.film:hover{transform:translateY(-2px);border-color:rgba(242,193,78,.6);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+a.film:hover h3{color:var(--gold)}
+a.film::after{content:"Letterboxd ↗";position:absolute;top:14px;right:16px;font-size:.72rem;font-weight:600;color:#00e054;opacity:0;transition:opacity .15s}
+a.film:hover::after{opacity:1}
+.num{position:absolute;top:8px;left:8px;z-index:2;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:rgba(7,17,31,.85);border:1px solid rgba(255,255,255,.2);font-size:.78rem;font-weight:800;display:grid;place-items:center}
+.poster{width:96px;height:144px;object-fit:cover;border-radius:10px;background:#1b2c44;box-shadow:0 4px 14px rgba(0,0,0,.45);display:block}
+.film h3{margin:2px 0 0;font-size:1.2rem;line-height:1.25;padding-right:90px;transition:color .15s}
+.botw{display:inline-block;vertical-align:middle;font-size:.68rem;font-weight:800;letter-spacing:.05em;background:var(--gold);color:#1a1200;border-radius:6px;padding:2px 6px;margin-left:6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem;color:var(--muted);margin:4px 0 6px}
+.meta .lb{color:#00e054}
+.why{margin:0 0 10px;font-size:.96rem;color:#dbe6f2}
+.level{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.lvnum{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ice);font-weight:600;white-space:nowrap}
+.lvname{font-size:.84rem;color:var(--muted);font-style:italic}
+
 footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
-footer .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-bottom:10px}
 
 @media (max-width:640px){
-  .film{grid-template-columns:70px 1fr;gap:12px}
-  .level{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;text-align:left;border-top:1px solid var(--line);padding-top:8px}
-  .bstart{display:none}
-  .lvl{grid-template-columns:1fr}
+  .film{grid-template-columns:78px 1fr;gap:12px}
+  .poster{width:78px;height:117px}
+  .film h3{padding-right:0;font-size:1.08rem}
+  a.film::after{display:none}
+  .lvl{grid-template-columns:1fr;gap:4px}
   .flakes.big{text-align:left}
 }
 @media (prefers-reduced-motion:reduce){#snow{display:none}.lights{animation:none}}
@@ -106,330 +80,359 @@ footer .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;m
 <canvas id="snow"></canvas>
 <main>
   <section class="hero">
-    <div class="kicker">Dec 18 – 20 · 48 hours · 2000 – 2009</div>
+    <div class="kicker">48 hours · 2000 – 2009</div>
     <h1>The 00s Christmas Marathon</h1>
-    <p class="sub">Trash, horror, crime and the classics that earned a pass. Starts Friday at 10 PM and finishes when Elf does.</p>
+    <p class="sub">Trash, horror, crime and the classics that earned a pass.</p>
     <div class="stats">
       <div class="stat"><b>28</b><span>Films</span></div>
       <div class="stat"><b>3</b><span>TV episodes</span></div>
       <div class="stat"><b>48h</b><span>Runtime</span></div>
-      <div class="stat"><b>2</b><span>Nights</span></div>
     </div>
-    <div id="now"><div class="lab" id="nowlab">Now playing</div><div class="t" id="nowt"></div><div class="n" id="nown"></div></div>
     <div class="lights"></div>
   </section>
 
-  <nav><a href="#b0">🗑️ Worst of the Worst</a><a href="#b1">📺 TV Classics</a><a href="#b2">🔫 Dark Comedy &amp; Crime</a><a href="#b3">🔪 Horror</a><a href="#b4">🎄 Sunday Classics</a><a href="#b5">❤️ Romance</a><a href="#b6">⭐ Finale</a><a href="#levels">❄ Christmas Levels</a></nav>
-
-  <section class="block" id="b0">
-  <header><span class="bicon">🗑️</span><div><h2>Night 1: Worst of the Worst</h2><p>Friday night into Saturday. The trash comes first, while everyone&#x27;s still awake enough to heckle it.</p></div><span class="bstart">Fri 10:00 PM</span></header>
-  <article class="film" data-start="2026-12-18T22:00:00-08:00" data-end="2026-12-18T23:09:00-08:00">
-  <div class="when"><span class="day">Fri</span><span class="time">10:00 PM</span></div>
-  <div class="info">
-    <h3>Johnson Family Christmas Dinner <span class="botw" title="Featured on Best of the Worst">★ BotW</span></h3>
-    <div class="meta"><span>2008</span><span>69 min</span><span class="lb" title="Letterboxd average">Letterboxd Not enough ratings</span></div>
-    <p class="why">Best of the Worst pick (2016 Christmas ep). Obscure direct-to-video trash.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 4: Christmas is probably in the title"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></a>
-</article><article class="film" data-start="2026-12-18T23:19:00-08:00" data-end="2026-12-19T00:44:00-08:00">
-  <div class="when"><span class="day">Fri</span><span class="time">11:19 PM</span></div>
-  <div class="info">
-    <h3>Two Front Teeth <span class="botw" title="Featured on Best of the Worst">★ BotW</span></h3>
-    <div class="meta"><span>2006</span><span>85 min</span><span class="lb" title="Letterboxd average">Letterboxd 2.93</span></div>
-    <p class="why">Best of the Worst pick (2018 &#x27;Christmas or Cats&#x27;). No-budget Christmas horror spoof.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 5: Santa is real"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></a>
-</article><article class="film" data-start="2026-12-19T00:54:00-08:00" data-end="2026-12-19T02:17:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">12:54 AM</span></div>
-  <div class="info">
-    <h3>Christmas Vacation 2: Cousin Eddie&#x27;s Island Adventure <span class="botw" title="Featured on Best of the Worst">★ BotW</span></h3>
-    <div class="meta"><span>2003</span><span>83 min</span><span class="lb" title="Letterboxd average">Letterboxd 1.47</span></div>
-    <p class="why">Best of the Worst pick (first Christmas ep). Infamously awful TV sequel.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 3: Pervasive decking of halls"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></a>
-</article><article class="film" data-start="2026-12-19T02:27:00-08:00" data-end="2026-12-19T03:51:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">2:27 AM</span></div>
-  <div class="info">
-    <h3>Home Alone 4</h3>
-    <div class="meta"><span>2002</span><span>84 min</span><span class="lb" title="Letterboxd average">Letterboxd 1.33</span></div>
-    <p class="why">The franchise hitting rock bottom on TV. Fun-bad.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 3: Pervasive decking of halls"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></a>
-</article><article class="film" data-start="2026-12-19T04:01:00-08:00" data-end="2026-12-19T05:23:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">4:01 AM</span></div>
-  <div class="info">
-    <h3>Christmas on Mars</h3>
-    <div class="meta"><span>2008</span><span>82 min</span><span class="lb" title="Letterboxd average">Letterboxd 3.15</span></div>
-    <p class="why">The Flaming Lips&#x27; no-budget psychedelic sci-fi about the first Christmas on a Mars colony. Ideal 4 AM viewing.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 4: Christmas is probably in the title"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></a>
-</article><article class="film" data-start="2026-12-19T05:33:00-08:00" data-end="2026-12-19T06:49:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">5:33 AM</span></div>
-  <div class="info">
-    <h3>Eight Crazy Nights</h3>
-    <div class="meta"><span>2002</span><span>76 min</span><span class="lb" title="Letterboxd average">Letterboxd 2.42</span></div>
-    <p class="why">Crude Adam Sandler animation; properly awful. Hanukkah, not Christmas.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 2: At least they&#x27;re drinking eggnog"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></a>
-</article><article class="film" data-start="2026-12-19T06:59:00-08:00" data-end="2026-12-19T08:38:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">6:59 AM</span></div>
-  <div class="info">
-    <h3>Christmas with the Kranks</h3>
-    <div class="meta"><span>2004</span><span>99 min</span><span class="lb" title="Letterboxd average">Letterboxd 2.89</span></div>
-    <p class="why">Regularly named one of the worst Christmas movies. Tim Allen being bullied by his neighbours.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 4: Christmas is probably in the title"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></a>
-</article><article class="film" data-start="2026-12-19T08:48:00-08:00" data-end="2026-12-19T10:19:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">8:48 AM</span></div>
-  <div class="info">
-    <h3>Surviving Christmas</h3>
-    <div class="meta"><span>2004</span><span>91 min</span><span class="lb" title="Letterboxd average">Letterboxd 2.55</span></div>
-    <p class="why">Ben Affleck rents a family for Christmas. Baffling in a fun way.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 4: Christmas is probably in the title"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></a>
-</article><article class="film" data-start="2026-12-19T10:29:00-08:00" data-end="2026-12-19T12:01:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">10:29 AM</span></div>
-  <div class="info">
-    <h3>The Santa Clause 3: The Escape Clause</h3>
-    <div class="meta"><span>2006</span><span>92 min</span><span class="lb" title="Letterboxd average">Letterboxd 2.42</span></div>
-    <p class="why">Martin Short as Jack Frost is the fun-bad highlight.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 5: Santa is real"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></a>
-</article>
-</section>
-<section class="block" id="b1">
-  <header><span class="bicon">📺</span><div><h2>TV Classics</h2><p>A palate cleanser: three era-defining Christmas episodes.</p></div><span class="bstart">Sat 12:11 PM</span></header>
-  <article class="film" data-start="2026-12-19T12:11:00-08:00" data-end="2026-12-19T12:33:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">12:11 PM</span></div>
-  <div class="info">
-    <h3>Friends – The One with the Holiday Armadillo</h3>
-    <div class="meta"><span>2000</span><span>22 min</span><span class="lb" title="Letterboxd average">Letterboxd TV episode</span></div>
-    <p class="why">The defining sitcom Christmas episode of the decade.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 4: Christmas is probably in the title"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></a>
-</article><article class="film" data-start="2026-12-19T12:36:00-08:00" data-end="2026-12-19T13:20:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">12:36 PM</span></div>
-  <div class="info">
-    <h3>The O.C. – The Best Chrismukkah Ever</h3>
-    <div class="meta"><span>2003</span><span>44 min</span><span class="lb" title="Letterboxd average">Letterboxd TV episode</span></div>
-    <p class="why">Coined &#x27;Chrismukkah&#x27; and set off a pop-culture trend.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 4: Christmas is probably in the title"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></a>
-</article><article class="film" data-start="2026-12-19T13:23:00-08:00" data-end="2026-12-19T13:45:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">1:23 PM</span></div>
-  <div class="info">
-    <h3>The Office – Christmas Party</h3>
-    <div class="meta"><span>2005</span><span>22 min</span><span class="lb" title="Letterboxd average">Letterboxd TV episode</span></div>
-    <p class="why">Yankee Swap. The episode that made The Office&#x27;s Christmas eps a tradition.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 4: Christmas is probably in the title"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></a>
-</article>
-</section>
-<section class="block" id="b2">
-  <header><span class="bicon">🔫</span><div><h2>Dark Comedy &amp; Crime</h2><p>Christmas for people who don&#x27;t like Christmas.</p></div><span class="bstart">Sat 1:48 PM</span></header>
-  <article class="film" data-start="2026-12-19T13:48:00-08:00" data-end="2026-12-19T15:20:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">1:48 PM</span></div>
-  <div class="info">
-    <h3>Bad Santa</h3>
-    <div class="meta"><span>2003</span><span>92 min</span><span class="lb" title="Letterboxd average">Letterboxd 3.19</span></div>
-    <p class="why">The definitive anti-Christmas comedy of the decade.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 4: Christmas is probably in the title"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></a>
-</article><article class="film" data-start="2026-12-19T15:30:00-08:00" data-end="2026-12-19T16:58:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">3:30 PM</span></div>
-  <div class="info">
-    <h3>The Ice Harvest</h3>
-    <div class="meta"><span>2005</span><span>88 min</span><span class="lb" title="Letterboxd average">Letterboxd 3.13</span></div>
-    <p class="why">Underrated Christmas Eve noir with Cusack and Billy Bob Thornton.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 2: At least they&#x27;re drinking eggnog"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></a>
-</article><article class="film" data-start="2026-12-19T17:08:00-08:00" data-end="2026-12-19T18:51:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">5:08 PM</span></div>
-  <div class="info">
-    <h3>Kiss Kiss Bang Bang</h3>
-    <div class="meta"><span>2005</span><span>103 min</span><span class="lb" title="Letterboxd average">Letterboxd 3.73</span></div>
-    <p class="why">Shane Black&#x27;s Christmas-in-LA noir. A modern classic.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 2: At least they&#x27;re drinking eggnog"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></a>
-</article><article class="film" data-start="2026-12-19T19:01:00-08:00" data-end="2026-12-19T20:49:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">7:01 PM</span></div>
-  <div class="info">
-    <h3>In Bruges</h3>
-    <div class="meta"><span>2008</span><span>108 min</span><span class="lb" title="Letterboxd average">Letterboxd 4.13</span></div>
-    <p class="why">Highest-rated film here. Hitmen hiding out in Bruges at Christmas.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 2: At least they&#x27;re drinking eggnog"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></a>
-</article><article class="film" data-start="2026-12-19T20:59:00-08:00" data-end="2026-12-19T22:43:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">8:59 PM</span></div>
-  <div class="info">
-    <h3>Reindeer Games</h3>
-    <div class="meta"><span>2000</span><span>104 min</span><span class="lb" title="Letterboxd average">Letterboxd 2.73</span></div>
-    <p class="why">Dumb, fun Christmas casino heist with robbers in Santa suits.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 3: Pervasive decking of halls"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></a>
-</article>
-</section>
-<section class="block" id="b3">
-  <header><span class="bicon">🔪</span><div><h2>Night 2: Horror</h2><p>Saturday night. Trash early, the genuinely creepy ones before dawn.</p></div><span class="bstart">Sat 10:53 PM</span></header>
-  <article class="film" data-start="2026-12-19T22:53:00-08:00" data-end="2026-12-19T23:09:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">10:53 PM</span></div>
-  <div class="info">
-    <h3>Treevenge (short)</h3>
-    <div class="meta"><span>2008</span><span>16 min</span><span class="lb" title="Letterboxd average">Letterboxd 3.57</span></div>
-    <p class="why">Gory short where Christmas trees take revenge. A good opener.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 4: Christmas is probably in the title"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></a>
-</article><article class="film" data-start="2026-12-19T23:12:00-08:00" data-end="2026-12-20T00:37:00-08:00">
-  <div class="when"><span class="day">Sat</span><span class="time">11:12 PM</span></div>
-  <div class="info">
-    <h3>Santa&#x27;s Slay</h3>
-    <div class="meta"><span>2005</span><span>85 min</span><span class="lb" title="Letterboxd average">Letterboxd 2.71</span></div>
-    <p class="why">Bill Goldberg as a demon Santa. Peak Christmas trash.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 5: Santa is real"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></a>
-</article><article class="film" data-start="2026-12-20T00:47:00-08:00" data-end="2026-12-20T02:18:00-08:00">
-  <div class="when"><span class="day">Sun</span><span class="time">12:47 AM</span></div>
-  <div class="info">
-    <h3>Jack Frost 2: Revenge of the Mutant Killer Snowman</h3>
-    <div class="meta"><span>2000</span><span>91 min</span><span class="lb" title="Letterboxd average">Letterboxd 2.07</span></div>
-    <p class="why">Killer snowman on a tropical island. Exactly the right trash.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 2: At least they&#x27;re drinking eggnog"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></a>
-</article><article class="film" data-start="2026-12-20T02:28:00-08:00" data-end="2026-12-20T03:51:00-08:00">
-  <div class="when"><span class="day">Sun</span><span class="time">2:28 AM</span></div>
-  <div class="info">
-    <h3>Silent Night, Zombie Night</h3>
-    <div class="meta"><span>2009</span><span>83 min</span><span class="lb" title="Letterboxd average">Letterboxd 2.64</span></div>
-    <p class="why">Micro-budget Christmas zombies.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 2: At least they&#x27;re drinking eggnog"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></a>
-</article><article class="film" data-start="2026-12-20T04:01:00-08:00" data-end="2026-12-20T05:33:00-08:00">
-  <div class="when"><span class="day">Sun</span><span class="time">4:01 AM</span></div>
-  <div class="info">
-    <h3>Black Christmas</h3>
-    <div class="meta"><span>2006</span><span>92 min</span><span class="lb" title="Letterboxd average">Letterboxd 2.63</span></div>
-    <p class="why">Gory, hated remake. Fun-bad.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 3: Pervasive decking of halls"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></a>
-</article><article class="film" data-start="2026-12-20T05:43:00-08:00" data-end="2026-12-20T07:21:00-08:00">
-  <div class="when"><span class="day">Sun</span><span class="time">5:43 AM</span></div>
-  <div class="info">
-    <h3>P2</h3>
-    <div class="meta"><span>2007</span><span>98 min</span><span class="lb" title="Letterboxd average">Letterboxd 2.96</span></div>
-    <p class="why">Woman trapped in an office parking garage on Christmas Eve.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 3: Pervasive decking of halls"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></a>
-</article><article class="film" data-start="2026-12-20T07:31:00-08:00" data-end="2026-12-20T08:54:00-08:00">
-  <div class="when"><span class="day">Sun</span><span class="time">7:31 AM</span></div>
-  <div class="info">
-    <h3>Dead End</h3>
-    <div class="meta"><span>2003</span><span>83 min</span><span class="lb" title="Letterboxd average">Letterboxd 3.11</span></div>
-    <p class="why">A Christmas Eve shortcut that never ends. The best horror here.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 3: Pervasive decking of halls"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></a>
-</article><article class="film" data-start="2026-12-20T09:04:00-08:00" data-end="2026-12-20T10:29:00-08:00">
-  <div class="when"><span class="day">Sun</span><span class="time">9:04 AM</span></div>
-  <div class="info">
-    <h3>The Children</h3>
-    <div class="meta"><span>2008</span><span>85 min</span><span class="lb" title="Letterboxd average">Letterboxd 3.04</span></div>
-    <p class="why">British. Kids turn on their parents over Christmas. Nasty and good.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 3: Pervasive decking of halls"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></a>
-</article>
-</section>
-<section class="block" id="b4">
-  <header><span class="bicon">🎄</span><div><h2>Sunday Classics</h2><p>The ones everyone grew up with. A gentle wake-up after the horror.</p></div><span class="bstart">Sun 10:39 AM</span></header>
-  <article class="film" data-start="2026-12-20T10:39:00-08:00" data-end="2026-12-20T12:19:00-08:00">
-  <div class="when"><span class="day">Sun</span><span class="time">10:39 AM</span></div>
-  <div class="info">
-    <h3>The Polar Express</h3>
-    <div class="meta"><span>2004</span><span>100 min</span><span class="lb" title="Letterboxd average">Letterboxd 3.35</span></div>
-    <p class="why">Classic that passes for this crowd as near-horror: dead-eyed uncanny-valley motion capture.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 5: Santa is real"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></a>
-</article><article class="film" data-start="2026-12-20T12:29:00-08:00" data-end="2026-12-20T14:05:00-08:00">
-  <div class="when"><span class="day">Sun</span><span class="time">12:29 PM</span></div>
-  <div class="info">
-    <h3>A Christmas Carol</h3>
-    <div class="meta"><span>2009</span><span>96 min</span><span class="lb" title="Letterboxd average">Letterboxd 3.25</span></div>
-    <p class="why">Zemeckis/Jim Carrey Scrooge. Genuinely scary in places.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 5: Santa is real"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></a>
-</article><article class="film" data-start="2026-12-20T14:15:00-08:00" data-end="2026-12-20T16:00:00-08:00">
-  <div class="when"><span class="day">Sun</span><span class="time">2:15 PM</span></div>
-  <div class="info">
-    <h3>How the Grinch Stole Christmas</h3>
-    <div class="meta"><span>2000</span><span>105 min</span><span class="lb" title="Letterboxd average">Letterboxd 3.62</span></div>
-    <p class="why">Absolute classic for this age group. Peak rubber-faced Jim Carrey.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 4: Christmas is probably in the title"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></a>
-</article>
-</section>
-<section class="block" id="b5">
-  <header><span class="bicon">❤️</span><div><h2>Romance</h2><p>The two romances that earned a pass.</p></div><span class="bstart">Sun 4:10 PM</span></header>
-  <article class="film" data-start="2026-12-20T16:10:00-08:00" data-end="2026-12-20T17:47:00-08:00">
-  <div class="when"><span class="day">Sun</span><span class="time">4:10 PM</span></div>
-  <div class="info">
-    <h3>Bridget Jones&#x27;s Diary</h3>
-    <div class="meta"><span>2001</span><span>97 min</span><span class="lb" title="Letterboxd average">Letterboxd 3.49</span></div>
-    <p class="why">Classic that opens and closes at Christmas.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 2: At least they&#x27;re drinking eggnog"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></a>
-</article><article class="film" data-start="2026-12-20T17:57:00-08:00" data-end="2026-12-20T20:12:00-08:00">
-  <div class="when"><span class="day">Sun</span><span class="time">5:57 PM</span></div>
-  <div class="info">
-    <h3>Love Actually</h3>
-    <div class="meta"><span>2003</span><span>135 min</span><span class="lb" title="Letterboxd average">Letterboxd 3.52</span></div>
-    <p class="why">Absolute classic, and the most argued-about Christmas film around.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 4: Christmas is probably in the title"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></a>
-</article>
-</section>
-<section class="block" id="b6">
-  <header><span class="bicon">⭐</span><div><h2>Finale</h2><p>It has to end with Elf.</p></div><span class="bstart">Sun 8:22 PM</span></header>
-  <article class="film" data-start="2026-12-20T20:22:00-08:00" data-end="2026-12-20T21:59:00-08:00">
-  <div class="when"><span class="day">Sun</span><span class="time">8:22 PM</span></div>
-  <div class="info">
-    <h3>Elf</h3>
-    <div class="meta"><span>2003</span><span>97 min</span><span class="lb" title="Letterboxd average">Letterboxd 3.45</span></div>
-    <p class="why">The best Christmas film of the decade. Has to close the marathon.</p>
-  </div>
-  <a class="level" href="#levels" title="Christmas Level 5: Santa is real"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></a>
-</article>
-</section>
-
   <section id="levels">
-    <h2>The Christmas Level Ranking</h2>
-    <p>How much Christmas is actually in it? Every entry is rated 0 to 5.</p>
-    <div class="lvl"><div class="flakes big"><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></div><div><h3><span class="n">0</span> Is there even Christmas?</h3><p>No Christmas to be seen. It might not even exist in this world.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></div><div><h3><span class="n">1</span> I saw a tree once</h3><p>Incidental Christmas theming, or Christmas shown for a short scene.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></div><div><h3><span class="n">2</span> At least they&#x27;re drinking eggnog</h3><p>Intentional Christmas theming that could be removed without affecting the movie at all.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></div><div><h3><span class="n">3</span> Pervasive decking of halls</h3><p>Extensive Christmas theming that most would consider integral, but could be removed with minimal rewrites.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></div><div><h3><span class="n">4</span> Christmas is probably in the title</h3><p>Conceived as a vehicle for holiday cheer. You couldn&#x27;t remove Christmas without fundamentally changing the movie.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></div><div><h3><span class="n">5</span> Santa is real</h3><p>Santa, elves, Christmas ghosts or other supernatural Christmas myth are real. Peak Christmas.</p></div></div>
+    <h2 class="sec">The Christmas Level Ranking</h2>
+    <p class="secsub">How much Christmas is actually in it? Everything in the lineup is rated 0 to 5.</p>
+    <div class="lvl"><div class="flakes big"><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></div><div><h3><span class="n">0</span>Is there even Christmas?</h3><p>No Christmas to be seen. It might not even exist in this world.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></div><div><h3><span class="n">1</span>I saw a tree once</h3><p>Incidental Christmas theming, or Christmas shown for a short scene.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></div><div><h3><span class="n">2</span>At least they&#x27;re drinking eggnog</h3><p>Intentional Christmas theming that could be removed without affecting the movie at all.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></div><div><h3><span class="n">3</span>Pervasive decking of halls</h3><p>Extensive Christmas theming that most would consider integral, but could be removed with minimal rewrites.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></div><div><h3><span class="n">4</span>Christmas is probably in the title</h3><p>Conceived as a vehicle for holiday cheer. You couldn&#x27;t remove Christmas without fundamentally changing the movie.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></div><div><h3><span class="n">5</span>Santa is real</h3><p>Santa, elves, Christmas ghosts or other supernatural Christmas myth are real. Peak Christmas.</p></div></div>
   </section>
 
-  <footer>
-    <div class="legend"><span><span class="botw">★ BotW</span> Featured on Best of the Worst</span><span style="color:#00e054">Letterboxd</span> average rating out of 5</div>
-    Times are Pacific. 10-minute breaks between films, 3 between episodes. Ends Sun Dec 20, 9:59 PM.
-  </footer>
+  <section id="lineup">
+    <h2 class="sec">The Lineup</h2>
+    <p class="secsub">In viewing order. Click a film to open it on Letterboxd.</p>
+    <a class="film" href="https://letterboxd.com/film/johnson-family-christmas-dinner/" target="_blank" rel="noopener">
+  <span class="num">1</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/2SQByx6CS1RNZwB570sRYBV2SiT.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Johnson Family Christmas Dinner <span class="botw" title="Featured on Best of the Worst">★ BotW</span></h3>
+    <div class="meta"><span>2008</span><span>69 min</span><span class="lb">Not enough ratings</span></div>
+    <p class="why">Best of the Worst pick (2016 Christmas ep). Obscure direct-to-video trash.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/two-front-teeth/" target="_blank" rel="noopener">
+  <span class="num">2</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/xkcahVlVnNDHVJoOviPgBMuAgW5.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Two Front Teeth <span class="botw" title="Featured on Best of the Worst">★ BotW</span></h3>
+    <div class="meta"><span>2006</span><span>85 min</span><span class="lb">Letterboxd 2.93</span></div>
+    <p class="why">Best of the Worst pick (2018 &#x27;Christmas or Cats&#x27;). No-budget Christmas horror spoof.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/christmas-vacation-2-cousin-eddies-island-adventure/" target="_blank" rel="noopener">
+  <span class="num">3</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/wTtEMlMul5Xpg4L2lOrj6Kp0R4I.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Christmas Vacation 2: Cousin Eddie&#x27;s Island Adventure <span class="botw" title="Featured on Best of the Worst">★ BotW</span></h3>
+    <div class="meta"><span>2003</span><span>83 min</span><span class="lb">Letterboxd 1.47</span></div>
+    <p class="why">Best of the Worst pick (first Christmas ep). Infamously awful TV sequel.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/home-alone-4/" target="_blank" rel="noopener">
+  <span class="num">4</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/qRktvMOO2QaCL7gvNyvZDoxPOZj.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Home Alone 4</h3>
+    <div class="meta"><span>2002</span><span>84 min</span><span class="lb">Letterboxd 1.33</span></div>
+    <p class="why">The franchise hitting rock bottom on TV. Fun-bad.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/christmas-on-mars/" target="_blank" rel="noopener">
+  <span class="num">5</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/386svtStqrTZkcPQP9EnLYAOrQ.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Christmas on Mars</h3>
+    <div class="meta"><span>2008</span><span>82 min</span><span class="lb">Letterboxd 3.15</span></div>
+    <p class="why">The Flaming Lips&#x27; no-budget psychedelic sci-fi about the first Christmas on a Mars colony. Ideal 4 AM viewing.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/eight-crazy-nights/" target="_blank" rel="noopener">
+  <span class="num">6</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/p8yiNFvs7q7ymxVAkym3WuYygrn.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Eight Crazy Nights</h3>
+    <div class="meta"><span>2002</span><span>76 min</span><span class="lb">Letterboxd 2.42</span></div>
+    <p class="why">Crude Adam Sandler animation; properly awful. Hanukkah, not Christmas.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/christmas-with-the-kranks/" target="_blank" rel="noopener">
+  <span class="num">7</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/q866vL3KhAjbkZH1enT7AoxmRHx.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Christmas with the Kranks</h3>
+    <div class="meta"><span>2004</span><span>99 min</span><span class="lb">Letterboxd 2.89</span></div>
+    <p class="why">Regularly named one of the worst Christmas movies. Tim Allen being bullied by his neighbours.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/surviving-christmas/" target="_blank" rel="noopener">
+  <span class="num">8</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/8jHtvFpCOOqp2U2qwI3L3h10cUv.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Surviving Christmas</h3>
+    <div class="meta"><span>2004</span><span>91 min</span><span class="lb">Letterboxd 2.55</span></div>
+    <p class="why">Ben Affleck rents a family for Christmas. Baffling in a fun way.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/the-santa-clause-3-the-escape-clause/" target="_blank" rel="noopener">
+  <span class="num">9</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/pvaWMSRzRwtcxyHKNLX6phiQp8d.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>The Santa Clause 3: The Escape Clause</h3>
+    <div class="meta"><span>2006</span><span>92 min</span><span class="lb">Letterboxd 2.42</span></div>
+    <p class="why">Martin Short as Jack Frost is the fun-bad highlight.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></div>
+  </div>
+</a>
+<div class="film tv">
+  <span class="num">10</span>
+  <img class="poster" src="https://artworks.thetvdb.com/banners/posters/79168-27.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Friends – The One with the Holiday Armadillo</h3>
+    <div class="meta"><span>2000</span><span>22 min</span><span class="lb">TV episode</span></div>
+    <p class="why">The defining sitcom Christmas episode of the decade.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></div>
+  </div>
+</div>
+<div class="film tv">
+  <span class="num">11</span>
+  <img class="poster" src="https://artworks.thetvdb.com/banners/posters/82681-1.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>The O.C. – The Best Chrismukkah Ever</h3>
+    <div class="meta"><span>2003</span><span>44 min</span><span class="lb">TV episode</span></div>
+    <p class="why">Coined &#x27;Chrismukkah&#x27; and set off a pop-culture trend.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></div>
+  </div>
+</div>
+<div class="film tv">
+  <span class="num">12</span>
+  <img class="poster" src="https://artworks.thetvdb.com/banners/posters/73244-1.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>The Office – Christmas Party</h3>
+    <div class="meta"><span>2005</span><span>22 min</span><span class="lb">TV episode</span></div>
+    <p class="why">Yankee Swap. The episode that made The Office&#x27;s Christmas eps a tradition.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></div>
+  </div>
+</div>
+<a class="film" href="https://letterboxd.com/film/bad-santa/" target="_blank" rel="noopener">
+  <span class="num">13</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/rfClLIyeHqpMofmrPY8DaLe4z9x.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Bad Santa</h3>
+    <div class="meta"><span>2003</span><span>92 min</span><span class="lb">Letterboxd 3.19</span></div>
+    <p class="why">The definitive anti-Christmas comedy of the decade.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/the-ice-harvest/" target="_blank" rel="noopener">
+  <span class="num">14</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/8N2X2u6nPoPEwRLIZbKacJw1xrC.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>The Ice Harvest</h3>
+    <div class="meta"><span>2005</span><span>88 min</span><span class="lb">Letterboxd 3.13</span></div>
+    <p class="why">Underrated Christmas Eve noir with Cusack and Billy Bob Thornton.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/kiss-kiss-bang-bang-2005/" target="_blank" rel="noopener">
+  <span class="num">15</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/aWfjIkpENFX6Uw82pET7EQ6jnrd.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Kiss Kiss Bang Bang</h3>
+    <div class="meta"><span>2005</span><span>103 min</span><span class="lb">Letterboxd 3.73</span></div>
+    <p class="why">Shane Black&#x27;s Christmas-in-LA noir. A modern classic.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/in-bruges/" target="_blank" rel="noopener">
+  <span class="num">16</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/vz3Vd6nfq9YZrVvyYx5RHFaYKV3.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>In Bruges</h3>
+    <div class="meta"><span>2008</span><span>108 min</span><span class="lb">Letterboxd 4.13</span></div>
+    <p class="why">Highest-rated film here. Hitmen hiding out in Bruges at Christmas.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/reindeer-games/" target="_blank" rel="noopener">
+  <span class="num">17</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/8y1PedfYWllJVoBbkt9KWLY155v.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Reindeer Games</h3>
+    <div class="meta"><span>2000</span><span>104 min</span><span class="lb">Letterboxd 2.73</span></div>
+    <p class="why">Dumb, fun Christmas casino heist with robbers in Santa suits.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/treevenge/" target="_blank" rel="noopener">
+  <span class="num">18</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/f6CSUFegpqyvG7k5y3pUnpikAH1.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Treevenge (short)</h3>
+    <div class="meta"><span>2008</span><span>16 min</span><span class="lb">Letterboxd 3.57</span></div>
+    <p class="why">Gory short where Christmas trees take revenge. A good opener.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/santas-slay/" target="_blank" rel="noopener">
+  <span class="num">19</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/sdd0TRVpMjAViiBPq0oufYOHg0m.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Santa&#x27;s Slay</h3>
+    <div class="meta"><span>2005</span><span>85 min</span><span class="lb">Letterboxd 2.71</span></div>
+    <p class="why">Bill Goldberg as a demon Santa. Peak Christmas trash.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/jack-frost-2-revenge-of-the-mutant-killer-snowman/" target="_blank" rel="noopener">
+  <span class="num">20</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/j2H0BIZmIlZTW0gc8m6L6PHPQtb.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Jack Frost 2: Revenge of the Mutant Killer Snowman</h3>
+    <div class="meta"><span>2000</span><span>91 min</span><span class="lb">Letterboxd 2.07</span></div>
+    <p class="why">Killer snowman on a tropical island. Exactly the right trash.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/silent-night-zombie-night/" target="_blank" rel="noopener">
+  <span class="num">21</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/vE64RhEl8ZqTaiwbKCAdmydb0Mp.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Silent Night, Zombie Night</h3>
+    <div class="meta"><span>2009</span><span>83 min</span><span class="lb">Letterboxd 2.64</span></div>
+    <p class="why">Micro-budget Christmas zombies.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/black-christmas-2006/" target="_blank" rel="noopener">
+  <span class="num">22</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/de7ca1V0CLkWnCySrZWgnwT2EiV.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Black Christmas</h3>
+    <div class="meta"><span>2006</span><span>92 min</span><span class="lb">Letterboxd 2.63</span></div>
+    <p class="why">Gory, hated remake. Fun-bad.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/p2/" target="_blank" rel="noopener">
+  <span class="num">23</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/3mTtQSKoFNyvhbcqBUJl8tPRqMz.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>P2</h3>
+    <div class="meta"><span>2007</span><span>98 min</span><span class="lb">Letterboxd 2.96</span></div>
+    <p class="why">Woman trapped in an office parking garage on Christmas Eve.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/dead-end-2003/" target="_blank" rel="noopener">
+  <span class="num">24</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/7zEQIztSdusobBMM2TNHcffaldp.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Dead End</h3>
+    <div class="meta"><span>2003</span><span>83 min</span><span class="lb">Letterboxd 3.11</span></div>
+    <p class="why">A Christmas Eve shortcut that never ends. The best horror here.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/the-children-2008/" target="_blank" rel="noopener">
+  <span class="num">25</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/vTyc2ahe0qq7BVBlPD3L4zAl7WU.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>The Children</h3>
+    <div class="meta"><span>2008</span><span>85 min</span><span class="lb">Letterboxd 3.04</span></div>
+    <p class="why">British. Kids turn on their parents over Christmas. Nasty and good.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/the-polar-express/" target="_blank" rel="noopener">
+  <span class="num">26</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/eOoCzH0MqeGr2taUZO4SwG416PF.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>The Polar Express</h3>
+    <div class="meta"><span>2004</span><span>100 min</span><span class="lb">Letterboxd 3.35</span></div>
+    <p class="why">Classic that passes for this crowd as near-horror: dead-eyed uncanny-valley motion capture.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/a-christmas-carol-2009/" target="_blank" rel="noopener">
+  <span class="num">27</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/xNwlAIdx1Ln28GRiQttUP9Gojy2.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>A Christmas Carol</h3>
+    <div class="meta"><span>2009</span><span>96 min</span><span class="lb">Letterboxd 3.25</span></div>
+    <p class="why">Zemeckis/Jim Carrey Scrooge. Genuinely scary in places.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/how-the-grinch-stole-christmas-2000/" target="_blank" rel="noopener">
+  <span class="num">28</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/8Cb5eOuidzi2l3oBA093WazikHR.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>How the Grinch Stole Christmas</h3>
+    <div class="meta"><span>2000</span><span>105 min</span><span class="lb">Letterboxd 3.62</span></div>
+    <p class="why">Absolute classic for this age group. Peak rubber-faced Jim Carrey.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/bridget-joness-diary/" target="_blank" rel="noopener">
+  <span class="num">29</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/olMTi7uCaec9Yr3Ar07D2SIja1G.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Bridget Jones&#x27;s Diary</h3>
+    <div class="meta"><span>2001</span><span>97 min</span><span class="lb">Letterboxd 3.49</span></div>
+    <p class="why">Classic that opens and closes at Christmas.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/love-actually/" target="_blank" rel="noopener">
+  <span class="num">30</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/7QPeVsr9rcFU9Gl90yg0gTOTpVv.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Love Actually</h3>
+    <div class="meta"><span>2003</span><span>135 min</span><span class="lb">Letterboxd 3.52</span></div>
+    <p class="why">Absolute classic, and the most argued-about Christmas film around.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">Christmas is probably in the title</span></div>
+  </div>
+</a>
+<a class="film" href="https://letterboxd.com/film/elf/" target="_blank" rel="noopener">
+  <span class="num">31</span>
+  <img class="poster" src="https://image.tmdb.org/t/p/w342/oOleziEempUPu96jkGs0Pj6tKxj.jpg" alt="" loading="lazy" width="342" height="513">
+  <div class="info">
+    <h3>Elf</h3>
+    <div class="meta"><span>2003</span><span>97 min</span><span class="lb">Letterboxd 3.45</span></div>
+    <p class="why">The best Christmas film of the decade. Has to close the marathon.</p>
+    <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></div>
+  </div>
+</a>
+  </section>
+
+  <footer><span class="botw">★ BotW</span> Featured on Best of the Worst &nbsp;·&nbsp; <span style="color:#00e054">Letterboxd</span> average rating out of 5</footer>
 </main>
 
 <script>
-// Falling snow
 (() => {
   const c = document.getElementById('snow'), x = c.getContext('2d');
   let w, h, flakes = [];
-  const resize = () => {
-    w = c.width = innerWidth * devicePixelRatio; h = c.height = innerHeight * devicePixelRatio;
-    c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
-    const n = Math.min(260, Math.floor(innerWidth * innerHeight / 6500));
-    flakes = Array.from({length: n}, () => mk(true));
-  };
   const mk = (anyY) => ({
     x: Math.random() * w, y: anyY ? Math.random() * h : -10,
     r: (Math.random() * 2.6 + .6) * devicePixelRatio,
     s: (Math.random() * .9 + .35) * devicePixelRatio,
     d: Math.random() * Math.PI * 2, o: Math.random() * .6 + .35
   });
-  let wind = 0, t = 0;
+  const resize = () => {
+    w = c.width = innerWidth * devicePixelRatio; h = c.height = innerHeight * devicePixelRatio;
+    c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+    flakes = Array.from({length: Math.min(260, Math.floor(innerWidth * innerHeight / 6500))}, () => mk(true));
+  };
+  let t = 0;
   const tick = () => {
-    t += .005; wind = Math.sin(t) * .6 * devicePixelRatio;
+    t += .005; const wind = Math.sin(t) * .6 * devicePixelRatio;
     x.clearRect(0, 0, w, h);
     for (const f of flakes) {
       f.d += .01; f.y += f.s * (1 + f.r / 6); f.x += wind + Math.sin(f.d) * .4 * devicePixelRatio;
@@ -440,33 +443,6 @@ footer .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;m
     requestAnimationFrame(tick);
   };
   addEventListener('resize', resize); resize(); tick();
-})();
-
-// Now playing / up next during the marathon
-(() => {
-  const films = [...document.querySelectorAll('.film')].map(el => ({
-    el, s: new Date(el.dataset.start), e: new Date(el.dataset.end), t: el.querySelector('h3').firstChild.textContent.trim()
-  }));
-  const box = document.getElementById('now'), lab = document.getElementById('nowlab'), tt = document.getElementById('nowt'), nn = document.getElementById('nown');
-  const fmt = d => d.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: 'America/Vancouver'});
-  const upd = () => {
-    const now = new Date();
-    films.forEach(f => { f.el.classList.toggle('playing', now >= f.s && now < f.e); f.el.classList.toggle('done', now >= f.e); });
-    const first = films[0], last = films[films.length - 1];
-    if (now < first.s) {
-      const ms = first.s - now, d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
-      box.style.display = 'block'; lab.textContent = 'Marathon starts in';
-      tt.textContent = (d ? d + 'd ' : '') + h + 'h ' + m + 'm'; nn.textContent = 'First up: ' + first.t;
-    } else if (now >= last.e) {
-      box.style.display = 'block'; lab.textContent = 'That’s a wrap'; tt.textContent = 'Merry Christmas'; nn.textContent = '';
-    } else {
-      const cur = films.find(f => now >= f.s && now < f.e), nxt = films.find(f => f.s > now);
-      box.style.display = 'block';
-      if (cur) { lab.textContent = 'Now playing'; tt.textContent = cur.t; nn.textContent = 'Ends ' + fmt(cur.e) + (nxt ? ' · Next: ' + nxt.t + ' at ' + fmt(nxt.s) : ''); }
-      else { lab.textContent = 'Intermission'; tt.textContent = 'Refill the eggnog'; nn.textContent = nxt ? 'Next: ' + nxt.t + ' at ' + fmt(nxt.s) : ''; }
-    }
-  };
-  upd(); setInterval(upd, 30000);
 })();
 </script>
 </body>
