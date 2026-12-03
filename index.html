@@ -15,7 +15,7 @@
 html{background:var(--night)}
 body{margin:0;background:radial-gradient(ellipse at top,#16365c 0%,var(--night2) 35%,var(--night) 75%) fixed;color:var(--snow);font-family:Inter,system-ui,sans-serif;line-height:1.5;min-height:100vh}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:50}
-main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 18px 80px}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 24px 80px}
 
 .hero{text-align:center;padding:64px 10px 20px}
 .hero .kicker{letter-spacing:.35em;text-transform:uppercase;font-size:.8rem;color:var(--ice)}
@@ -67,6 +67,14 @@ a.film:hover::after{opacity:1}
 .when{position:absolute;top:14px;right:16px;font-size:.8rem;color:var(--gold);font-weight:600;white-space:nowrap;transition:opacity .15s}
 .when b{color:var(--ice);text-transform:uppercase;letter-spacing:.1em;font-size:.72rem;margin-right:2px}
 a.film:hover .when{opacity:0}
+.trivia{margin:-4px 0 10px;font-size:.88rem;color:var(--muted)}
+.trivia b{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-right:6px}
+/* light border */
+#lights{position:fixed;inset:0;pointer-events:none;z-index:60}
+#lights .wire{position:absolute;inset:6px;border:1.5px solid rgba(40,70,40,.9);border-radius:10px}
+#lights .b{position:absolute;width:7px;height:10px;margin:-5px 0 0 -3.5px;border-radius:50% 50% 45% 45%;opacity:.25;transition:opacity .1s}
+#lights.odd .b:nth-child(odd),#lights.even .b:nth-child(even){opacity:1;box-shadow:0 0 6px 2px currentColor}
+#lights .b{background:currentColor}
 footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
 
 @media (max-width:640px){
@@ -81,10 +89,12 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   .flakes.big{text-align:left}
 }
 @media (prefers-reduced-motion:reduce){#snow{display:none}.lights{animation:none}}
+@media (max-width:640px){#lights .wire{inset:4px}}
 </style>
 </head>
 <body>
 <canvas id="snow"></canvas>
+<div id="lights" class="odd" aria-hidden="true"></div>
 <main>
   <section class="hero">
     <div class="kicker">Friday night · 46 hours · 2000 – 2009</div>
@@ -115,6 +125,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Johnson Family Christmas Dinner <span class="botw" title="Featured on Best of the Worst">★ BotW</span></h3>
     <div class="meta"><span>2008</span><span>69 min</span><span class="lb">Letterboxd: too few ratings</span><span class="imdb">IMDb 1.6</span></div>
     <p class="why">Featured on Best of the Worst (2016 Christmas episode).</p>
+    <p class="trivia"><b>Trivia</b> Made on a budget of about $100,000. Produced by Jean-Claude La Marre, who also acted in Malcolm X.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">The chimney is load-bearing</span></div>
   </div>
 </a>
@@ -126,6 +137,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Two Front Teeth <span class="botw" title="Featured on Best of the Worst">★ BotW</span></h3>
     <div class="meta"><span>2006</span><span>85 min</span><span class="lb">Letterboxd 2.93</span><span class="imdb">IMDb 4.2</span></div>
     <p class="why">Featured on Best of the Worst (2018 Christmas episode).</p>
+    <p class="trivia"><b>Trivia</b> The villains include a vampire Santa credited as Clausferatu and an evil nun called the Silent Knight.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></div>
   </div>
 </a>
@@ -137,6 +149,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Christmas Vacation 2: Cousin Eddie&#x27;s Island Adventure <span class="botw" title="Featured on Best of the Worst">★ BotW</span></h3>
     <div class="meta"><span>2003</span><span>83 min</span><span class="lb">Letterboxd 1.47</span><span class="imdb">IMDb 2.7</span></div>
     <p class="why">Featured on Best of the Worst (first Christmas episode).</p>
+    <p class="trivia"><b>Trivia</b> Made for NBC. Chevy Chase does not appear; Randy Quaid&#x27;s Cousin Eddie is the lead.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
   </div>
 </a>
@@ -148,6 +161,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Home Alone 4</h3>
     <div class="meta"><span>2002</span><span>84 min</span><span class="lb">Letterboxd 1.33</span><span class="imdb">IMDb 2.6</span></div>
     <p class="why">So bad it&#x27;s good. TV-movie sequel in the Home Alone series.</p>
+    <p class="trivia"><b>Trivia</b> Made for ABC. French Stewart plays Marv, the role Daniel Stern originated.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
   </div>
 </a>
@@ -159,6 +173,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Christmas on Mars</h3>
     <div class="meta"><span>2008</span><span>82 min</span><span class="lb">Letterboxd 3.15</span><span class="imdb">IMDb 5.3</span></div>
     <p class="why">So bad it&#x27;s good. Low-budget sci-fi film by The Flaming Lips, set during the first Christmas on a Mars colony.</p>
+    <p class="trivia"><b>Trivia</b> Took about seven years to make, with sets built in Wayne Coyne&#x27;s backyard in Oklahoma City.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">The chimney is load-bearing</span></div>
   </div>
 </a>
@@ -170,6 +185,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Eight Crazy Nights</h3>
     <div class="meta"><span>2002</span><span>76 min</span><span class="lb">Letterboxd 2.42</span><span class="imdb">IMDb 5.3</span></div>
     <p class="why">So bad it&#x27;s good. Adult animated Adam Sandler film set at Hanukkah.</p>
+    <p class="trivia"><b>Trivia</b> Adam Sandler voices three characters: Davey, Whitey and Whitey&#x27;s sister Eleanore.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></div>
   </div>
 </a>
@@ -181,6 +197,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Christmas with the Kranks</h3>
     <div class="meta"><span>2004</span><span>99 min</span><span class="lb">Letterboxd 2.89</span><span class="imdb">IMDb 5.6</span></div>
     <p class="why">So bad it&#x27;s good. Based on John Grisham&#x27;s novel Skipping Christmas.</p>
+    <p class="trivia"><b>Trivia</b> The screenplay is by Chris Columbus, who directed Home Alone.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">The chimney is load-bearing</span></div>
   </div>
 </a>
@@ -192,6 +209,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Surviving Christmas</h3>
     <div class="meta"><span>2004</span><span>91 min</span><span class="lb">Letterboxd 2.55</span><span class="imdb">IMDb 5.5</span></div>
     <p class="why">So bad it&#x27;s good. Ben Affleck pays a family to let him spend Christmas with them.</p>
+    <p class="trivia"><b>Trivia</b> Released in October 2004, two months before Christmas.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">The chimney is load-bearing</span></div>
   </div>
 </a>
@@ -203,6 +221,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>The Santa Clause 3: The Escape Clause</h3>
     <div class="meta"><span>2006</span><span>92 min</span><span class="lb">Letterboxd 2.42</span><span class="imdb">IMDb 4.9</span></div>
     <p class="why">So bad it&#x27;s good. Third film in The Santa Clause series; Martin Short plays Jack Frost.</p>
+    <p class="trivia"><b>Trivia</b> The last Santa Clause film before the 2022 Disney+ series The Santa Clauses.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></div>
   </div>
 </a>
@@ -214,6 +233,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Friends – The One with the Holiday Armadillo</h3>
     <div class="meta"><span>2000</span><span>22 min</span><span class="imdb">IMDb 8.3</span></div>
     <p class="why">Christmas episode, Friends season 7.</p>
+    <p class="trivia"><b>Trivia</b> Ross&#x27;s son Ben is played by Cole Sprouse.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">The chimney is load-bearing</span></div>
   </div>
 </div>
@@ -225,6 +245,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>The O.C. – The Best Chrismukkah Ever</h3>
     <div class="meta"><span>2003</span><span>44 min</span><span class="imdb">IMDb 8.4</span></div>
     <p class="why">Christmas episode, The O.C. season 1.</p>
+    <p class="trivia"><b>Trivia</b> The O.C. went on to have a Chrismukkah episode in every season.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">The chimney is load-bearing</span></div>
   </div>
 </div>
@@ -236,6 +257,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>The Office – Christmas Party</h3>
     <div class="meta"><span>2005</span><span>22 min</span><span class="imdb">IMDb 8.7</span></div>
     <p class="why">Christmas episode, The Office season 2.</p>
+    <p class="trivia"><b>Trivia</b> Michael breaks the $20 Secret Santa limit by giving Ryan a video iPod.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">The chimney is load-bearing</span></div>
   </div>
 </div>
@@ -247,6 +269,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Bad Santa</h3>
     <div class="meta"><span>2003</span><span>92 min</span><span class="lb">Letterboxd 3.19</span><span class="imdb">IMDb 7.0</span></div>
     <p class="why">Dark comedy. A con man works as a mall Santa.</p>
+    <p class="trivia"><b>Trivia</b> Released after John Ritter&#x27;s death in September 2003; the film is dedicated to him.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">The chimney is load-bearing</span></div>
   </div>
 </a>
@@ -258,6 +281,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>The Ice Harvest</h3>
     <div class="meta"><span>2005</span><span>88 min</span><span class="lb">Letterboxd 3.13</span><span class="imdb">IMDb 6.2</span></div>
     <p class="why">Crime. Set on Christmas Eve in Wichita, Kansas.</p>
+    <p class="trivia"><b>Trivia</b> Directed by Harold Ramis.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></div>
   </div>
 </a>
@@ -269,6 +293,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Kiss Kiss Bang Bang</h3>
     <div class="meta"><span>2005</span><span>103 min</span><span class="lb">Letterboxd 3.73</span><span class="imdb">IMDb 7.4</span></div>
     <p class="why">Crime comedy. Written and directed by Shane Black; set in Los Angeles at Christmas.</p>
+    <p class="trivia"><b>Trivia</b> Shane Black&#x27;s debut as a director. He later directed Robert Downey Jr. again in Iron Man 3.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></div>
   </div>
 </a>
@@ -280,6 +305,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>In Bruges</h3>
     <div class="meta"><span>2008</span><span>108 min</span><span class="lb">Letterboxd 4.13</span><span class="imdb">IMDb 7.9</span></div>
     <p class="why">Crime. Two hitmen hide out in Bruges at Christmas.</p>
+    <p class="trivia"><b>Trivia</b> Colin Farrell won the Golden Globe for Best Actor in a Musical or Comedy for this role.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></div>
   </div>
 </a>
@@ -291,6 +317,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Reindeer Games</h3>
     <div class="meta"><span>2000</span><span>104 min</span><span class="lb">Letterboxd 2.73</span><span class="imdb">IMDb 5.8</span></div>
     <p class="why">Crime. A casino robbery at Christmas, carried out by robbers dressed as Santa.</p>
+    <p class="trivia"><b>Trivia</b> The final theatrical film directed by John Frankenheimer.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
   </div>
 </a>
@@ -302,6 +329,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Treevenge (short)</h3>
     <div class="meta"><span>2008</span><span>16 min</span><span class="lb">Letterboxd 3.57</span><span class="imdb">IMDb 7.3</span></div>
     <p class="why">Horror short. Christmas trees attack the people who cut them down.</p>
+    <p class="trivia"><b>Trivia</b> Directed by Jason Eisener, who went on to make Hobo with a Shotgun.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">The chimney is load-bearing</span></div>
   </div>
 </a>
@@ -313,6 +341,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Santa&#x27;s Slay</h3>
     <div class="meta"><span>2005</span><span>85 min</span><span class="lb">Letterboxd 2.71</span><span class="imdb">IMDb 5.4</span></div>
     <p class="why">Horror. Bill Goldberg plays Santa as a demon.</p>
+    <p class="trivia"><b>Trivia</b> The opening dinner scene features cameos by James Caan, Fran Drescher, Chris Kattan and Rebecca Gayheart.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></div>
   </div>
 </a>
@@ -324,6 +353,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Inside</h3>
     <div class="meta"><span>2007</span><span>83 min</span><span class="lb">Letterboxd 3.44</span><span class="imdb">IMDb 6.7</span></div>
     <p class="why">Horror. French. A pregnant woman alone on Christmas Eve is attacked in her home by a stranger.</p>
+    <p class="trivia"><b>Trivia</b> Part of the short-lived genre known as New French Extremity.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
   </div>
 </a>
@@ -335,6 +365,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Jack Frost 2: Revenge of the Mutant Killer Snowman</h3>
     <div class="meta"><span>2000</span><span>91 min</span><span class="lb">Letterboxd 2.07</span><span class="imdb">IMDb 3.7</span></div>
     <p class="why">Horror. Sequel in which a killer snowman follows the sheriff to a tropical island.</p>
+    <p class="trivia"><b>Trivia</b> Not related to the 1998 Michael Keaton film Jack Frost. Sequel to the 1997 horror film by the same writer-director, Michael Cooney.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></div>
   </div>
 </a>
@@ -346,6 +377,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>A Christmas Tale</h3>
     <div class="meta"><span>2005</span><span>75 min</span><span class="lb">Letterboxd 3.26</span><span class="imdb">IMDb 6.2</span></div>
     <p class="why">Horror. Spanish TV film directed by Paco Plaza. Children find a woman dressed as Santa trapped in a pit.</p>
+    <p class="trivia"><b>Trivia</b> One of six TV films in the Spanish series Películas para no dormir (Films to Keep You Awake). Paco Plaza later co-directed [REC].</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
   </div>
 </a>
@@ -357,6 +389,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Silent Night, Zombie Night</h3>
     <div class="meta"><span>2009</span><span>83 min</span><span class="lb">Letterboxd 2.64</span><span class="imdb">IMDb 4.0</span></div>
     <p class="why">Horror. Zombie outbreak at Christmas.</p>
+    <p class="trivia"><b>Trivia</b> Premiered at Gorezone&#x27;s Weekend of Horrors on November 1, 2009, on a double bill with Someone&#x27;s Knocking at the Door.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></div>
   </div>
 </a>
@@ -368,6 +401,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Black Christmas</h3>
     <div class="meta"><span>2006</span><span>92 min</span><span class="lb">Letterboxd 2.63</span><span class="imdb">IMDb 4.7</span></div>
     <p class="why">Horror. Remake of Black Christmas (1974).</p>
+    <p class="trivia"><b>Trivia</b> Opened in US cinemas on Christmas Day 2006.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
   </div>
 </a>
@@ -379,6 +413,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>P2</h3>
     <div class="meta"><span>2007</span><span>98 min</span><span class="lb">Letterboxd 2.96</span><span class="imdb">IMDb 5.9</span></div>
     <p class="why">Horror. A woman is trapped in an office parking garage on Christmas Eve.</p>
+    <p class="trivia"><b>Trivia</b> Co-written and produced by Alexandre Aja, director of High Tension.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
   </div>
 </a>
@@ -390,6 +425,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Dead End</h3>
     <div class="meta"><span>2003</span><span>83 min</span><span class="lb">Letterboxd 3.11</span><span class="imdb">IMDb 6.4</span></div>
     <p class="why">Horror. A family&#x27;s Christmas Eve drive on a road that never ends.</p>
+    <p class="trivia"><b>Trivia</b> Stars Ray Wise, Leland Palmer in Twin Peaks.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
   </div>
 </a>
@@ -401,6 +437,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>The Children</h3>
     <div class="meta"><span>2008</span><span>85 min</span><span class="lb">Letterboxd 3.04</span><span class="imdb">IMDb 5.9</span></div>
     <p class="why">Horror. British. Children turn on their parents during a Christmas holiday.</p>
+    <p class="trivia"><b>Trivia</b> Director Tom Shankland won a Special Mention at the 2009 Fantasia festival for his work with the child actors.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 3</span><span class="lvname">Pervasive decking of halls</span></div>
   </div>
 </a>
@@ -412,6 +449,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>The Polar Express</h3>
     <div class="meta"><span>2004</span><span>100 min</span><span class="lb">Letterboxd 3.35</span><span class="imdb">IMDb 6.6</span></div>
     <p class="why">Classic. Animated adaptation of the Chris Van Allsburg book.</p>
+    <p class="trivia"><b>Trivia</b> Tom Hanks plays several roles, including the conductor, the hobo and Santa.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></div>
   </div>
 </a>
@@ -423,6 +461,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>A Christmas Carol</h3>
     <div class="meta"><span>2009</span><span>96 min</span><span class="lb">Letterboxd 3.25</span><span class="imdb">IMDb 6.8</span></div>
     <p class="why">Classic. Animated adaptation of the Dickens story, with Jim Carrey as Scrooge.</p>
+    <p class="trivia"><b>Trivia</b> Jim Carrey plays Scrooge and all three ghosts.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></div>
   </div>
 </a>
@@ -434,6 +473,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>How the Grinch Stole Christmas</h3>
     <div class="meta"><span>2000</span><span>105 min</span><span class="lb">Letterboxd 3.62</span><span class="imdb">IMDb 6.4</span></div>
     <p class="why">Classic. Live-action adaptation of the Dr. Seuss book, starring Jim Carrey.</p>
+    <p class="trivia"><b>Trivia</b> Won the Academy Award for Best Makeup.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">The chimney is load-bearing</span></div>
   </div>
 </a>
@@ -445,6 +485,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Bridget Jones&#x27;s Diary</h3>
     <div class="meta"><span>2001</span><span>97 min</span><span class="lb">Letterboxd 3.49</span><span class="imdb">IMDb 6.8</span></div>
     <p class="why">Classic. Opens and closes at Christmas.</p>
+    <p class="trivia"><b>Trivia</b> Renée Zellweger worked undercover at a London publishing house to prepare for the role.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></span><span class="lvnum">Level 2</span><span class="lvname">At least they&#x27;re drinking eggnog</span></div>
   </div>
 </a>
@@ -456,6 +497,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Love Actually</h3>
     <div class="meta"><span>2003</span><span>135 min</span><span class="lb">Letterboxd 3.52</span><span class="imdb">IMDb 7.5</span></div>
     <p class="why">Classic. Ensemble romantic comedy set in the weeks before Christmas.</p>
+    <p class="trivia"><b>Trivia</b> Richard Curtis&#x27;s debut as a director.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></span><span class="lvnum">Level 4</span><span class="lvname">The chimney is load-bearing</span></div>
   </div>
 </a>
@@ -467,6 +509,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <h3>Elf</h3>
     <div class="meta"><span>2003</span><span>97 min</span><span class="lb">Letterboxd 3.45</span><span class="imdb">IMDb 7.1</span></div>
     <p class="why">Classic. Final film of the marathon.</p>
+    <p class="trivia"><b>Trivia</b> Will Ferrell reportedly turned down $29 million to make a sequel.</p>
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></div>
   </div>
 </a>
@@ -503,6 +546,25 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     requestAnimationFrame(tick);
   };
   addEventListener('resize', resize); resize(); tick();
+})();
+
+// Christmas light border, odd/even flashing
+(() => {
+  const box = document.getElementById('lights'), colors = ['#ff3b4e', '#3ddc6e', '#ffd34d', '#5fb8ff'];
+  const build = () => {
+    const w = innerWidth, h = innerHeight, m = w < 640 ? 4 : 6, gap = w < 640 ? 22 : 28;
+    const pts = [], W = w - 2 * m, H = h - 2 * m;
+    const nx = Math.max(2, Math.round(W / gap)), ny = Math.max(2, Math.round(H / gap));
+    for (let i = 0; i < nx; i++) pts.push([m + W * i / nx, m]);
+    for (let i = 0; i < ny; i++) pts.push([w - m, m + H * i / ny]);
+    for (let i = 0; i < nx; i++) pts.push([w - m - W * i / nx, h - m]);
+    for (let i = 0; i < ny; i++) pts.push([m, h - m - H * i / ny]);
+    box.innerHTML = '<div class="wire"></div>' + pts.map((p, i) =>
+      `<span class="b" style="left:${p[0]}px;top:${p[1]}px;color:${colors[i % 4]}"></span>`).join('');
+  };
+  build(); addEventListener('resize', build);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    setInterval(() => { box.classList.toggle('odd'); box.classList.toggle('even'); }, 700);
 })();
 </script>
 </body>
