@@ -25,17 +25,11 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 18px 80
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 18px;min-width:120px}
 .stat b{display:block;font-size:1.6rem;font-weight:800}
 .stat span{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.lights{height:26px;margin:24px auto 0;max-width:720px;background:
-  radial-gradient(circle at 10px 14px,var(--red) 5px,transparent 6px) 0 0/80px 26px,
-  radial-gradient(circle at 30px 18px,var(--green) 5px,transparent 6px) 0 0/80px 26px,
-  radial-gradient(circle at 50px 14px,var(--gold) 5px,transparent 6px) 0 0/80px 26px,
-  radial-gradient(circle at 70px 18px,var(--ice) 5px,transparent 6px) 0 0/80px 26px;animation:twinkle 1.6s steps(2) infinite}
-@keyframes twinkle{50%{filter:brightness(.45)}}
 
 h2.sec{font-family:"Mountains of Christmas",cursive;font-size:2.5rem;margin:0;text-align:center;line-height:1.1}
 p.secsub{text-align:center;color:var(--muted);margin:4px 0 20px}
 
-#levels{margin-top:40px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
+#levels{margin:46px 10px 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
 .lvl{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .lvl h3{margin:0;font-size:1.08rem}
 .lvl h3 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);font-size:.9rem;margin-right:8px}
@@ -69,6 +63,12 @@ a.film:hover::after{opacity:1}
 a.film:hover .when{opacity:0}
 .trivia{margin:-4px 0 10px;font-size:.88rem;color:var(--muted)}
 .trivia b{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-right:6px}
+#levels{position:relative}
+#levelLights{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:2}
+#levelLights .bulb{transition:opacity .12s}
+#levelLights .bulb .glass{opacity:.35}
+#levelLights.odd .bulb:nth-of-type(odd) .glass,#levelLights.even .bulb:nth-of-type(even) .glass{opacity:1;filter:url(#glow)}
+body{overflow-x:hidden}
 footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
 
 @media (max-width:640px){
@@ -82,7 +82,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   .lvl{grid-template-columns:1fr;gap:4px}
   .flakes.big{text-align:left}
 }
-@media (prefers-reduced-motion:reduce){#snow{display:none}.lights{animation:none}}
+@media (prefers-reduced-motion:reduce){#snow{display:none}}
 </style>
 </head>
 <body>
@@ -97,10 +97,10 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
       <div class="stat"><b>3</b><span>TV episodes</span></div>
       <div class="stat"><b>46h 5m</b><span>Runtime</span></div>
     </div>
-    <div class="lights"></div>
   </section>
 
   <section id="levels">
+    <svg id="levelLights" class="odd" aria-hidden="true"></svg>
     <h2 class="sec">The Christmas Level Ranking</h2>
     <p class="secsub">Every entry in the lineup is rated 0 to 5.</p>
     <div class="lvl"><div class="flakes big"><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></div><div><h3><span class="n">0</span>Is there even Christmas?</h3><p>No Christmas to be seen. It might not even exist in this world.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></div><div><h3><span class="n">1</span>I saw a tree once</h3><p>Incidental Christmas theming, or Christmas shown for a short scene.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span><span class="off">❄</span></div><div><h3><span class="n">2</span>At least they&#x27;re drinking eggnog</h3><p>Intentional Christmas theming that could be removed without affecting the movie at all.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span><span class="off">❄</span></div><div><h3><span class="n">3</span>Pervasive decking of halls</h3><p>Extensive Christmas theming that most would consider integral, but could be removed with minimal rewrites.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="off">❄</span></div><div><h3><span class="n">4</span>The chimney is load-bearing</h3><p>Conceived as a vehicle for holiday cheer. You couldn&#x27;t remove Christmas without fundamentally changing the movie.</p></div></div><div class="lvl"><div class="flakes big"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></div><div><h3><span class="n">5</span>Santa is real</h3><p>Santa, elves, Christmas ghosts or other supernatural Christmas myth are real. Peak Christmas.</p></div></div>
@@ -540,6 +540,62 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   addEventListener('resize', resize); resize(); tick();
 })();
 
+
+// Light string around the Christmas Level box, odd/even flashing
+(() => {
+  const box = document.getElementById('levels'), svg = document.getElementById('levelLights');
+  const NS = 'http://www.w3.org/2000/svg', colors = ['#e8262f', '#1ea7e8', '#3aa845', '#f4cf1d'];
+  const build = () => {
+    const W = box.offsetWidth, H = box.offsetHeight, mobile = innerWidth < 640;
+    const off = mobile ? 2 : 8, R = 26;                       // wire sits just outside the box edge
+    const x0 = -off, y0 = -off, w = W + 2 * off, h = H + 2 * off;
+    const segs = [w - 2 * R, Math.PI * R / 2, h - 2 * R, Math.PI * R / 2, w - 2 * R, Math.PI * R / 2, h - 2 * R, Math.PI * R / 2];
+    const L = segs.reduce((a, b) => a + b, 0);
+    // position + outward normal on a rounded rectangle at arc length u
+    const at = (u) => {
+      u = ((u % L) + L) % L;
+      const c = [[x0 + R, y0 + R], [x0 + w - R, y0 + R], [x0 + w - R, y0 + h - R], [x0 + R, y0 + h - R]];
+      const lines = [[[x0 + R, y0], [1, 0], [0, -1]], [[x0 + w, y0 + R], [0, 1], [1, 0]], [[x0 + w - R, y0 + h], [-1, 0], [0, 1]], [[x0, y0 + h - R], [0, -1], [-1, 0]]];
+      for (let i = 0; i < 8; i++) {
+        if (u <= segs[i] || i === 7) {
+          if (i % 2 === 0) { const [p, t, n] = lines[i / 2]; return [p[0] + t[0] * u, p[1] + t[1] * u, n[0], n[1]]; }
+          const k = (i - 1) / 2, a0 = [-Math.PI / 2, 0, Math.PI / 2, Math.PI][k] + u / R, cc = c[(k + 1) % 4];
+          return [cc[0] + R * Math.cos(a0), cc[1] + R * Math.sin(a0), Math.cos(a0), Math.sin(a0)];
+        }
+        u -= segs[i];
+      }
+    };
+    // a few loops in the wire, like a tangled string
+    const period = 64, kk = 2 * Math.PI / period;
+    const loops = mobile ? [0.11, 0.39, 0.62, 0.88] : [0.07, 0.24, 0.43, 0.58, 0.76, 0.92];
+    const amp = (u) => 4 + 13 * Math.max(...loops.map(c => Math.exp(-((((u / L - c) * L) / 26) ** 2))));
+    const wire = (u) => { const r = amp(u), p = at(u - r * Math.sin(kk * u)); const o = r * Math.cos(kk * u); return [p[0] + p[2] * o, p[1] + p[3] * o]; };
+    let d = '';
+    for (let u = 0; u <= L; u += 1.5) { const [x, y] = wire(u); d += (d ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
+    d += 'Z';
+    // bulbs
+    const gap = mobile ? 46 : 54, n = Math.round(L / gap);
+    let bulbs = '';
+    for (let i = 0; i < n; i++) {
+      const u = (i + .5) * L / n, [x, y] = wire(u), [x2, y2] = wire(u + 2);
+      const tang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI;
+      const side = i % 2 ? 90 : -90, jitter = ((i * 37) % 50) - 25;
+      const rot = tang + side + jitter, col = colors[i % 4];
+      bulbs += `<g class="bulb" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${mobile ? 1 : 1.2})">
+        <rect x="-3.2" y="-1" width="6.4" height="6" rx="1" fill="#111"/>
+        <path class="glass" d="M0 4 C 6 4, 7.5 12, 6 17 C 4.8 21, 2 23, 0 23 C -2 23, -4.8 21, -6 17 C -7.5 12, -6 4, 0 4 Z" fill="${col}"/>
+        <path d="M-2.6 9 C -3.6 12, -3.4 15, -2.6 17" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      </g>`;
+    }
+    svg.setAttribute('width', W); svg.setAttribute('height', H);
+    svg.innerHTML = `<defs><filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <path d="${d}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="4.5" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#0b0f0b" stroke-width="2.2" stroke-linejoin="round"/>${bulbs}`;
+  };
+  build(); addEventListener('resize', build);
+  if (document.fonts) document.fonts.ready.then(build);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    setInterval(() => { svg.classList.toggle('odd'); svg.classList.toggle('even'); }, 700);
+})();
 </script>
 </body>
 </html>
