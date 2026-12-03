@@ -544,7 +544,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
 // Light string around the Christmas Level box, odd/even flashing
 (() => {
   const box = document.getElementById('levels'), svg = document.getElementById('levelLights');
-  const NS = 'http://www.w3.org/2000/svg', colors = ['#e8262f', '#1ea7e8', '#3aa845', '#f4cf1d'];
+  const NS = 'http://www.w3.org/2000/svg', colors = ['#e8262f', '#1ea7e8', '#f4cf1d', '#3aa845', '#1ea7e8', '#e8262f', '#3aa845', '#f4cf1d'];
   const build = () => {
     const W = box.offsetWidth, H = box.offsetHeight, mobile = innerWidth < 640;
     const off = mobile ? 2 : 8, R = 26;                       // wire sits just outside the box edge
@@ -565,23 +565,24 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
         u -= segs[i];
       }
     };
-    // a few loops in the wire, like a tangled string
-    const period = 64, kk = 2 * Math.PI / period;
-    const loops = mobile ? [0.11, 0.39, 0.62, 0.88] : [0.07, 0.24, 0.43, 0.58, 0.76, 0.92];
-    const amp = (u) => 4 + 13 * Math.max(...loops.map(c => Math.exp(-((((u / L - c) * L) / 26) ** 2))));
+    // bulbs evenly spaced; the wire waves once per two bulbs so each bulb sits on a bend
+    let n = Math.round(L / (mobile ? 44 : 52)); if (n % 2) n++;
+    const gap = L / n, period = 2 * gap, kk = 2 * Math.PI / period;
+    // a few loops in the wire, placed between bulbs
+    const loopAt = (mobile ? [0.12, 0.38, 0.63, 0.88] : [0.08, 0.27, 0.45, 0.6, 0.78, 0.93]).map(f => (Math.round(f * n) + .5) * gap);
+    const amp = (u) => 5 + 12 * Math.max(...loopAt.map(c => Math.exp(-(((u - c) / (gap * .45)) ** 2))));
     const wire = (u) => { const r = amp(u), p = at(u - r * Math.sin(kk * u)); const o = r * Math.cos(kk * u); return [p[0] + p[2] * o, p[1] + p[3] * o]; };
     let d = '';
     for (let u = 0; u <= L; u += 1.5) { const [x, y] = wire(u); d += (d ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
     d += 'Z';
-    // bulbs
-    const gap = mobile ? 46 : 54, n = Math.round(L / gap);
     let bulbs = '';
     for (let i = 0; i < n; i++) {
-      const u = (i + .5) * L / n, [x, y] = wire(u), [x2, y2] = wire(u + 2);
-      const tang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI;
-      const side = i % 2 ? 90 : -90, jitter = ((i * 37) % 50) - 25;
-      const rot = tang + side + jitter, col = colors[i % 4];
-      bulbs += `<g class="bulb" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${mobile ? 1 : 1.2})">
+      const u = i * gap, [x, y] = wire(u), p = at(u);
+      const dir = i % 2 ? -1 : 1;                              // even: hang outward, odd: hang inward
+      const jitter = (((i * 53) % 51) - 25) * Math.PI / 180;
+      const vx = dir * p[2], vy = dir * p[3];
+      const rot = Math.atan2(-vx, vy) + jitter, col = colors[i % 8];
+      bulbs += `<g class="bulb" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(rot * 180 / Math.PI).toFixed(1)}) scale(${mobile ? 1 : 1.2})">
         <rect x="-3.2" y="-1" width="6.4" height="6" rx="1" fill="#111"/>
         <path class="glass" d="M0 4 C 6 4, 7.5 12, 6 17 C 4.8 21, 2 23, 0 23 C -2 23, -4.8 21, -6 17 C -7.5 12, -6 4, 0 4 Z" fill="${col}"/>
         <path d="M-2.6 9 C -3.6 12, -3.4 15, -2.6 17" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
