@@ -68,6 +68,14 @@ a.film:hover .when{opacity:0}
 #levelLights .bulb .glass{opacity:.35}
 #levelLights.odd .bulb:nth-of-type(odd) .glass,#levelLights.even .bulb:nth-of-type(even) .glass{opacity:1;filter:url(#glow)}
 body{overflow-x:hidden}
+#countdown{margin:26px auto 0;max-width:520px;text-align:center}
+#countdown .cd-label{font-size:.78rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+#countdown .cd-units{display:flex;justify-content:center;gap:10px}
+#countdown .cd-units div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 0;width:96px}
+#countdown b{display:block;font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+#countdown span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+#countdown .cd-msg{font-size:1.4rem;font-weight:800}
+@media (max-width:640px){#countdown .cd-units{gap:6px}#countdown .cd-units div{width:72px}#countdown b{font-size:1.5rem}}
 footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
 
 @media (max-width:640px){
@@ -95,6 +103,10 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
       <div class="stat"><b>33</b><span>Films</span></div>
       <div class="stat"><b>3</b><span>TV episodes</span></div>
       <div class="stat"><b>47h 53m</b><span>Runtime</span></div>
+    </div>
+    <div id="countdown" aria-live="polite">
+      <div class="cd-label">Starts in</div>
+      <div class="cd-units"><div><b id="cd-d">0</b><span>days</span></div><div><b id="cd-h">00</b><span>hours</span></div><div><b id="cd-m">00</b><span>minutes</span></div><div><b id="cd-s">00</b><span>seconds</span></div></div>
     </div>
   </section>
 
@@ -595,6 +607,25 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   if (document.fonts) document.fonts.ready.then(build);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
     setInterval(() => { svg.classList.toggle('odd'); svg.classList.toggle('even'); }, 700);
+})();
+
+// Countdown to the start (Friday, December 18, 10 PM Pacific)
+(() => {
+  const start = new Date('2026-12-18T22:00:00-08:00').getTime();
+  const end = new Date('2026-12-20T21:53:00-08:00').getTime();
+  const box = document.getElementById('countdown'), el = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  const tick = () => {
+    const now = Date.now();
+    if (now >= end) { box.innerHTML = '<div class="cd-msg">The marathon is over</div>'; return; }
+    if (now >= start) { box.innerHTML = '<div class="cd-label">Now</div><div class="cd-msg">The marathon is on</div>'; return; }
+    let t = Math.floor((start - now) / 1000);
+    el('cd-d').textContent = Math.floor(t / 86400); t %= 86400;
+    el('cd-h').textContent = pad(Math.floor(t / 3600)); t %= 3600;
+    el('cd-m').textContent = pad(Math.floor(t / 60));
+    el('cd-s').textContent = pad(t % 60);
+  };
+  tick(); setInterval(tick, 1000);
 })();
 </script>
 </body>
