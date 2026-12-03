@@ -15,7 +15,7 @@
 html{background:var(--night)}
 body{margin:0;background:radial-gradient(ellipse at top,#16365c 0%,var(--night2) 35%,var(--night) 75%) fixed;color:var(--snow);font-family:Inter,system-ui,sans-serif;line-height:1.5;min-height:100vh}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:50}
-main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 24px 80px}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 18px 80px}
 
 .hero{text-align:center;padding:64px 10px 20px}
 .hero .kicker{letter-spacing:.35em;text-transform:uppercase;font-size:.8rem;color:var(--ice)}
@@ -69,12 +69,6 @@ a.film:hover::after{opacity:1}
 a.film:hover .when{opacity:0}
 .trivia{margin:-4px 0 10px;font-size:.88rem;color:var(--muted)}
 .trivia b{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-right:6px}
-/* light border */
-#lights{position:fixed;inset:0;pointer-events:none;z-index:60}
-#lights .wire{position:absolute;inset:6px;border:1.5px solid rgba(40,70,40,.9);border-radius:10px}
-#lights .b{position:absolute;width:7px;height:10px;margin:-5px 0 0 -3.5px;border-radius:50% 50% 45% 45%;opacity:.25;transition:opacity .1s}
-#lights.odd .b:nth-child(odd),#lights.even .b:nth-child(even){opacity:1;box-shadow:0 0 6px 2px currentColor}
-#lights .b{background:currentColor}
 footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
 
 @media (max-width:640px){
@@ -89,12 +83,10 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   .flakes.big{text-align:left}
 }
 @media (prefers-reduced-motion:reduce){#snow{display:none}.lights{animation:none}}
-@media (max-width:640px){#lights .wire{inset:4px}}
 </style>
 </head>
 <body>
 <canvas id="snow"></canvas>
-<div id="lights" class="odd" aria-hidden="true"></div>
 <main>
   <section class="hero">
     <div class="kicker">Friday night · 46 hours · 2000 – 2009</div>
@@ -548,24 +540,6 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   addEventListener('resize', resize); resize(); tick();
 })();
 
-// Christmas light border, odd/even flashing
-(() => {
-  const box = document.getElementById('lights'), colors = ['#ff3b4e', '#3ddc6e', '#ffd34d', '#5fb8ff'];
-  const build = () => {
-    const w = innerWidth, h = innerHeight, m = w < 640 ? 4 : 6, gap = w < 640 ? 22 : 28;
-    const pts = [], W = w - 2 * m, H = h - 2 * m;
-    const nx = Math.max(2, Math.round(W / gap)), ny = Math.max(2, Math.round(H / gap));
-    for (let i = 0; i < nx; i++) pts.push([m + W * i / nx, m]);
-    for (let i = 0; i < ny; i++) pts.push([w - m, m + H * i / ny]);
-    for (let i = 0; i < nx; i++) pts.push([w - m - W * i / nx, h - m]);
-    for (let i = 0; i < ny; i++) pts.push([m, h - m - H * i / ny]);
-    box.innerHTML = '<div class="wire"></div>' + pts.map((p, i) =>
-      `<span class="b" style="left:${p[0]}px;top:${p[1]}px;color:${colors[i % 4]}"></span>`).join('');
-  };
-  build(); addEventListener('resize', build);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    setInterval(() => { box.classList.toggle('odd'); box.classList.toggle('even'); }, 700);
-})();
 </script>
 </body>
 </html>
