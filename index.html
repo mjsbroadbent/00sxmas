@@ -65,6 +65,10 @@ a.film:hover::after{opacity:1}
 .lvnum{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ice);font-weight:600;white-space:nowrap}
 .lvname{font-size:.84rem;color:var(--muted);font-style:italic}
 
+.film.interlude{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-style:dashed}
+.film.interlude h3{margin:0;padding:0;font-size:1rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.film.interlude .when{position:static;width:auto;text-align:right}
+.film.interlude .when b{display:inline}
 .when{position:absolute;top:14px;right:16px;font-size:.8rem;color:var(--gold);font-weight:600;white-space:nowrap;transition:opacity .15s}
 .when b{color:var(--ice);text-transform:uppercase;letter-spacing:.1em;font-size:.72rem;margin-right:2px}
 a.film:hover .when{opacity:0}
@@ -106,7 +110,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   <section class="hero">
     <div class="kicker">Friday, December 18 · 48 hours · 2000 – 2009</div>
     <h1>The 00s Christmas Marathon</h1>
-    <p class="sub">2000s Christmas films and TV episodes. Starts Friday, December 18 at 10 PM and runs back to back until Elf ends on Sunday, December 20 at 10:30 PM.</p>
+    <p class="sub">2000s Christmas films and TV episodes. Starts Friday, December 18 at 10 PM and runs back to back until Elf ends on Sunday, December 20 at 10:42 PM.</p>
     <div id="countdown" aria-live="polite">
       <div class="cd-label">Starts in</div>
       <div class="cd-units"><div><b id="cd-d">0</b><span>days</span></div><div><b id="cd-h">00</b><span>hours</span></div><div><b id="cd-m">00</b><span>minutes</span></div><div><b id="cd-s">00</b><span>seconds</span></div></div>
@@ -332,8 +336,12 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
     <div class="level"><span class="flakes"><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span><span class="on">❄</span></span><span class="lvnum">Level 5</span><span class="lvname">Santa is real</span></div>
   </div>
 </div>
-<a class="film" href="https://letterboxd.com/film/treevenge/" target="_blank" rel="noopener">
+<div class="film interlude">
+  <h3>Interlude</h3>
   <span class="when"><b>Sat</b> 8:27 PM</span>
+</div>
+<a class="film" href="https://letterboxd.com/film/treevenge/" target="_blank" rel="noopener">
+  <span class="when"><b>Sat</b> 8:38 PM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/f6CSUFegpqyvG7k5y3pUnpikAH1.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>Treevenge (short)</h3>
@@ -344,7 +352,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/the-gingerdead-man/" target="_blank" rel="noopener">
-  <span class="when"><b>Sat</b> 8:43 PM</span>
+  <span class="when"><b>Sat</b> 8:54 PM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/tZgIllFk4ncvhuzNipLkStjPjqk.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>The Gingerdead Man</h3>
@@ -355,7 +363,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/santas-slay/" target="_blank" rel="noopener">
-  <span class="when"><b>Sat</b> 9:53 PM</span>
+  <span class="when"><b>Sat</b> 10:05 PM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/sdd0TRVpMjAViiBPq0oufYOHg0m.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>Santa&#x27;s Slay</h3>
@@ -366,7 +374,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/jack-frost-2-revenge-of-the-mutant-killer-snowman/" target="_blank" rel="noopener">
-  <span class="when"><b>Sat</b> 11:18 PM</span>
+  <span class="when"><b>Sat</b> 11:30 PM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/j2H0BIZmIlZTW0gc8m6L6PHPQtb.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>Jack Frost 2: Revenge of the Mutant Killer Snowman</h3>
@@ -377,7 +385,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/two-front-teeth/" target="_blank" rel="noopener">
-  <span class="when"><b>Sun</b> 12:51 AM</span>
+  <span class="when"><b>Sun</b> 1:03 AM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/xkcahVlVnNDHVJoOviPgBMuAgW5.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>Two Front Teeth <span class="botw" title="Featured on Best of the Worst">★ BotW</span></h3>
@@ -388,7 +396,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/a-christmas-tale-2005/" target="_blank" rel="noopener">
-  <span class="when"><b>Sun</b> 2:06 AM</span>
+  <span class="when"><b>Sun</b> 2:17 AM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/3LyBo3xLCHlzC2Tfjej3pIH1EY5.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>A Christmas Tale</h3>
@@ -399,7 +407,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/silent-night-zombie-night/" target="_blank" rel="noopener">
-  <span class="when"><b>Sun</b> 3:20 AM</span>
+  <span class="when"><b>Sun</b> 3:32 AM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/vE64RhEl8ZqTaiwbKCAdmydb0Mp.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>Silent Night, Zombie Night</h3>
@@ -410,7 +418,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/black-christmas-2006/" target="_blank" rel="noopener">
-  <span class="when"><b>Sun</b> 4:43 AM</span>
+  <span class="when"><b>Sun</b> 4:55 AM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/de7ca1V0CLkWnCySrZWgnwT2EiV.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>Black Christmas</h3>
@@ -421,7 +429,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/p2/" target="_blank" rel="noopener">
-  <span class="when"><b>Sun</b> 6:16 AM</span>
+  <span class="when"><b>Sun</b> 6:28 AM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/3mTtQSKoFNyvhbcqBUJl8tPRqMz.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>P2</h3>
@@ -432,7 +440,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/inside-2007/" target="_blank" rel="noopener">
-  <span class="when"><b>Sun</b> 7:53 AM</span>
+  <span class="when"><b>Sun</b> 8:05 AM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/7gPOYKxoBzhfC8cLNMU3CKgURcm.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>Inside</h3>
@@ -443,7 +451,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/dead-end-2003/" target="_blank" rel="noopener">
-  <span class="when"><b>Sun</b> 9:13 AM</span>
+  <span class="when"><b>Sun</b> 9:25 AM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/7zEQIztSdusobBMM2TNHcffaldp.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>Dead End</h3>
@@ -454,7 +462,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/the-children-2008/" target="_blank" rel="noopener">
-  <span class="when"><b>Sun</b> 10:36 AM</span>
+  <span class="when"><b>Sun</b> 10:48 AM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/vTyc2ahe0qq7BVBlPD3L4zAl7WU.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>The Children</h3>
@@ -465,7 +473,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/the-polar-express/" target="_blank" rel="noopener">
-  <span class="when"><b>Sun</b> 12:01 PM</span>
+  <span class="when"><b>Sun</b> 12:13 PM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/eOoCzH0MqeGr2taUZO4SwG416PF.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>The Polar Express</h3>
@@ -476,7 +484,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/how-the-grinch-stole-christmas-2000/" target="_blank" rel="noopener">
-  <span class="when"><b>Sun</b> 1:41 PM</span>
+  <span class="when"><b>Sun</b> 1:53 PM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/8Cb5eOuidzi2l3oBA093WazikHR.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>How the Grinch Stole Christmas</h3>
@@ -487,7 +495,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/a-christmas-carol-2009/" target="_blank" rel="noopener">
-  <span class="when"><b>Sun</b> 3:26 PM</span>
+  <span class="when"><b>Sun</b> 3:38 PM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/xNwlAIdx1Ln28GRiQttUP9Gojy2.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>A Christmas Carol</h3>
@@ -498,7 +506,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/bridget-joness-diary/" target="_blank" rel="noopener">
-  <span class="when"><b>Sun</b> 5:02 PM</span>
+  <span class="when"><b>Sun</b> 5:13 PM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/olMTi7uCaec9Yr3Ar07D2SIja1G.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>Bridget Jones&#x27;s Diary</h3>
@@ -509,7 +517,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/love-actually/" target="_blank" rel="noopener">
-  <span class="when"><b>Sun</b> 6:39 PM</span>
+  <span class="when"><b>Sun</b> 6:50 PM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/7QPeVsr9rcFU9Gl90yg0gTOTpVv.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>Love Actually</h3>
@@ -520,7 +528,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
   </div>
 </a>
 <a class="film" href="https://letterboxd.com/film/elf/" target="_blank" rel="noopener">
-  <span class="when"><b>Sun</b> 8:53 PM</span>
+  <span class="when"><b>Sun</b> 9:05 PM</span>
   <img class="poster" src="https://image.tmdb.org/t/p/w342/oOleziEempUPu96jkGs0Pj6tKxj.jpg" alt="" loading="lazy" width="342" height="513">
   <div class="info">
     <h3>Elf</h3>
@@ -626,7 +634,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
 // Countdown to the start (Friday, December 18, 10 PM Pacific)
 (() => {
   const start = new Date('2026-12-18T22:00:00-08:00').getTime();
-  const end = new Date('2026-12-20T22:30:00-08:00').getTime();
+  const end = new Date('2026-12-20T22:42:00-08:00').getTime();
   const box = document.getElementById('countdown'), el = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, '0');
   const tick = () => {
