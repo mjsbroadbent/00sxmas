@@ -3,7 +3,7 @@
 content:
   - search:
     key: bumper
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:0 AND episode_number:2'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:0 AND (episode_number:2 OR episode_number:3 OR episode_number:4 OR episode_number:5 OR episode_number:6 OR episode_number:7 OR episode_number:8 OR episode_number:9 OR episode_number:10 OR episode_number:11 OR episode_number:12)'
     order: chronological
   - search:
     key: yulelog
