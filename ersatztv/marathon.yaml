@@ -232,22 +232,31 @@ playout:
     tomorrow: false
   - count: 1
     content: x4
+    custom_title: 'Pre-show'
   - count: 1
     content: x2
+    custom_title: 'Pre-show'
   - count: 1
     content: x5
+    custom_title: 'Pre-show'
   - count: 1
     content: x7
+    custom_title: 'Pre-show'
   - count: 1
     content: x9
+    custom_title: 'Pre-show'
   - count: 1
     content: x10
+    custom_title: 'Pre-show'
   - count: 1
     content: x12
+    custom_title: 'Pre-show'
   - count: 1
     content: x6
+    custom_title: 'Pre-show'
   - count: 1
     content: x14
+    custom_title: 'Pre-show'
   # marathon starts exactly at 10:00 PM
   - wait_until: "22:00"
     tomorrow: false
@@ -273,8 +282,10 @@ playout:
     content: elfbowling
   - count: 1
     content: office
+    custom_title: 'The Office – Christmas Party'
   - count: 1
     content: sunny
+    custom_title: 'It''s Always Sunny in Philadelphia – A Very Sunny Christmas'
   - count: 1
     content: badsanta
   - count: 1
@@ -285,20 +296,28 @@ playout:
     content: reindeer
   - count: 1
     content: familyguy
+    custom_title: 'Family Guy – A Very Special Family Guy Freakin'' Christmas'
   - count: 1
     content: futurama
+    custom_title: 'Futurama – A Tale of Two Santas'
   - count: 1
     content: southpark
+    custom_title: 'South Park – Woodland Critter Christmas'
   - count: 1
     content: x15
+    custom_title: 'Interlude'
   - count: 1
     content: x16
+    custom_title: 'Interlude'
   - count: 1
     content: x17
+    custom_title: 'Interlude'
   - count: 1
     content: x3
+    custom_title: 'Interlude'
   - count: 1
     content: x18
+    custom_title: 'Interlude'
   - count: 1
     content: treevenge
   - count: 1
@@ -329,16 +348,22 @@ playout:
     content: carol
   - count: 1
     content: x8
+    custom_title: 'Interlude'
   - count: 1
     content: x11
+    custom_title: 'Interlude'
   - count: 1
     content: x1
+    custom_title: 'Interlude'
   - count: 1
     content: x13
+    custom_title: 'Interlude'
   - count: 1
     content: oc
+    custom_title: 'The O.C. – The Best Chrismukkah Ever'
   - count: 1
     content: friends
+    custom_title: 'Friends – The One with the Holiday Armadillo'
   - count: 1
     content: bridget
   - count: 1
