@@ -1,7 +1,7 @@
 content:
   - search:
     key: test
-    query: 'type:movie AND title:"Christmas on Mars" AND release_date:2008*'
+    query: 'type:episode AND show_title:"Friends" AND season_number:7 AND episode_number:10'
     order: chronological
 playout:
   - count: 1
