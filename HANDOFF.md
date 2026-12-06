@@ -117,6 +117,11 @@ _Written Sun Dec 6, 2026, ~1 AM Vancouver time. Covers everything from the origi
   - The bumper query is Season 0, episodes 2–12. They rotate in episode order.
   - The Yule Log (S00E01) fills gaps with `pad_until` + `trim`, so there's never offline time.
   - The schema is `ErsatzTV/Resources/sequential-schedule.schema.json` in the ErsatzTV repo. Validate with Python `jsonschema` before shipping.
+- **Run API calls from the server shell** (Claude's browser pane can open the ErsatzTV page but its fetch calls fail). Rescan + reset + guide check in one go:
+  ```
+  curl -s -X POST localhost:8409/api/libraries/2/scan; sleep 30; curl -s -X POST localhost:8409/api/channels/1/playout/reset; sleep 15; curl -s localhost:8409/iptv/xmltv.xml | grep -oE '<(title|sub-title)[^>]*>[^<]*' | sed 's/<[^>]*>//' | head -40
+  ```
+  (Movie titles come out blank in that grep. That's expected; the order still checks.)
 - **API endpoints:**
   - `POST /api/libraries/{id}/scan`
   - `POST /api/channels/1/playout/reset`
@@ -132,6 +137,7 @@ _Written Sun Dec 6, 2026, ~1 AM Vancouver time. Covers everything from the origi
 
 **"Xmas Ephemera" fake show** (Jellyfin/ErsatzTV)
 - Season 1 holds the YouTube ad and clip pieces, numbered X1–X18.
+- Folder on the server: `/mnt/media/Ephemera/Xmas Ephemera/Season 00/`. Files are named `Xmas Ephemera - S00Exx - Name.ext`.
 - Season 00 holds:
   - E01: WPIX Yule Log
   - E02: Feature Presentation (the original sleigh bumper, front trimmed 4 s, 26.04 s)
@@ -140,21 +146,18 @@ _Written Sun Dec 6, 2026, ~1 AM Vancouver time. Covers everything from the origi
   - E05: Airport Security
   - E06: Y2K
   - E07: Cribs
-  - All E03–E07 are 10.03 s.
+  - E08: Social Profile (Santa bumper #6)
+  - E03–E08 are all 10.03 s.
 
 ## 6. Open tasks
 
-1. **The user needs to re-download the fixed `marathon.yaml`** (clip searches now limited to `season_number:1`, so bumpers no longer show up in the pre-show):
-   ```
-   sudo curl -fsSL https://raw.githubusercontent.com/mjsbroadbent/00sxmas/main/ersatztv/marathon.yaml -o /home/mjsbroadbent/media/config/ersatztv/marathon.yaml
-   ```
-   Then reset playout 1 and check that the pre-show is clips only.
+1. ~~Re-download the fixed `marathon.yaml`~~ **Done Dec 6, 1 AM.** The server has the season-1 fix. After a rescan and reset, the guide shows 9 Pre-show clips with the Yule Log on either side and no bumpers. Pre-roll bumpers don't appear in the XMLTV guide (they're folded into the next movie's guide entry), so to see them, go to ErsatzTV → Playouts → 00s Xmas.
 2. **Santa bumpers #6–10:**
-   - **#6 (Santa's 2006 social-network profile) is done.** It's 10.03 s, 720p/24 fps, with audio, and it's in the repo as `ersatztv/bumper08.mp4`. Its prompt is in the appendix. It's waiting on the user's final OK on the audio. Then install it as `S00E08 - Social Profile.mp4` next to the others in the Ephemera Season 00 folder.
+   - **#6 (Santa's 2006 social-network profile) is done and installed** as `Xmas Ephemera - S00E08 - Social Profile.mp4`. It's 10.03 s, 720p/24 fps, with audio; repo copy `ersatztv/bumper08.mp4`, prompt in the appendix. It's already counted in the site times.
    - **#7–10 still need generating.** Their prompts are in the earlier chat. Paste them into the project.
    - **Route:** the user's Gemini API key (the route another thread used). Do NOT use ComfyUI's Comfy.org partner nodes. #6 went through ComfyUI's `GeminiVideoOmniV2` (Omni Flash 1.1), which billed **Comfy.org credits**, not Gemini. The user uses ComfyUI for local image generation and RunPod, not for this.
    - Don't put a duration in the prompts; clips default to 10 s. One take each, and get the OK between clips.
-   - **After all of them are in:** name them S00E08–E12, run the library scan (id 2), reset playout 1, add `10.027` per new bumper to `BUMP` in `tools/runtimes.py`, run it, then update the sheet.
+   - **After each one is approved:** commit it as `ersatztv/bumperNN.mp4` and have the user download it into `/mnt/media/Ephemera/Xmas Ephemera/Season 00/` as `Xmas Ephemera - S00E09 - <Name>.mp4` (then E10–E12). Then rescan, reset (command below), add its length to `BUMP` in `tools/runtimes.py` (#6 already counted), run the script, and update the sheet.
 3. **Friday Dec 18 afternoon:** reset playout 1. The schedule uses time of day only (`pad_until`), so a reset that day lands the pre-show and the 10 PM start correctly.
 4. **After fiber goes in (Tue Dec 8):** remote access for remote friends (domain + HTTPS + port forward on the eero), a speed test, and a test watch with a remote friend. Remote viewers can use Jellyfin apps; Plex was asked about.
 5. Rehearsal status: the channel works end to end, and a test ran on the TV. Once, the Jellyfin TV app crashed and signed the user out while the stream was stalled on an offline gap. The Yule Log padding fixed that.
