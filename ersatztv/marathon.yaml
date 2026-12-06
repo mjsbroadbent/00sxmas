@@ -1,173 +1,229 @@
 # 00s Xmas marathon - sequential schedule for ErsatzTV
 # Order follows the Jellyfin "00s Xmas" playlist.
 content:
-  - key: x4
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:4'
+  - search:
+    key: x4
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:4'
     order: chronological
-  - key: x2
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:2'
+  - search:
+    key: x2
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:2'
     order: chronological
-  - key: x5
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:5'
+  - search:
+    key: x5
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:5'
     order: chronological
-  - key: x7
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:7'
+  - search:
+    key: x7
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:7'
     order: chronological
-  - key: x9
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:9'
+  - search:
+    key: x9
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:9'
     order: chronological
-  - key: x10
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:10'
+  - search:
+    key: x10
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:10'
     order: chronological
-  - key: x12
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:12'
+  - search:
+    key: x12
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:12'
     order: chronological
-  - key: x6
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:6'
+  - search:
+    key: x6
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:6'
     order: chronological
-  - key: x14
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:14'
+  - search:
+    key: x14
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:14'
     order: chronological
-  - key: alphabots
-    search: 'type:movie AND title:"The Alpha-Bots Christmas" AND release_date:2004*'
+  - search:
+    key: alphabots
+    query: 'type:movie AND title:"The Alpha-Bots Christmas" AND release_date:2004*'
     order: chronological
-  - key: johnson
-    search: 'type:movie AND title:"Johnson Family Christmas Dinner" AND release_date:2008*'
+  - search:
+    key: johnson
+    query: 'type:movie AND title:"Johnson Family Christmas Dinner" AND release_date:2008*'
     order: chronological
-  - key: homealone4
-    search: 'type:movie AND title:"Home Alone 4" AND release_date:2002*'
+  - search:
+    key: homealone4
+    query: 'type:movie AND title:"Home Alone 4" AND release_date:2002*'
     order: chronological
-  - key: cv2
-    search: 'type:movie AND title:"Christmas Vacation 2 Cousin Eddie''s Island Adventure" AND release_date:2003*'
+  - search:
+    key: cv2
+    query: 'type:movie AND title:"Christmas Vacation 2 Cousin Eddie''s Island Adventure" AND release_date:2003*'
     order: chronological
-  - key: mars
-    search: 'type:movie AND title:"Christmas on Mars" AND release_date:2008*'
+  - search:
+    key: mars
+    query: 'type:movie AND title:"Christmas on Mars" AND release_date:2008*'
     order: chronological
-  - key: handcuffs
-    search: 'type:movie AND title:"Holiday in Handcuffs" AND release_date:2007*'
+  - search:
+    key: handcuffs
+    query: 'type:movie AND title:"Holiday in Handcuffs" AND release_date:2007*'
     order: chronological
-  - key: eightcrazy
-    search: 'type:movie AND title:"Eight Crazy Nights" AND release_date:2002*'
+  - search:
+    key: eightcrazy
+    query: 'type:movie AND title:"Eight Crazy Nights" AND release_date:2002*'
     order: chronological
-  - key: kranks
-    search: 'type:movie AND title:"Christmas with the Kranks" AND release_date:2004*'
+  - search:
+    key: kranks
+    query: 'type:movie AND title:"Christmas with the Kranks" AND release_date:2004*'
     order: chronological
-  - key: santaclause3
-    search: 'type:movie AND title:"The Santa Clause 3 The Escape Clause" AND release_date:2006*'
+  - search:
+    key: santaclause3
+    query: 'type:movie AND title:"The Santa Clause 3 The Escape Clause" AND release_date:2006*'
     order: chronological
-  - key: elfbowling
-    search: 'type:movie AND title:"Elf Bowling The Movie" AND release_date:2007*'
+  - search:
+    key: elfbowling
+    query: 'type:movie AND title:"Elf Bowling The Movie" AND release_date:2007*'
     order: chronological
-  - key: office
-    search: 'type:episode AND show_title:"The Office*" AND season_number:2 AND episode_number:10'
+  - search:
+    key: office
+    query: 'type:episode AND show_title:"The Office*" AND season_number:2 AND episode_number:10'
     order: chronological
-  - key: sunny
-    search: 'type:episode AND show_title:"It''s Always Sunny*" AND season_number:6 AND episode_number:13'
+  - search:
+    key: sunny
+    query: 'type:episode AND show_title:"It''s Always Sunny*" AND season_number:6 AND episode_number:13'
     order: chronological
-  - key: badsanta
-    search: 'type:movie AND title:"Bad Santa" AND release_date:2003*'
+  - search:
+    key: badsanta
+    query: 'type:movie AND title:"Bad Santa" AND release_date:2003*'
     order: chronological
-  - key: kkbb
-    search: 'type:movie AND title:"Kiss Kiss Bang Bang" AND release_date:2005*'
+  - search:
+    key: kkbb
+    query: 'type:movie AND title:"Kiss Kiss Bang Bang" AND release_date:2005*'
     order: chronological
-  - key: hammer
-    search: 'type:movie AND title:"The Hebrew Hammer" AND release_date:2003*'
+  - search:
+    key: hammer
+    query: 'type:movie AND title:"The Hebrew Hammer" AND release_date:2003*'
     order: chronological
-  - key: reindeer
-    search: 'type:movie AND title:"Reindeer Games" AND release_date:2000*'
+  - search:
+    key: reindeer
+    query: 'type:movie AND title:"Reindeer Games" AND release_date:2000*'
     order: chronological
-  - key: familyguy
-    search: 'type:episode AND show_title:"Family Guy" AND season_number:3 AND episode_number:16'
+  - search:
+    key: familyguy
+    query: 'type:episode AND show_title:"Family Guy" AND season_number:3 AND episode_number:16'
     order: chronological
-  - key: futurama
-    search: 'type:episode AND show_title:"Futurama" AND season_number:4 AND episode_number:2'
+  - search:
+    key: futurama
+    query: 'type:episode AND show_title:"Futurama" AND season_number:4 AND episode_number:2'
     order: chronological
-  - key: southpark
-    search: 'type:episode AND show_title:"South Park" AND season_number:8 AND episode_number:14'
+  - search:
+    key: southpark
+    query: 'type:episode AND show_title:"South Park" AND season_number:8 AND episode_number:14'
     order: chronological
-  - key: x15
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:15'
+  - search:
+    key: x15
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:15'
     order: chronological
-  - key: x16
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:16'
+  - search:
+    key: x16
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:16'
     order: chronological
-  - key: x17
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:17'
+  - search:
+    key: x17
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:17'
     order: chronological
-  - key: x3
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:3'
+  - search:
+    key: x3
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:3'
     order: chronological
-  - key: x18
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:18'
+  - search:
+    key: x18
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:18'
     order: chronological
-  - key: treevenge
-    search: 'type:movie AND title:"Treevenge" AND release_date:2008*'
+  - search:
+    key: treevenge
+    query: 'type:movie AND title:"Treevenge" AND release_date:2008*'
     order: chronological
-  - key: gingerdead
-    search: 'type:movie AND title:"The Gingerdead Man" AND release_date:2005*'
+  - search:
+    key: gingerdead
+    query: 'type:movie AND title:"The Gingerdead Man" AND release_date:2005*'
     order: chronological
-  - key: santasslay
-    search: 'type:movie AND title:"Santa''s Slay" AND release_date:2005*'
+  - search:
+    key: santasslay
+    query: 'type:movie AND title:"Santa''s Slay" AND release_date:2005*'
     order: chronological
-  - key: jackfrost2
-    search: 'type:movie AND title:"Jack Frost 2*" AND release_date:2000*'
+  - search:
+    key: jackfrost2
+    query: 'type:movie AND title:"Jack Frost 2*" AND release_date:2000*'
     order: chronological
-  - key: twofrontteeth
-    search: 'type:movie AND title:"Two Front Teeth" AND release_date:2006*'
+  - search:
+    key: twofrontteeth
+    query: 'type:movie AND title:"Two Front Teeth" AND release_date:2006*'
     order: chronological
-  - key: christmastale
-    search: 'type:movie AND title:"A Christmas Tale" AND release_date:2005*'
+  - search:
+    key: christmastale
+    query: 'type:movie AND title:"A Christmas Tale" AND release_date:2005*'
     order: chronological
-  - key: blackchristmas
-    search: 'type:movie AND title:"Black Christmas" AND release_date:2006*'
+  - search:
+    key: blackchristmas
+    query: 'type:movie AND title:"Black Christmas" AND release_date:2006*'
     order: chronological
-  - key: snzn
-    search: 'type:movie AND title:"Silent Night, Zombie Night" AND release_date:2009*'
+  - search:
+    key: snzn
+    query: 'type:movie AND title:"Silent Night, Zombie Night" AND release_date:2009*'
     order: chronological
-  - key: inside
-    search: 'type:movie AND title:"Inside" AND release_date:2007*'
+  - search:
+    key: inside
+    query: 'type:movie AND title:"Inside" AND release_date:2007*'
     order: chronological
-  - key: deadend
-    search: 'type:movie AND title:"Dead End" AND release_date:2003*'
+  - search:
+    key: deadend
+    query: 'type:movie AND title:"Dead End" AND release_date:2003*'
     order: chronological
-  - key: children
-    search: 'type:movie AND title:"The Children" AND release_date:2008*'
+  - search:
+    key: children
+    query: 'type:movie AND title:"The Children" AND release_date:2008*'
     order: chronological
-  - key: polar
-    search: 'type:movie AND title:"The Polar Express" AND release_date:2004*'
+  - search:
+    key: polar
+    query: 'type:movie AND title:"The Polar Express" AND release_date:2004*'
     order: chronological
-  - key: grinch
-    search: 'type:movie AND title:"How the Grinch Stole Christmas" AND release_date:2000*'
+  - search:
+    key: grinch
+    query: 'type:movie AND title:"How the Grinch Stole Christmas" AND release_date:2000*'
     order: chronological
-  - key: carol
-    search: 'type:movie AND title:"A Christmas Carol" AND release_date:2009*'
+  - search:
+    key: carol
+    query: 'type:movie AND title:"A Christmas Carol" AND release_date:2009*'
     order: chronological
-  - key: x8
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:8'
+  - search:
+    key: x8
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:8'
     order: chronological
-  - key: x11
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:11'
+  - search:
+    key: x11
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:11'
     order: chronological
-  - key: x1
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:1'
+  - search:
+    key: x1
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:1'
     order: chronological
-  - key: x13
-    search: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:13'
+  - search:
+    key: x13
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:13'
     order: chronological
-  - key: oc
-    search: 'type:episode AND title:"Best Chrismukkah Ever"'
+  - search:
+    key: oc
+    query: 'type:episode AND title:"Best Chrismukkah Ever"'
     order: chronological
-  - key: friends
-    search: 'type:episode AND show_title:"Friends" AND season_number:7 AND episode_number:10'
+  - search:
+    key: friends
+    query: 'type:episode AND show_title:"Friends" AND season_number:7 AND episode_number:10'
     order: chronological
-  - key: bridget
-    search: 'type:movie AND title:"Bridget Jones''s Diary" AND release_date:2001*'
+  - search:
+    key: bridget
+    query: 'type:movie AND title:"Bridget Jones''s Diary" AND release_date:2001*'
     order: chronological
-  - key: loveactually
-    search: 'type:movie AND title:"Love Actually" AND release_date:2003*'
+  - search:
+    key: loveactually
+    query: 'type:movie AND title:"Love Actually" AND release_date:2003*'
     order: chronological
-  - key: elf
-    search: 'type:movie AND title:"Elf" AND release_date:2003*'
+  - search:
+    key: elf
+    query: 'type:movie AND title:"Elf" AND release_date:2003*'
     order: chronological
 
 playout:
