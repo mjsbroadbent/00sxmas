@@ -1,6 +1,7 @@
 content:
-  - key: test
-    search: 'type:movie AND title:"Christmas on Mars" AND release_date:2008*'
+  - search:
+    key: test
+    query: 'type:movie AND title:"Christmas on Mars" AND release_date:2008*'
     order: chronological
 playout:
   - count: 1
