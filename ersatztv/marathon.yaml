@@ -11,39 +11,39 @@ content:
     order: chronological
   - search:
     key: x4
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:4'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:4'
     order: chronological
   - search:
     key: x2
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:2'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:2'
     order: chronological
   - search:
     key: x5
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:5'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:5'
     order: chronological
   - search:
     key: x7
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:7'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:7'
     order: chronological
   - search:
     key: x9
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:9'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:9'
     order: chronological
   - search:
     key: x10
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:10'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:10'
     order: chronological
   - search:
     key: x12
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:12'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:12'
     order: chronological
   - search:
     key: x6
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:6'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:6'
     order: chronological
   - search:
     key: x14
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:14'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:14'
     order: chronological
   - search:
     key: alphabots
@@ -123,23 +123,23 @@ content:
     order: chronological
   - search:
     key: x15
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:15'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:15'
     order: chronological
   - search:
     key: x16
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:16'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:16'
     order: chronological
   - search:
     key: x17
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:17'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:17'
     order: chronological
   - search:
     key: x3
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:3'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:3'
     order: chronological
   - search:
     key: x18
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:18'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:18'
     order: chronological
   - search:
     key: treevenge
@@ -199,19 +199,19 @@ content:
     order: chronological
   - search:
     key: x8
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:8'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:8'
     order: chronological
   - search:
     key: x11
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:11'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:11'
     order: chronological
   - search:
     key: x1
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:1'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:1'
     order: chronological
   - search:
     key: x13
-    query: 'type:episode AND show_title:"Xmas Ephemera" AND episode_number:13'
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:1 AND episode_number:13'
     order: chronological
   - search:
     key: oc
