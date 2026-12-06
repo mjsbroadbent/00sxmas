@@ -1,0 +1,8 @@
+content:
+  - key: test
+    search: 'type:movie AND title:"Christmas on Mars" AND release_date:2008*'
+    order: chronological
+playout:
+  - count: 1
+    content: test
+  - repeat: true
