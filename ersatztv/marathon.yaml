@@ -2,6 +2,10 @@
 # Order follows the Jellyfin "00s Xmas" playlist.
 content:
   - search:
+    key: bumper
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:0 AND episode_number:2'
+    order: chronological
+  - search:
     key: yulelog
     query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:0 AND episode_number:1'
     order: chronological
@@ -230,8 +234,16 @@ content:
     query: 'type:movie AND title:"Elf" AND release_date:2003*'
     order: chronological
 
+sequence:
+  - key: feature_bumper
+    items:
+      - count: 1
+        content: bumper
+        custom_title: 'Feature Presentation'
+
 playout:
   # pre-show (47.6 min) so it ends right before 10:00 PM
+  - pre_roll: false
   - pad_until: "21:12"
     content: yulelog
     trim: true
@@ -268,6 +280,8 @@ playout:
     content: yulelog
     trim: true
     custom_title: 'WPIX Yule Log'
+  - pre_roll: true
+    sequence: feature_bumper
   - count: 1
     content: alphabots
   - count: 1
@@ -288,12 +302,15 @@ playout:
     content: santaclause3
   - count: 1
     content: elfbowling
+  - pre_roll: false
   - count: 1
     content: office
     custom_title: 'The Office – Christmas Party'
   - count: 1
     content: sunny
     custom_title: 'It''s Always Sunny in Philadelphia – A Very Sunny Christmas'
+  - pre_roll: true
+    sequence: feature_bumper
   - count: 1
     content: badsanta
   - count: 1
@@ -302,6 +319,7 @@ playout:
     content: hammer
   - count: 1
     content: reindeer
+  - pre_roll: false
   - count: 1
     content: familyguy
     custom_title: 'Family Guy – A Very Special Family Guy Freakin'' Christmas'
@@ -326,6 +344,8 @@ playout:
   - count: 1
     content: x18
     custom_title: 'Interlude'
+  - pre_roll: true
+    sequence: feature_bumper
   - count: 1
     content: treevenge
   - count: 1
@@ -354,6 +374,7 @@ playout:
     content: grinch
   - count: 1
     content: carol
+  - pre_roll: false
   - count: 1
     content: x8
     custom_title: 'Interlude'
@@ -372,6 +393,8 @@ playout:
   - count: 1
     content: friends
     custom_title: 'Friends – The One with the Holiday Armadillo'
+  - pre_roll: true
+    sequence: feature_bumper
   - count: 1
     content: bridget
   - count: 1
@@ -379,6 +402,7 @@ playout:
   - count: 1
     content: elf
   # after Elf, the Yule log runs until midnight
+  - pre_roll: false
   - pad_until: "23:59"
     content: yulelog
     trim: true
