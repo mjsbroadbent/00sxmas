@@ -648,8 +648,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
 
 // Countdown to the start (Friday, December 18, 10 PM Pacific)
 (() => {
-  const start = new Date('2026-12-18T22:00:00-08:00').getTime();
-  const end = new Date('2026-12-20T21:30:00-08:00').getTime();
+  const start = new Date('2026-12-18T22:00:00-07:00').getTime();
+  const end = new Date('2026-12-20T21:30:00-07:00').getTime();
   const box = document.getElementById('countdown'), el = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, '0');
   const tick = () => {
