@@ -371,9 +371,9 @@ playout:
   - count: 1
     content: deadend
   - count: 1
-    content: tokyo
-  - count: 1
     content: children
+  - count: 1
+    content: tokyo
   - count: 1
     content: polar
   - count: 1
