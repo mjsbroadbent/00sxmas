@@ -1,0 +1,383 @@
+"""Cast and photo lookups: TMDB for cast, Wikimedia Commons for dated photos,
+Brave image search as the undated fallback, TMDB headshot as the last resort."""
+
+from __future__ import annotations
+
+import asyncio
+import datetime as dt
+import html
+import io
+import logging
+import re
+import time
+from dataclasses import dataclass, field
+
+import aiohttp
+from PIL import Image
+
+log = logging.getLogger("castbot.sources")
+
+UA = "00sXmasCastBot/1.0 (private Discord bot; aiohttp)"
+TMDB = "https://api.themoviedb.org/3"
+TMDB_IMG = "https://image.tmdb.org/t/p/w780"
+COMMONS = "https://commons.wikimedia.org/w/api.php"
+WIKIDATA = "https://www.wikidata.org/w/api.php"
+BRAVE_IMG = "https://api.search.brave.com/res/v1/images/search"
+
+YEAR_RE = re.compile(r"\b(19[5-9]\d|20[0-4]\d)\b")
+SKIP_FILE_RE = re.compile(r"signature|autogra|\bstill\b|screenshot|screen ?cap|trailer|protagonists|\bgrave\b|\bstar on\b|walk of fame|poster|logo|\.svg$|\.pdf$|\.tif", re.I)
+
+
+@dataclass
+class Photo:
+    image: bytes                 # JPEG bytes, already resized
+    year: int | None             # capture year, only when a source states it
+    source: str                  # "commons" | "brave" | "tmdb"
+    credit: str = ""             # attribution line
+    page: str = ""               # link to the source page
+
+
+@dataclass
+class CastMember:
+    name: str
+    character: str = ""
+    tmdb_id: int | None = None
+    profile_path: str | None = None
+    photo: Photo | None = None
+    died: int | None = None      # death year from Wikidata, if any
+
+
+@dataclass
+class Movie:
+    title: str
+    year: int | None
+    tmdb_id: int
+    cast: list[CastMember] = field(default_factory=list)
+
+
+class Sources:
+    def __init__(self, session: aiohttp.ClientSession, tmdb_key: str, brave_key: str | None,
+                 min_year: int = 2020):
+        self.s = session
+        self.tmdb_key = tmdb_key.strip()
+        self.brave_key = (brave_key or "").strip() or None
+        self.min_year = min_year
+        self._brave_lock = asyncio.Lock()
+        self._brave_last = 0.0
+        self._photo_cache: dict[str, tuple[float, Photo | None, int | None]] = {}
+
+    # ------------------------------------------------------------------ HTTP
+    async def _get_json(self, url: str, params: dict | None = None, headers: dict | None = None):
+        h = {"User-Agent": UA, "Accept": "application/json"}
+        h.update(headers or {})
+        async with self.s.get(url, params=params, headers=h, timeout=aiohttp.ClientTimeout(total=20)) as r:
+            if r.status != 200:
+                body = (await r.text())[:200]
+                raise RuntimeError(f"GET {url} -> {r.status}: {body}")
+            return await r.json(content_type=None)
+
+    async def _get_bytes(self, url: str, limit: int = 15_000_000) -> bytes | None:
+        try:
+            async with self.s.get(url, headers={"User-Agent": UA},
+                                  timeout=aiohttp.ClientTimeout(total=20)) as r:
+                if r.status != 200 or not r.headers.get("Content-Type", "").startswith("image/"):
+                    return None
+                data = await r.content.read(limit + 1)
+                return data if len(data) <= limit else None
+        except Exception as e:  # noqa: BLE001
+            log.info("image download failed %s: %s", url, e)
+            return None
+
+    @staticmethod
+    def _to_jpeg(data: bytes, max_side: int = 1000) -> bytes | None:
+        try:
+            im = Image.open(io.BytesIO(data))
+            im = im.convert("RGB")
+            im.thumbnail((max_side, max_side))
+            if min(im.size) < 120:
+                return None
+            out = io.BytesIO()
+            im.save(out, "JPEG", quality=87)
+            return out.getvalue()
+        except Exception:  # noqa: BLE001
+            return None
+
+    # ------------------------------------------------------------------ TMDB
+    async def tmdb(self, path: str, **params):
+        headers = {}
+        if self.tmdb_key.startswith("eyJ"):          # v4 "API Read Access Token"
+            headers["Authorization"] = f"Bearer {self.tmdb_key}"
+        else:                                         # v3 "API Key"
+            params["api_key"] = self.tmdb_key
+        return await self._get_json(TMDB + path, params, headers)
+
+    async def find_movie(self, title: str, year: int | None = None,
+                         guids: list[str] | None = None) -> tuple[int, str, int | None] | None:
+        """Return (tmdb_id, title, year) for a movie."""
+        for g in guids or []:
+            m = re.match(r"tmdb://(\d+)", g)
+            if m:
+                d = await self.tmdb(f"/movie/{m.group(1)}")
+                return d["id"], d["title"], _year(d.get("release_date"))
+            m = re.match(r"imdb://(tt\d+)", g)
+            if m:
+                d = await self.tmdb(f"/find/{m.group(1)}", external_source="imdb_id")
+                if d.get("movie_results"):
+                    r = d["movie_results"][0]
+                    return r["id"], r["title"], _year(r.get("release_date"))
+        attempts = []
+        if year:
+            attempts += [{"primary_release_year": year}, {"year": year}]
+        attempts.append({})
+        for extra in attempts:
+            d = await self.tmdb("/search/movie", query=title, include_adult="false", **extra)
+            res = d.get("results") or []
+            if year and not extra:
+                # loose search: prefer something within a year of the guide's year
+                res = sorted(res, key=lambda r: abs((_year(r.get("release_date")) or 0) - year))
+            if res:
+                r = res[0]
+                return r["id"], r["title"], _year(r.get("release_date"))
+        return None
+
+    async def movie_cast(self, tmdb_id: int, top: int = 6) -> list[CastMember]:
+        d = await self.tmdb(f"/movie/{tmdb_id}/credits")
+        cast = sorted(d.get("cast") or [], key=lambda c: c.get("order", 999))[:top]
+        return [CastMember(c["name"], c.get("character") or "", c["id"], c.get("profile_path"))
+                for c in cast]
+
+    async def find_person(self, name: str) -> CastMember | None:
+        d = await self.tmdb("/search/person", query=name, include_adult="false")
+        res = d.get("results") or []
+        if not res:
+            return None
+        # Prefer an exact name match, then whoever TMDB ranks first (popularity).
+        exact = [r for r in res if r["name"].casefold() == name.casefold()]
+        r = (exact or res)[0]
+        return CastMember(r["name"], "", r["id"], r.get("profile_path"))
+
+    async def _wikidata_id(self, member: CastMember) -> str | None:
+        if member.tmdb_id:
+            try:
+                d = await self.tmdb(f"/person/{member.tmdb_id}/external_ids")
+                if d.get("wikidata_id"):
+                    return d["wikidata_id"]
+            except Exception as e:  # noqa: BLE001
+                log.info("tmdb external_ids failed for %s: %s", member.name, e)
+        # Fallback: Wikidata name search, first human with that label.
+        d = await self._get_json(WIKIDATA, {"action": "wbsearchentities", "search": member.name,
+                                            "language": "en", "type": "item", "limit": 5,
+                                            "format": "json"})
+        ids = [x["id"] for x in d.get("search", [])]
+        if not ids:
+            return None
+        ents = await self._get_json(WIKIDATA, {"action": "wbgetentities", "ids": "|".join(ids),
+                                               "props": "claims", "format": "json"})
+        for q in ids:
+            claims = ents["entities"].get(q, {}).get("claims", {})
+            p31 = [c["mainsnak"].get("datavalue", {}).get("value", {}).get("id") for c in claims.get("P31", [])]
+            if "Q5" in p31:
+                return q
+        return None
+
+    # --------------------------------------------------------------- Commons
+    async def _wikidata_facts(self, qid: str) -> tuple[str | None, int | None]:
+        """(Commons category, death year) for a Wikidata person."""
+        d = await self._get_json(WIKIDATA, {"action": "wbgetentities", "ids": qid,
+                                            "props": "claims|sitelinks", "format": "json"})
+        ent = d["entities"].get(qid, {})
+        claims = ent.get("claims", {})
+        died = None
+        for c in claims.get("P570", []):
+            t = (c["mainsnak"].get("datavalue", {}).get("value") or {}).get("time", "")
+            m = re.match(r"\+(\d{4})", t)
+            if m:
+                died = int(m.group(1))
+        cat = None
+        for c in claims.get("P373", []):
+            v = c["mainsnak"].get("datavalue", {}).get("value")
+            if v:
+                cat = v
+                break
+        if not cat:
+            sl = ent.get("sitelinks", {}).get("commonswiki", {}).get("title", "")
+            cat = sl.removeprefix("Category:") or None
+        return cat, died
+
+    async def _commons_files(self, params: dict, year_hint: int | None = None) -> list[dict]:
+        base = {"action": "query", "format": "json", "formatversion": "2", "prop": "imageinfo",
+                "iiprop": "url|extmetadata|mime|size", "iiurlwidth": "1000",
+                "iiextmetadatafilter": "DateTimeOriginal|Artist|LicenseShortName"}
+        base.update(params)
+        try:
+            d = await self._get_json(COMMONS, base)
+        except Exception as e:  # noqa: BLE001
+            log.info("commons query failed: %s", e)
+            return []
+        out = []
+        for p in (d.get("query") or {}).get("pages", []):
+            ii = (p.get("imageinfo") or [None])[0]
+            if not ii:
+                continue
+            p["_ii"] = ii
+            p["_year_hint"] = year_hint
+            out.append(p)
+        return out
+
+    async def commons_photo(self, member: CastMember) -> Photo | None:
+        qid = await self._wikidata_id(member)
+        if not qid:
+            return None
+        cat, member.died = await self._wikidata_facts(qid)
+        tasks = [self._commons_files({"generator": "search", "gsrnamespace": "6",
+                                      "gsrsearch": f"haswbstatement:P180={qid} filetype:bitmap",
+                                      "gsrlimit": "50"})]
+        if cat:
+            tasks.append(self._commons_files({"generator": "categorymembers",
+                                              "gcmtitle": f"Category:{cat}", "gcmtype": "file",
+                                              "gcmsort": "timestamp", "gcmdir": "desc",
+                                              "gcmlimit": "100"}))
+            # Year subcategories like "Brad Pitt in 2023"
+            try:
+                sub = await self._get_json(COMMONS, {"action": "query", "format": "json",
+                                                     "formatversion": "2", "list": "categorymembers",
+                                                     "cmtitle": f"Category:{cat}", "cmtype": "subcat",
+                                                     "cmlimit": "200"})
+                for c in (sub.get("query") or {}).get("categorymembers", []):
+                    m = YEAR_RE.search(c["title"])
+                    if m and int(m.group(1)) >= self.min_year:
+                        tasks.append(self._commons_files({"generator": "categorymembers",
+                                                          "gcmtitle": c["title"], "gcmtype": "file",
+                                                          "gcmlimit": "50"}, int(m.group(1))))
+            except Exception as e:  # noqa: BLE001
+                log.info("commons subcats failed for %s: %s", cat, e)
+        pages: dict[str, dict] = {}
+        for batch in await asyncio.gather(*tasks):
+            for p in batch:
+                prev = pages.get(p["title"])
+                if not prev or (p["_year_hint"] and not prev["_year_hint"]):
+                    pages[p["title"]] = p
+
+        this_year = dt.date.today().year
+        surname = member.name.split()[-1].casefold()
+        scored = []
+        for p in pages.values():
+            ii = p["_ii"]
+            if ii.get("mime") != "image/jpeg":       # PNGs on Commons are mostly scans/graphics
+                continue
+            if SKIP_FILE_RE.search(p["title"]):
+                continue
+            year = _commons_year(ii.get("extmetadata") or {}) or p["_year_hint"]
+            latest = min(this_year, member.died or this_year)
+            # Someone who died before the cutoff can't have a photo after it: take their latest one.
+            earliest = self.min_year if not member.died or member.died >= self.min_year else 1900
+            if not year or year < earliest or year > latest:
+                continue
+            named = surname in p["title"].casefold()
+            w, h = ii.get("width", 0), ii.get("height", 0)
+            scored.append(((year, named, min(w, h)), p, year))
+        if not scored:
+            return None
+        # Files named after the person are much less likely to be a group shot or a film still.
+        if any(k[1] for k, _, _ in scored):
+            scored = [x for x in scored if x[0][1]]
+        scored.sort(key=lambda x: x[0], reverse=True)
+        for _, p, year in scored[:4]:
+            ii = p["_ii"]
+            raw = await self._get_bytes(ii.get("thumburl") or ii["url"])
+            jpg = raw and self._to_jpeg(raw)
+            if not jpg:
+                continue
+            em = ii.get("extmetadata") or {}
+            artist = _strip(em.get("Artist", {}).get("value", ""))[:80]
+            lic = _strip(em.get("LicenseShortName", {}).get("value", ""))
+            credit = " · ".join(x for x in (artist, lic) if x) + " · Wikimedia Commons"
+            return Photo(jpg, year, "commons", credit, ii.get("descriptionurl", ""))
+        return None
+
+    # ----------------------------------------------------------------- Brave
+    async def brave_photo(self, member: CastMember) -> Photo | None:
+        if not self.brave_key:
+            return None
+        this_year = dt.date.today().year
+        for q in (f"{member.name} {this_year}", f"{member.name} actor"):
+            async with self._brave_lock:              # free plan: 1 request/second
+                wait = 1.1 - (time.monotonic() - self._brave_last)
+                if wait > 0:
+                    await asyncio.sleep(wait)
+                try:
+                    d = await self._get_json(BRAVE_IMG, {"q": q, "count": "10", "safesearch": "strict"},
+                                             {"X-Subscription-Token": self.brave_key})
+                except Exception as e:  # noqa: BLE001
+                    log.warning("brave search failed: %s", e)
+                    return None
+                finally:
+                    self._brave_last = time.monotonic()
+            for r in (d.get("results") or [])[:5]:
+                for url in ((r.get("properties") or {}).get("url"), (r.get("thumbnail") or {}).get("src")):
+                    if not url:
+                        continue
+                    raw = await self._get_bytes(url)
+                    jpg = raw and self._to_jpeg(raw)
+                    if jpg:
+                        src = r.get("source") or r.get("url") or ""
+                        return Photo(jpg, None, "brave", f"via {src}" if src else "via Brave image search",
+                                     r.get("url", ""))
+        return None
+
+    async def tmdb_photo(self, member: CastMember) -> Photo | None:
+        if not member.profile_path:
+            return None
+        raw = await self._get_bytes(TMDB_IMG + member.profile_path)
+        jpg = raw and self._to_jpeg(raw)
+        if not jpg:
+            return None
+        return Photo(jpg, None, "tmdb", "TMDB headshot",
+                     f"https://www.themoviedb.org/person/{member.tmdb_id}" if member.tmdb_id else "")
+
+    # ------------------------------------------------------------- combined
+    async def best_photo(self, member: CastMember) -> Photo | None:
+        key = str(member.tmdb_id or member.name.casefold())
+        hit = self._photo_cache.get(key)
+        if hit and time.time() - hit[0] < 12 * 3600:
+            member.died = member.died or hit[2]
+            return hit[1]
+        photo = None
+        for fn in (self.commons_photo, self.brave_photo, self.tmdb_photo):
+            try:
+                photo = await fn(member)
+            except Exception as e:  # noqa: BLE001
+                log.warning("%s failed for %s: %s", fn.__name__, member.name, e)
+            if photo:
+                break
+        log.info("photo for %s: %s %s", member.name, photo and photo.source, photo and photo.year)
+        self._photo_cache[key] = (time.time(), photo, member.died)
+        return photo
+
+    async def movie_with_photos(self, title: str, year: int | None = None,
+                                guids: list[str] | None = None, top: int = 6) -> Movie | None:
+        found = await self.find_movie(title, year, guids)
+        if not found:
+            return None
+        mid, mtitle, myear = found
+        cast = await self.movie_cast(mid, top)
+        photos = await asyncio.gather(*(self.best_photo(c) for c in cast))
+        for c, p in zip(cast, photos):
+            c.photo = p
+        return Movie(mtitle, myear, mid, cast)
+
+
+def _year(date: str | None) -> int | None:
+    return int(date[:4]) if date and date[:4].isdigit() else None
+
+
+def _strip(s: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
+
+
+def _commons_year(em: dict) -> int | None:
+    """Capture year from DateTimeOriginal only. 'DateTime' is the upload/edit time, not when the
+    photo was taken, so it is never used."""
+    v = _strip((em.get("DateTimeOriginal") or {}).get("value", ""))
+    m = YEAR_RE.search(v)
+    return int(m.group(1)) if m else None

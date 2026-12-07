@@ -1,0 +1,12 @@
+services:
+  castbot:
+    build: .
+    container_name: castbot
+    restart: unless-stopped
+    network_mode: host        # so localhost:8409 reaches ErsatzTV
+    env_file: .env
+    environment:
+      TZ: Etc/GMT+7
+    volumes:
+      - ./data:/data
+      - ./overrides.json:/app/overrides.json:ro
