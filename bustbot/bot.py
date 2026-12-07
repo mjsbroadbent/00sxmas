@@ -36,7 +36,9 @@ def env(name: str, default: str | None = None, required: bool = False) -> str | 
 DISCORD_TOKEN = env("DISCORD_TOKEN", required=True)
 TMDB_KEY = env("TMDB_API_KEY", required=True)
 BRAVE_KEY = env("BRAVE_API_KEY")
-CHANNEL_ID = int(env("DISCORD_CHANNEL_ID", "0") or 0)
+# Accepts a bare ID or a pasted channel link (https://discord.com/channels/<server>/<channel>).
+_chan = re.findall(r"\d{15,}", env("DISCORD_CHANNEL_ID", "") or "")
+CHANNEL_ID = int(_chan[-1]) if _chan else 0
 XMLTV_URL = env("XMLTV_URL", "http://localhost:8409/iptv/xmltv.xml")
 GUIDE_CHANNEL = env("GUIDE_CHANNEL", "")          # XMLTV channel id; blank = any channel
 POLL_SECONDS = int(env("POLL_SECONDS", "20"))

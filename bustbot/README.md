@@ -73,7 +73,7 @@ To update later: `cd ~/00sxmas && git pull && cd bustbot && docker compose up -d
 | Setting | Default | What it does |
 |---|---|---|
 | `DISCORD_TOKEN` | required | Bot token |
-| `DISCORD_CHANNEL_ID` | blank | Channel for movie-start posts. Leave it blank to only answer tags. |
+| `DISCORD_CHANNEL_ID` | blank | Channel for movie-start posts: the ID or a pasted channel link. Leave it blank to only answer tags. |
 | `TMDB_API_KEY` | required | TMDB API key or read access token |
 | `BRAVE_API_KEY` | blank | Brave Search key, for the fallback |
 | `MIN_PHOTO_YEAR` | 2020 | Oldest Commons photo year that counts as "recent" |
