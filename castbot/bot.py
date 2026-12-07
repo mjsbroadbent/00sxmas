@@ -1,0 +1,246 @@
+"""00s Xmas cast bot.
+
+* Watches the ErsatzTV XMLTV guide. When a movie starts, posts its top-billed cast with the most
+  recent photo it can find of each person, plus the year the photo was taken when that is known.
+* @mention it with an actor's name and it replies with that person's most recent photo.
+  "@bot movie Elf" runs the movie post on demand (handy for testing).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import datetime as dt
+import io
+import json
+import logging
+import os
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import aiohttp
+import discord
+
+from sources import CastMember, Movie, Sources
+
+log = logging.getLogger("castbot")
+
+
+def env(name: str, default: str | None = None, required: bool = False) -> str | None:
+    v = os.environ.get(name, default)
+    if required and not v:
+        raise SystemExit(f"Missing required setting {name}. See castbot/README.md.")
+    return v
+
+
+DISCORD_TOKEN = env("DISCORD_TOKEN", required=True)
+TMDB_KEY = env("TMDB_API_KEY", required=True)
+BRAVE_KEY = env("BRAVE_API_KEY")
+CHANNEL_ID = int(env("DISCORD_CHANNEL_ID", "0") or 0)
+XMLTV_URL = env("XMLTV_URL", "http://localhost:8409/iptv/xmltv.xml")
+GUIDE_CHANNEL = env("GUIDE_CHANNEL", "")          # XMLTV channel id; blank = any channel
+POLL_SECONDS = int(env("POLL_SECONDS", "20"))
+LATE_LIMIT_MIN = int(env("LATE_LIMIT_MINUTES", "15"))  # don't post for movies already this far in
+TOP_N = int(env("TOP_N", "6"))
+MIN_PHOTO_YEAR = int(env("MIN_PHOTO_YEAR", "2020"))
+STATE_FILE = Path(env("STATE_FILE", "/data/posted.json"))
+OVERRIDES_FILE = Path(env("OVERRIDES_FILE", "/app/overrides.json"))
+SKIP_TITLES = {t.strip().casefold() for t in (env("SKIP_TITLES", "") or "").split("|") if t.strip()}
+
+
+# ---------------------------------------------------------------------------- formatting
+def year_label(c: CastMember) -> str:
+    p = c.photo
+    if not p:
+        label = "No photo found"
+    elif p.year:
+        label = f"Photo from {p.year}"
+    elif p.source == "brave" and not c.died:
+        label = "Recent photo (year unknown)"
+    else:
+        label = "Photo (year unknown)"
+    return label + (f" · died {c.died}" if c.died else "")
+
+
+def person_embed(c: CastMember, fname: str | None) -> discord.Embed:
+    desc = f"as {c.character}\n" if c.character else ""
+    desc += f"**{year_label(c)}**"
+    e = discord.Embed(title=c.name, description=desc, color=0xC8102E,
+                      url=(c.photo.page or None) if c.photo else None)
+    if fname:
+        e.set_image(url=f"attachment://{fname}")
+    if c.photo and c.photo.credit:
+        e.set_footer(text=c.photo.credit[:200])
+    return e
+
+
+def photo_file(c: CastMember, i: int) -> tuple[discord.File | None, str | None]:
+    if not c.photo:
+        return None, None
+    fname = f"p{i}.jpg"
+    return discord.File(io.BytesIO(c.photo.image), filename=fname), fname
+
+
+async def send_movie(dest: discord.abc.Messageable, movie: Movie, intro: str):
+    files, embeds = [], []
+    for i, c in enumerate(movie.cast):
+        f, fname = photo_file(c, i)
+        if f:
+            files.append(f)
+        embeds.append(person_embed(c, fname))
+    head = f"{intro} **{movie.title}**" + (f" ({movie.year})" if movie.year else "")
+    head += "\nThe top-billed cast, as they look now:"
+    await dest.send(content=head, embeds=embeds[:10], files=files[:10])
+
+
+# ---------------------------------------------------------------------------- guide
+def parse_guide(xml_text: str) -> list[dict]:
+    root = ET.fromstring(xml_text)
+    out = []
+    for p in root.iter("programme"):
+        if GUIDE_CHANNEL and p.get("channel") != GUIDE_CHANNEL:
+            continue
+        cats = {(c.text or "").strip().casefold() for c in p.findall("category")}
+        title = (p.findtext("title") or "").strip()
+        date = (p.findtext("date") or "").strip()
+        out.append({
+            "start": dt.datetime.strptime(p.get("start"), "%Y%m%d%H%M%S %z"),
+            "stop": dt.datetime.strptime(p.get("stop"), "%Y%m%d%H%M%S %z"),
+            "title": title,
+            "year": int(date[:4]) if date[:4].isdigit() else None,
+            "is_movie": "movie" in cats,
+            "guids": [(u.text or "").strip() for u in p.findall("url") if (u.text or "").startswith(("tmdb://", "imdb://"))],
+        })
+    return sorted(out, key=lambda x: x["start"])
+
+
+class CastBot(discord.Client):
+    def __init__(self):
+        intents = discord.Intents.default()   # mentions carry their text without the privileged intent
+        super().__init__(intents=intents, allowed_mentions=discord.AllowedMentions.none())
+        self.http_session: aiohttp.ClientSession | None = None
+        self.src: Sources | None = None
+        self.posted: set[str] = set()
+        self.warm: set[str] = set()
+        self.overrides: dict = {}
+        self.blank_warned = False
+
+    async def setup_hook(self):
+        self.http_session = aiohttp.ClientSession()
+        self.src = Sources(self.http_session, TMDB_KEY, BRAVE_KEY, MIN_PHOTO_YEAR)
+        if STATE_FILE.exists():
+            self.posted = set(json.loads(STATE_FILE.read_text()))
+        if OVERRIDES_FILE.exists():
+            self.overrides = {k.casefold(): v for k, v in json.loads(OVERRIDES_FILE.read_text()).items()
+                              if not k.startswith("_")}
+        if CHANNEL_ID:
+            self.loop.create_task(self.guide_loop())
+        else:
+            log.warning("DISCORD_CHANNEL_ID not set: movie-start posts are off, @mentions still work")
+
+    async def close(self):
+        if self.http_session:
+            await self.http_session.close()
+        await super().close()
+
+    def _save_state(self):
+        try:
+            STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+            STATE_FILE.write_text(json.dumps(sorted(self.posted)))
+        except OSError as e:
+            log.warning("could not save state: %s", e)
+
+    def _guids_for(self, prog: dict) -> list[str]:
+        o = self.overrides.get(prog["title"].casefold())
+        return [f"tmdb://{o}"] if o else prog["guids"]
+
+    async def _build(self, prog: dict) -> Movie | None:
+        return await self.src.movie_with_photos(prog["title"], prog["year"], self._guids_for(prog), TOP_N)
+
+    async def guide_loop(self):
+        await self.wait_until_ready()
+        channel = self.get_channel(CHANNEL_ID) or await self.fetch_channel(CHANNEL_ID)
+        log.info("watching %s, posting to #%s", XMLTV_URL, getattr(channel, "name", CHANNEL_ID))
+        while not self.is_closed():
+            try:
+                async with self.http_session.get(XMLTV_URL, timeout=aiohttp.ClientTimeout(total=20)) as r:
+                    progs = parse_guide(await r.text())
+                now = dt.datetime.now(dt.timezone.utc)
+                for prog in progs:
+                    if not prog["is_movie"] or prog["title"].casefold() in SKIP_TITLES:
+                        continue
+                    if not prog["title"]:
+                        if not self.blank_warned:
+                            log.warning("guide has movies with blank titles: install ersatztv/movie.sbntxt "
+                                        "(see castbot/README.md)")
+                            self.blank_warned = True
+                        continue
+                    key = f"{prog['title']}|{prog['start'].isoformat()}"
+                    until = (prog["start"] - now).total_seconds()
+                    # Warm the cache for the next movie so its post goes out right on time.
+                    if 0 < until <= 600 and key not in self.warm:
+                        self.warm.add(key)
+                        self.loop.create_task(self._build(prog))
+                    if prog["start"] <= now < prog["stop"] and key not in self.posted:
+                        self.posted.add(key)
+                        self._save_state()
+                        if (now - prog["start"]).total_seconds() > LATE_LIMIT_MIN * 60:
+                            log.info("skipping %s, started too long ago", prog["title"])
+                            continue
+                        movie = await self._build(prog)
+                        if movie:
+                            await send_movie(channel, movie, "🎬 Now playing:")
+                        else:
+                            log.warning("no TMDB match for %r (%s)", prog["title"], prog["year"])
+            except Exception:  # noqa: BLE001
+                log.exception("guide poll failed")
+            await asyncio.sleep(POLL_SECONDS)
+
+    async def on_ready(self):
+        log.info("logged in as %s", self.user)
+
+    async def on_message(self, msg: discord.Message):
+        if msg.author.bot or not self.user or self.user not in msg.mentions:
+            return
+        text = re.sub(rf"<@!?{self.user.id}>", " ", msg.content)
+        text = re.sub(r"<@[!&]?\d+>", " ", text)
+        text = re.sub(r"\s+", " ", text).strip(" ?!.,")
+        if not text or text.casefold() in {"help", "hi", "hello"}:
+            await msg.reply("Tag me with an actor's name and I'll find the most recent photo I can, "
+                            f"e.g. `@{self.user.display_name} Vince Vaughn`.\n"
+                            f"`@{self.user.display_name} movie Elf 2003` posts a movie's top-billed cast.",
+                            mention_author=False)
+            return
+        async with msg.channel.typing():
+            try:
+                m = re.match(r"(?i)movie[: ]+(.+?)(?:\s*\(?((?:19|20)\d\d)\)?)?$", text)
+                if m:
+                    prog = {"title": m.group(1).strip(), "year": int(m.group(2)) if m.group(2) else None,
+                            "guids": []}
+                    movie = await self._build(prog)
+                    if not movie:
+                        await msg.reply(f"I couldn't find a movie called “{prog['title']}”.", mention_author=False)
+                    else:
+                        await send_movie(msg.channel, movie, "🎬")
+                    return
+                person = await self.src.find_person(text)
+                if not person:
+                    await msg.reply(f"I couldn't find anyone called “{text}”.", mention_author=False)
+                    return
+                person.photo = await self.src.best_photo(person)
+                f, fname = photo_file(person, 0)
+                await msg.reply(embed=person_embed(person, fname), files=[f] if f else [],
+                                mention_author=False)
+            except Exception:  # noqa: BLE001
+                log.exception("mention lookup failed")
+                await msg.reply("Something went wrong looking that up. Try again in a minute.",
+                                mention_author=False)
+
+
+def main():
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    CastBot().run(DISCORD_TOKEN, log_handler=None)
+
+
+if __name__ == "__main__":
+    main()

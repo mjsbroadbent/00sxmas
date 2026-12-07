@@ -1,0 +1,91 @@
+# 00s Xmas cast bot
+
+A Discord bot for the marathon.
+
+- **When a movie starts** on the ErsatzTV channel, it posts the top 6 billed cast (from TMDB), each with the most recent photo it can find and the year that photo was taken.
+- **Tag it with any actor's name**, like `@Cast Bot Vince Vaughn`, and it replies with that person's most recent photo.
+- `@Cast Bot movie Elf 2003` posts a movie's cast on demand, which is handy for testing before the 18th.
+
+## Where the photos come from
+
+1. **Wikimedia Commons, 2020 or later.** It looks at photos tagged with the person (via their Wikidata id from TMDB), their Commons category, and "Name in 2023"-style year categories. It only trusts the date the photo was *taken* (`DateTimeOriginal`), never the upload date. The caption reads "Photo from 2024". It prefers files named after the person, which skips most group shots and film stills.
+2. **Brave image search** if Commons has nothing from 2020 on. The caption reads "Recent photo (year unknown)". The bot never makes up a year.
+3. **The TMDB headshot** as the last resort, with "Photo (year unknown)".
+
+For someone who died before 2020, it uses their latest dated Commons photo from any year, and every caption for a person who has died adds "· died 2022".
+
+A spot check of 39 actors from the lineup found a usable dated Commons photo for 21 of them (about half). The rest fall back to Brave.
+
+## One-time setup
+
+### 1. Fix the movie titles in the guide (required)
+
+Right now every movie in the ErsatzTV guide has a blank title. That's an ErsatzTV quirk: the "Feature Presentation" bumper's custom title marks the whole guide entry as custom-titled, but the movie itself has no custom title, so the guide prints nothing. `ersatztv/movie.sbntxt` is ErsatzTV's own movie template with that one check fixed (plus the movie's TMDB/IMDb ids). It also gives the TV guide real movie titles.
+
+```
+sudo mkdir -p /home/mjsbroadbent/media/config/ersatztv/templates/channel-guide
+sudo curl -fsSL https://raw.githubusercontent.com/mjsbroadbent/00sxmas/main/ersatztv/movie.sbntxt -o /home/mjsbroadbent/media/config/ersatztv/templates/channel-guide/movie.sbntxt
+curl -s -X POST localhost:8409/api/channels/1/playout/reset; sleep 15
+curl -s localhost:8409/iptv/xmltv.xml | grep -oE '<title[^>]*>[^<]*' | sed 's/<[^>]*>//' | head -30
+```
+
+Movie names should now show up in that list. In Jellyfin, refresh the guide data if it still shows blanks.
+
+### 2. Get the three keys
+
+**Discord bot token**
+1. Go to <https://discord.com/developers/applications>, click **New Application**, and name it (e.g. "Cast Bot").
+2. Open **Bot**, click **Reset Token**, and copy the token.
+3. Open **OAuth2 → URL Generator**. Tick the `bot` scope, then the permissions **View Channels, Send Messages, Embed Links, Attach Files, Read Message History**. Open the generated URL and add the bot to your server.
+4. In Discord, turn on **User Settings → Advanced → Developer Mode**, right-click the channel the bot should post in, and choose **Copy Channel ID**.
+
+The bot doesn't need the "Message Content" intent, because Discord always gives bots the text of messages that tag them.
+
+**TMDB key (free)**
+1. Sign up at <https://www.themoviedb.org/signup>.
+2. Go to **Settings → API**, request a **Developer** key for personal use, and fill in the short form.
+3. Copy either the **API Key** or the **API Read Access Token**. Both work.
+
+**Brave Search key**
+1. Sign up at <https://api-dashboard.search.brave.com>.
+2. Choose the **Search** plan's free tier. It includes $5 of credit a month, about 1,000 searches, and may ask for a card. The marathon will use about 150.
+3. Under **API Keys**, create a key and copy it.
+
+Brave is optional. Without it, anyone missing from Commons gets their TMDB headshot.
+
+### 3. Run it on the server
+
+```
+git clone https://github.com/mjsbroadbent/00sxmas.git ~/00sxmas   # or: cd ~/00sxmas && git pull
+cd ~/00sxmas/castbot
+cp .env.example .env
+nano .env            # paste the token, channel id and keys
+docker compose up -d --build
+docker logs -f castbot
+```
+
+You should see `logged in as …` and `watching http://localhost:8409/iptv/xmltv.xml`. Tag the bot with a name in Discord to test it.
+
+To update later: `cd ~/00sxmas && git pull && cd castbot && docker compose up -d --build`.
+
+## Settings (`.env`)
+
+| Setting | Default | What it does |
+|---|---|---|
+| `DISCORD_TOKEN` | required | Bot token |
+| `DISCORD_CHANNEL_ID` | blank | Channel for movie-start posts. Leave it blank to only answer tags. |
+| `TMDB_API_KEY` | required | TMDB API key or read access token |
+| `BRAVE_API_KEY` | blank | Brave Search key, for the fallback |
+| `MIN_PHOTO_YEAR` | 2020 | Oldest Commons photo year that counts as "recent" |
+| `TOP_N` | 6 | How many cast members to post |
+| `LATE_LIMIT_MINUTES` | 15 | If the bot restarts mid-movie, it only posts if the movie started less than this long ago |
+| `XMLTV_URL` | `http://localhost:8409/iptv/xmltv.xml` | ErsatzTV guide |
+| `SKIP_TITLES` | blank | Movie titles to never post for, separated by `|` |
+
+If a title search picks the wrong film (e.g. *Inside* or *Dead End*), add `"Guide Title": <tmdb id>` to `overrides.json` and run `docker compose restart`. Test a film first with `@Cast Bot movie Inside 2007`.
+
+## How it detects a movie start
+
+Every 20 seconds it reads the ErsatzTV XMLTV guide. When a guide entry tagged "Movie" is on now and hasn't been posted yet, it posts. The guide entry starts with the pre-roll bumper, so the post lands a few seconds before the film. It also fetches the next movie's photos 10 minutes ahead, so the post is instant. TV episodes, clips and the Yule Log are skipped. Posted movies are saved in `data/posted.json`, so a restart won't post twice.
+
+The Jellyfin webhook isn't used: for a Live TV channel, Jellyfin only reports the channel, not the movie.

@@ -150,6 +150,12 @@ _Written Sun Dec 6, 2026, ~1 AM Vancouver time. Covers everything from the origi
   - E08: Social Profile (Santa bumper #6)
   - E03–E08 are all 10.03 s.
 
+## 5b. Discord cast bot (`castbot/`)
+
+- Posts the top 6 billed cast with their most recent photo when each movie starts, and answers `@bot <actor name>`. Setup steps are in `castbot/README.md`.
+- Detects movie starts by polling the XMLTV guide. That needs `ersatztv/movie.sbntxt` installed at `config/ersatztv/templates/channel-guide/movie.sbntxt`, which fixes the blank movie titles in the guide.
+- Photo order: Commons photo taken 2020 or later (with year) → Brave image search ("recent", no year) → TMDB headshot. Never invent a year.
+
 ## 6. Open tasks
 
 1. ~~Re-download the fixed `marathon.yaml`~~ **Done Dec 6, 1 AM.** The server has the season-1 fix. After a rescan and reset, the guide shows 9 Pre-show clips with the Yule Log on either side and no bumpers. Pre-roll bumpers don't appear in the XMLTV guide (they're folded into the next movie's guide entry), so to see them, go to ErsatzTV → Playouts → 00s Xmas.
