@@ -161,7 +161,14 @@ class BustBot(discord.Client):
 
     async def guide_loop(self):
         await self.wait_until_ready()
-        channel = self.get_channel(CHANNEL_ID) or await self.fetch_channel(CHANNEL_ID)
+        while True:
+            try:
+                channel = self.get_channel(CHANNEL_ID) or await self.fetch_channel(CHANNEL_ID)
+                break
+            except (discord.Forbidden, discord.NotFound) as e:
+                log.error("can't see channel %s (%s). Invite the bot to the server and give it View Channel, "
+                          "Send Messages, Embed Links and Attach Files there. Retrying in 60 s.", CHANNEL_ID, e.text)
+                await asyncio.sleep(60)
         log.info("watching %s, posting to #%s", XMLTV_URL, getattr(channel, "name", CHANNEL_ID))
         while not self.is_closed():
             try:
