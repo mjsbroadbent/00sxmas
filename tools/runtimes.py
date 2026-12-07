@@ -5,7 +5,7 @@ s=open('index.html').read()
 L=s.index('id="lineup"')
 whens=[m for m in re.finditer(r'<span class="when"><b>\w+</b> [^<]+</span>',s) if m.start()>L]
 starts=[max(s.rfind('<a class="film"',0,m.start()),s.rfind('<div class="film',0,m.start())) for m in whens]
-t=datetime(2026,12,18,22,0); times=[]; durs=[]; bi=0; BUMP=[26.037]+[10.027]*10
+t=datetime(2026,12,18,21,0); times=[]; durs=[]; bi=0; BUMP=[26.037]+[10.027]*10
 for k,st in enumerate(starts):
     dd=re.match(r'<div class="film interlude" data-dur="([\d.]+)"',s[st:])
     if dd: d=float(dd.group(1))

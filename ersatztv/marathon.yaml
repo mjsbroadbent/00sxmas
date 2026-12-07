@@ -62,6 +62,10 @@ content:
     query: 'type:movie AND title:"Christmas Vacation 2 Cousin Eddie''s Island Adventure" AND release_date:2003*'
     order: chronological
   - search:
+    key: holidayheart
+    query: 'type:movie AND title:"Holiday Heart" AND release_date:2000*'
+    order: chronological
+  - search:
     key: mars
     query: 'type:movie AND title:"Christmas on Mars" AND release_date:2008*'
     order: chronological
@@ -170,16 +174,16 @@ content:
     query: 'type:movie AND title:"Black Christmas" AND release_date:2006*'
     order: chronological
   - search:
-    key: snzn
-    query: 'type:movie AND title:"Silent Night, Zombie Night" AND release_date:2009*'
-    order: chronological
-  - search:
     key: inside
     query: 'type:movie AND title:"Inside" AND release_date:2007*'
     order: chronological
   - search:
     key: deadend
     query: 'type:movie AND title:"Dead End" AND release_date:2003*'
+    order: chronological
+  - search:
+    key: tokyo
+    query: 'type:movie AND title:"Tokyo Godfathers" AND release_date:2003*'
     order: chronological
   - search:
     key: children
@@ -242,9 +246,9 @@ sequence:
         custom_title: 'Feature Presentation'
 
 playout:
-  # pre-show (47.6 min) so it ends right before 10:00 PM
+  # pre-show (47.6 min) so it ends right before 9:00 PM
   - pre_roll: false
-  - pad_until: "21:12"
+  - pad_until: "20:12"
     content: yulelog
     trim: true
     custom_title: 'WPIX Yule Log'
@@ -275,8 +279,8 @@ playout:
   - count: 1
     content: x14
     custom_title: 'Pre-show'
-  # marathon starts exactly at 10:00 PM
-  - pad_until: "22:00"
+  # marathon starts exactly at 9:00 PM
+  - pad_until: "21:00"
     content: yulelog
     trim: true
     custom_title: 'WPIX Yule Log'
@@ -285,13 +289,15 @@ playout:
   - count: 1
     content: alphabots
   - count: 1
-    content: johnson
-  - count: 1
-    content: homealone4
-  - count: 1
     content: cv2
   - count: 1
+    content: johnson
+  - count: 1
+    content: holidayheart
+  - count: 1
     content: mars
+  - count: 1
+    content: homealone4
   - count: 1
     content: handcuffs
   - count: 1
@@ -353,19 +359,19 @@ playout:
   - count: 1
     content: santasslay
   - count: 1
-    content: jackfrost2
-  - count: 1
     content: twofrontteeth
+  - count: 1
+    content: jackfrost2
   - count: 1
     content: christmastale
   - count: 1
     content: blackchristmas
   - count: 1
-    content: snzn
-  - count: 1
     content: inside
   - count: 1
     content: deadend
+  - count: 1
+    content: tokyo
   - count: 1
     content: children
   - count: 1

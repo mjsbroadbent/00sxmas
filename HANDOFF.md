@@ -7,7 +7,7 @@ _Written Sun Dec 6, 2026, ~1 AM Vancouver time. Covers everything from the origi
 ## 1. The event
 
 - **What:** The annual Christmas movie marathon, one decade per year. The 80s and 90s are done; **2026 is the 2000s (2000–2009 releases only).**
-- **When:** Starts **Friday Dec 18, 2026 at 10:00 PM Vancouver time** and runs straight through to **Elf, which ends Sunday Dec 20 at 9:36 PM**. That's about 47 hours with no breaks. Before that there's a pre-show of ads and clips (from about 9:12 PM) that doesn't count toward the runtime.
+- **When:** Starts **Friday Dec 18, 2026 at 9:00 PM Vancouver time** (moved from 10 PM on Dec 7) and runs straight through to **Elf, which ends Sunday Dec 20 at 10:25 PM**. That's about 49.5 hours with no breaks. Before that there's a pre-show of ads and clips (from about 8:12 PM) that doesn't count toward the runtime.
 - **Audience:** Men around 40 who like horror and so-bad-it's-good movies (RedLetterMedia *Best of the Worst* fans). Boring films get cut unless they're absolute classics. Night 1 leans toward the worst of the worst, night 2 toward horror. **Prime time (about 9 PM–2 AM) should be funny trash.** Viewers keep different sleep schedules, so don't plan around sleep. The host usually stays up until morning and then sleeps until the afternoon.
 - **Who watches where:** Some people are in the room and some are remote. **Discord is the chat.** The Discord computer in the room has to be the host's laptop.
 
@@ -25,46 +25,47 @@ _Written Sun Dec 6, 2026, ~1 AM Vancouver time. Covers everything from the origi
 
 | Start | Title | Min |
 |---|---|---|
-| Fri 10:00 PM | The Alpha-Bots Christmas | 29 |
-| Fri 10:29 PM | Johnson Family Christmas Dinner | 70 |
-| Fri 11:38 PM | Home Alone 4 | 84 |
-| Sat 1:03 AM | Christmas Vacation 2: Cousin Eddie's Island Adventure | 82 |
-| Sat 2:25 AM | Christmas on Mars | 84 |
-| Sat 3:48 AM | Holiday in Handcuffs | 90 |
-| Sat 5:19 AM | Eight Crazy Nights | 77 |
-| Sat 6:35 AM | Christmas with the Kranks | 99 |
-| Sat 8:15 AM | The Santa Clause 3: The Escape Clause | 92 |
-| Sat 9:47 AM | Elf Bowling the Movie | 83 |
-| Sat 11:10 AM | The Office – Christmas Party (S2E10) | 30 |
-| Sat 11:39 AM | It's Always Sunny – A Very Sunny Christmas (S6E13) | 20 |
-| Sat 11:59 AM | Bad Santa | 100 |
-| Sat 1:39 PM | Kiss Kiss Bang Bang | 103 |
-| Sat 3:22 PM | The Hebrew Hammer | 82 |
-| Sat 4:44 PM | Reindeer Games | 105 |
-| Sat 6:28 PM | Family Guy – A Very Special Family Guy Freakin' Christmas (S3E16) | 23 |
-| Sat 6:51 PM | Futurama – A Tale of Two Santas (S4E2) | 23 |
-| Sat 7:13 PM | South Park – Woodland Critter Christmas (S8E14) | 22 |
-| Sat 7:35 PM | Interlude (ephemera X15, 16, 17, 3, 18) | 12 |
-| Sat 7:47 PM | Treevenge (short) | 16 |
-| Sat 8:03 PM | The Gingerdead Man | 71 |
-| Sat 9:14 PM | Santa's Slay | 85 |
-| Sat 10:39 PM | Jack Frost 2: Revenge of the Mutant Killer Snowman | 93 |
-| Sun 12:13 AM | Two Front Teeth | 75 |
-| Sun 1:27 AM | A Christmas Tale | 75 |
-| Sun 2:42 AM | Black Christmas (2006) | 93 |
-| Sun 4:15 AM | Silent Night, Zombie Night | 80 |
-| Sun 5:35 AM | Inside (2007) | 79 |
-| Sun 6:55 AM | Dead End (2003) | 83 |
-| Sun 8:18 AM | The Children (2008) | 85 |
-| Sun 9:43 AM | The Polar Express | 100 |
-| Sun 11:24 AM | How the Grinch Stole Christmas | 105 |
-| Sun 1:09 PM | A Christmas Carol (2009) | 96 |
-| Sun 2:45 PM | Interlude (ephemera X8, 11, 1, 13) | 17 |
-| Sun 3:02 PM | The O.C. – The Best Chrismukkah Ever | 43 |
-| Sun 3:45 PM | Friends – The One with the Holiday Armadillo (S7E10) | 22 |
-| Sun 4:07 PM | Bridget Jones's Diary | 97 |
-| Sun 5:44 PM | Love Actually | 135 |
-| Sun 7:59 PM | Elf → ends **9:36 PM** | 97 |
+| Fri 9:00 PM | The Alpha-Bots Christmas | 29 |
+| Fri 9:29 PM | Christmas Vacation 2: Cousin Eddie's Island Adventure | 82 |
+| Fri 10:51 PM | Johnson Family Christmas Dinner | 70 |
+| Sat 12:01 AM | Holiday Heart | 97 |
+| Sat 1:37 AM | Christmas on Mars | 84 |
+| Sat 3:01 AM | Home Alone 4 | 84 |
+| Sat 4:25 AM | Holiday in Handcuffs | 90 |
+| Sat 5:55 AM | Eight Crazy Nights | 76 |
+| Sat 7:12 AM | Christmas with the Kranks | 99 |
+| Sat 8:51 AM | The Santa Clause 3: The Escape Clause | 92 |
+| Sat 10:23 AM | Elf Bowling the Movie: The Great North Pole Elf Strike | 83 |
+| Sat 11:46 AM | The Office – Christmas Party | 30 |
+| Sat 12:16 PM | It's Always Sunny in Philadelphia – A Very Sunny Christmas | 20 |
+| Sat 12:36 PM | Bad Santa | 100 |
+| Sat 2:16 PM | Kiss Kiss Bang Bang | 103 |
+| Sat 3:59 PM | The Hebrew Hammer | 81 |
+| Sat 5:20 PM | Reindeer Games | 105 |
+| Sat 7:05 PM | Family Guy – A Very Special Family Guy Freakin' Christmas | 23 |
+| Sat 7:27 PM | Futurama – A Tale of Two Santas | 23 |
+| Sat 7:50 PM | South Park – Woodland Critter Christmas | 22 |
+| Sat 8:12 PM | Interlude (ephemera X15, 16, 17, 3, 18) | 12 |
+| Sat 8:24 PM | Treevenge (short) | 16 |
+| Sat 8:40 PM | The Gingerdead Man | 71 |
+| Sat 9:51 PM | Santa's Slay | 85 |
+| Sat 11:16 PM | Two Front Teeth | 75 |
+| Sun 12:30 AM | Jack Frost 2: Revenge of the Mutant Killer Snowman | 93 |
+| Sun 2:04 AM | A Christmas Tale | 75 |
+| Sun 3:19 AM | Black Christmas | 93 |
+| Sun 4:51 AM | Inside | 80 |
+| Sun 6:11 AM | Dead End | 83 |
+| Sun 7:34 AM | Tokyo Godfathers | 93 |
+| Sun 9:08 AM | The Children | 85 |
+| Sun 10:33 AM | The Polar Express | 100 |
+| Sun 12:13 PM | How the Grinch Stole Christmas | 105 |
+| Sun 1:58 PM | A Christmas Carol | 96 |
+| Sun 3:34 PM | Interlude (ephemera X8, 11, 1, 13) | 17 |
+| Sun 3:51 PM | The O.C. – The Best Chrismukkah Ever | 43 |
+| Sun 4:34 PM | Friends – The One with the Holiday Armadillo | 22 |
+| Sun 4:56 PM | Bridget Jones's Diary | 97 |
+| Sun 6:33 PM | Love Actually | 135 |
+| Sun 8:48 PM | Elf → ends **10:25 PM** | 97 |
 
 **Swaps already made:**
 - Elf Bowling replaced The Ice Harvest.
@@ -74,18 +75,18 @@ _Written Sun Dec 6, 2026, ~1 AM Vancouver time. Covers everything from the origi
 
 **Other decisions:**
 - P2 was removed.
-- Silent Night, Zombie Night stays at its 80-minute file.
+- Dec 7: the playlist added Holiday Heart and Tokyo Godfathers and dropped Silent Night, Zombie Night.
 - The user accepted Mariah Carey as a 00s exception (canon vs. charts).
 
-**Pre-show (about 9:12–10:00 PM):**
+**Pre-show (about 8:12–9:00 PM):**
 - The WPIX Yule Log fills until 9:12.
 - Then ephemera clips X4, 2, 5, 7, 9, 10, 12, 6, 14 play.
-- The Yule Log fills again up to exactly 10:00 PM.
+- The Yule Log fills again up to exactly 9:00 PM.
 - In the user's arrangement, the news clips go first and Dick in a Box, Christmas sweater party, Mean Girls and Destiny's Child go together at the end.
 
 ## 4. Website — repo `mjsbroadbent/00sxmas`
 
-- A single `index.html` (GitHub Pages) with a countdown to `2026-12-18T22:00:00-07:00`, a kicker that reads "47 hours", an end line ("Elf ends Sunday, December 20 at 9:36 PM") and lineup cards.
+- A single `index.html` (GitHub Pages) with a countdown to `2026-12-18T21:00:00-07:00`, a kicker that reads "49 hours", an end line ("Elf ends Sunday, December 20 at 10:25 PM") and lineup cards.
 - **Time zone:** B.C. has been **permanently UTC-7 since 2026**, so always use `-07:00`.
 - Cards are `<a class="film">` for titles, plus TV-episode cards. Interludes are `<div class="film interlude" data-dur="11.86">` (and `17.46`).
 - **Tools (in `tools/`):**
@@ -158,7 +159,7 @@ _Written Sun Dec 6, 2026, ~1 AM Vancouver time. Covers everything from the origi
    - **Route:** the user's Gemini API key (the route another thread used). Do NOT use ComfyUI's Comfy.org partner nodes. #6 went through ComfyUI's `GeminiVideoOmniV2` (Omni Flash 1.1), which billed **Comfy.org credits**, not Gemini. The user uses ComfyUI for local image generation and RunPod, not for this.
    - Don't put a duration in the prompts; clips default to 10 s. One take each, and get the OK between clips.
    - **After each one is approved:** commit it as `ersatztv/bumperNN.mp4` and have the user download it into `/mnt/media/Ephemera/Xmas Ephemera/Season 00/` as `Xmas Ephemera - S00E09 - <Name>.mp4` (then E10–E12). Then rescan, reset (command below), add its length to `BUMP` in `tools/runtimes.py` (#6 already counted), run the script, and update the sheet.
-3. **Friday Dec 18 afternoon:** reset playout 1. The schedule uses time of day only (`pad_until`), so a reset that day lands the pre-show and the 10 PM start correctly.
+3. **Friday Dec 18 afternoon:** reset playout 1. The schedule uses time of day only (`pad_until`), so a reset that day lands the pre-show and the 9 PM start correctly.
 4. **After fiber goes in (Tue Dec 8):** remote access for remote friends (domain + HTTPS + port forward on the eero), a speed test, and a test watch with a remote friend. Remote viewers can use Jellyfin apps; Plex was asked about.
 5. Rehearsal status: the channel works end to end, and a test ran on the TV. Once, the Jellyfin TV app crashed and signed the user out while the stream was stalled on an offline gap. The Yule Log padding fixed that.
 
