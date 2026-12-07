@@ -55,8 +55,8 @@ _Written Sun Dec 6, 2026, ~1 AM Vancouver time. Covers everything from the origi
 | Sun 3:19 AM | Black Christmas | 93 |
 | Sun 4:51 AM | Inside | 80 |
 | Sun 6:11 AM | Dead End | 83 |
-| Sun 7:34 AM | Tokyo Godfathers | 93 |
-| Sun 9:08 AM | The Children | 85 |
+| Sun 7:34 AM | The Children | 85 |
+| Sun 8:59 AM | Tokyo Godfathers | 93 |
 | Sun 10:33 AM | The Polar Express | 100 |
 | Sun 12:13 PM | How the Grinch Stole Christmas | 105 |
 | Sun 1:58 PM | A Christmas Carol | 96 |
@@ -75,7 +75,7 @@ _Written Sun Dec 6, 2026, ~1 AM Vancouver time. Covers everything from the origi
 
 **Other decisions:**
 - P2 was removed.
-- Dec 7: the playlist added Holiday Heart and Tokyo Godfathers and dropped Silent Night, Zombie Night.
+- Dec 7: the playlist added Holiday Heart and Tokyo Godfathers (after The Children) and dropped Silent Night, Zombie Night.
 - The user accepted Mariah Carey as a 00s exception (canon vs. charts).
 
 **Pre-show (about 8:12–9:00 PM):**
