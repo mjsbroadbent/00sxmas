@@ -1,10 +1,10 @@
-# 00s Xmas cast bot
+# 00s Xmas bust bot
 
 A Discord bot for the marathon.
 
 - **When a movie starts** on the ErsatzTV channel, it posts the top 6 billed cast (from TMDB), each with the most recent photo it can find and the year that photo was taken.
-- **Tag it with any actor's name**, like `@Cast Bot Vince Vaughn`, and it replies with that person's most recent photo.
-- `@Cast Bot movie Elf 2003` posts a movie's cast on demand, which is handy for testing before the 18th.
+- **Tag it with any actor's name**, like `@Bust Bot Vince Vaughn`, and it replies with that person's most recent photo.
+- `@Bust Bot movie Elf 2003` posts a movie's cast on demand, which is handy for testing before the 18th.
 
 ## Where the photos come from
 
@@ -34,7 +34,7 @@ Movie names should now show up in that list. In Jellyfin, refresh the guide data
 ### 2. Get the three keys
 
 **Discord bot token**
-1. Go to <https://discord.com/developers/applications>, click **New Application**, and name it (e.g. "Cast Bot").
+1. Go to <https://discord.com/developers/applications>, click **New Application**, and name it (e.g. "Bust Bot").
 2. Open **Bot**, click **Reset Token**, and copy the token.
 3. Open **OAuth2 → URL Generator**. Tick the `bot` scope, then the permissions **View Channels, Send Messages, Embed Links, Attach Files, Read Message History**. Open the generated URL and add the bot to your server.
 4. In Discord, turn on **User Settings → Advanced → Developer Mode**, right-click the channel the bot should post in, and choose **Copy Channel ID**.
@@ -57,16 +57,16 @@ Brave is optional. Without it, anyone missing from Commons gets their TMDB heads
 
 ```
 git clone https://github.com/mjsbroadbent/00sxmas.git ~/00sxmas   # or: cd ~/00sxmas && git pull
-cd ~/00sxmas/castbot
+cd ~/00sxmas/bustbot
 cp .env.example .env
 nano .env            # paste the token, channel id and keys
 docker compose up -d --build
-docker logs -f castbot
+docker logs -f bustbot
 ```
 
 You should see `logged in as …` and `watching http://localhost:8409/iptv/xmltv.xml`. Tag the bot with a name in Discord to test it.
 
-To update later: `cd ~/00sxmas && git pull && cd castbot && docker compose up -d --build`.
+To update later: `cd ~/00sxmas && git pull && cd bustbot && docker compose up -d --build`.
 
 ## Settings (`.env`)
 
@@ -82,7 +82,7 @@ To update later: `cd ~/00sxmas && git pull && cd castbot && docker compose up -d
 | `XMLTV_URL` | `http://localhost:8409/iptv/xmltv.xml` | ErsatzTV guide |
 | `SKIP_TITLES` | blank | Movie titles to never post for, separated by `|` |
 
-If a title search picks the wrong film (e.g. *Inside* or *Dead End*), add `"Guide Title": <tmdb id>` to `overrides.json` and run `docker compose restart`. Test a film first with `@Cast Bot movie Inside 2007`.
+If a title search picks the wrong film (e.g. *Inside* or *Dead End*), add `"Guide Title": <tmdb id>` to `overrides.json` and run `docker compose restart`. Test a film first with `@Bust Bot movie Inside 2007`.
 
 ## How it detects a movie start
 

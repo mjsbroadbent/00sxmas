@@ -15,9 +15,9 @@ from dataclasses import dataclass, field
 import aiohttp
 from PIL import Image
 
-log = logging.getLogger("castbot.sources")
+log = logging.getLogger("bustbot.sources")
 
-UA = "00sXmasCastBot/1.0 (private Discord bot; aiohttp)"
+UA = "00sXmasBustBot/1.0 (private Discord bot; aiohttp)"
 TMDB = "https://api.themoviedb.org/3"
 TMDB_IMG = "https://image.tmdb.org/t/p/w780"
 COMMONS = "https://commons.wikimedia.org/w/api.php"
