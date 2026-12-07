@@ -26,7 +26,7 @@ The resulting XML will be minified by ErsatzTV - so feel free to keep things nic
 00s Xmas change: movies that follow a pre-roll bumper with a custom title kept a blank
 title in the guide, because has_custom_title comes from the bumper while custom_title comes
 from the movie. This version only uses the custom title when it is actually set, and adds
-the movie's tmdb:// / imdb:// ids as <url> so the cast bot can skip a title search.
+the movie's tmdb:// / imdb:// ids as <url> so the bust bot can skip a title search.
 
 ## }}
 

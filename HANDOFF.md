@@ -150,9 +150,9 @@ _Written Sun Dec 6, 2026, ~1 AM Vancouver time. Covers everything from the origi
   - E08: Social Profile (Santa bumper #6)
   - E03–E08 are all 10.03 s.
 
-## 5b. Discord cast bot (`castbot/`)
+## 5b. Discord bust bot (`bustbot/`)
 
-- Posts the top 6 billed cast with their most recent photo when each movie starts, and answers `@bot <actor name>`. Setup steps are in `castbot/README.md`.
+- Posts the top 6 billed cast with their most recent photo when each movie starts, and answers `@bot <actor name>`. Setup steps are in `bustbot/README.md`.
 - Detects movie starts by polling the XMLTV guide. That needs `ersatztv/movie.sbntxt` installed at `config/ersatztv/templates/channel-guide/movie.sbntxt`, which fixes the blank movie titles in the guide.
 - Photo order: Commons photo taken 2020 or later (with year) → Brave image search ("recent", no year) → TMDB headshot. Never invent a year.
 

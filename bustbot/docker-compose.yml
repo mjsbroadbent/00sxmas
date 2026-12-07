@@ -1,7 +1,7 @@
 services:
-  castbot:
+  bustbot:
     build: .
-    container_name: castbot
+    container_name: bustbot
     restart: unless-stopped
     network_mode: host        # so localhost:8409 reaches ErsatzTV
     env_file: .env

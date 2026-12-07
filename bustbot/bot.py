@@ -1,4 +1,4 @@
-"""00s Xmas cast bot.
+"""00s Xmas bust bot.
 
 * Watches the ErsatzTV XMLTV guide. When a movie starts, posts its top-billed cast with the most
   recent photo it can find of each person, plus the year the photo was taken when that is known.
@@ -23,13 +23,13 @@ import discord
 
 from sources import CastMember, Movie, Sources
 
-log = logging.getLogger("castbot")
+log = logging.getLogger("bustbot")
 
 
 def env(name: str, default: str | None = None, required: bool = False) -> str | None:
     v = os.environ.get(name, default)
     if required and not v:
-        raise SystemExit(f"Missing required setting {name}. See castbot/README.md.")
+        raise SystemExit(f"Missing required setting {name}. See bustbot/README.md.")
     return v
 
 
@@ -114,7 +114,7 @@ def parse_guide(xml_text: str) -> list[dict]:
     return sorted(out, key=lambda x: x["start"])
 
 
-class CastBot(discord.Client):
+class BustBot(discord.Client):
     def __init__(self):
         intents = discord.Intents.default()   # mentions carry their text without the privileged intent
         super().__init__(intents=intents, allowed_mentions=discord.AllowedMentions.none())
@@ -172,7 +172,7 @@ class CastBot(discord.Client):
                     if not prog["title"]:
                         if not self.blank_warned:
                             log.warning("guide has movies with blank titles: install ersatztv/movie.sbntxt "
-                                        "(see castbot/README.md)")
+                                        "(see bustbot/README.md)")
                             self.blank_warned = True
                         continue
                     key = f"{prog['title']}|{prog['start'].isoformat()}"
@@ -239,7 +239,7 @@ class CastBot(discord.Client):
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    CastBot().run(DISCORD_TOKEN, log_handler=None)
+    BustBot().run(DISCORD_TOKEN, log_handler=None)
 
 
 if __name__ == "__main__":
