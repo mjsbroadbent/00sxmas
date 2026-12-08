@@ -386,13 +386,7 @@ class BustBot(discord.Client):
         text = re.sub(r"<@[!&]?\d+>", " ", text)  # any other user/role tags
         text = re.sub(r"\s+", " ", text).strip(" ?!.,")
         if not text or text.casefold() in {"help", "hi", "hello"}:
-            await msg.reply("Tag me with an actor's name and I'll find the most recent photo I can, "
-                            f"e.g. `@{self.user.display_name} Vince Vaughn`.\n"
-                            f"`@{self.user.display_name} Elf` (or `movie Elf 2003`) posts a movie's top-billed cast.\n"
-                            "On my photos: 👎 swaps them, ◀️/▶️ swap just the prime or recent "
-                            "one, and on movie posts 1️⃣-6️⃣ swaps that person's photos. "
-                            f"`@{self.user.display_name} reset <name>` clears votes for someone.",
-                            mention_author=False)
+            await msg.reply(help_text(self.user.display_name), mention_author=False)
             return
         async with msg.channel.typing():
             try:
@@ -437,6 +431,27 @@ class BustBot(discord.Client):
                 await msg.reply("Something went wrong looking that up. Try again in a minute.",
                                 mention_author=False)
 
+
+
+def help_text(me: str) -> str:
+    return (
+        f"**🎬 Meet {me}**\n"
+        "When each movie starts in the marathon, I post the top-billed cast: each actor in their prime on "
+        "the left, and how they look now on the right.\n\n"
+        "**Look anyone up:** tag me with a name\n"
+        f"> @{me} Vince Vaughn\n"
+        "**Or a movie:** tag me with a title (add the year if there's more than one)\n"
+        f"> @{me} Elf\n"
+        f"> @{me} Home Alone 2\n\n"
+        "**Bad photo? React to fix it:**\n"
+        "👎 swap both photos\n"
+        "◀️ swap just the prime (left) photo\n"
+        "▶️ swap just the recent (right) photo\n"
+        "1️⃣-6️⃣ on a movie post: swap that person (in the order listed)\n\n"
+        "I'll reply with a \"take two\", and the bad photo never comes back. If I run out of options, "
+        f"`@{me} reset <name>` gives that person a fresh start.\n"
+        f"-# Tip: when tagging, pick the {me} entry marked APP/BOT, not the role with the same name."
+    )
 
 
 NUMBERS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣"]
