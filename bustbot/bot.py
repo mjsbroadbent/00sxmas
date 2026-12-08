@@ -155,12 +155,18 @@ def render(people: list[CastMember]) -> tuple[list[discord.File], list[discord.E
     return files[:10], embeds[:10]
 
 
-async def send_movie(dest: discord.abc.Messageable, movie: Movie, intro: str) -> discord.Message:
-    files, embeds = render(movie.cast)
+async def send_movie(dest: discord.abc.Messageable, movie: Movie,
+                     intro: str) -> list[tuple[discord.Message, list[CastMember]]]:
+    """A header line, then one post per cast member, so reactions (swaps, BUSTED) apply to one person."""
     head = f"{intro} **{movie.title}**" + (f" ({movie.year})" if movie.year else "")
     head += ("\nThe top-billed cast, in their prime and now:" if movie.cast
              else "\nTMDB doesn't list a cast for this one, so no photos.")
-    return await dest.send(content=head, embeds=embeds, files=files)
+    await dest.send(content=head)
+    sent = []
+    for c in movie.cast:
+        files, embeds = render([c])
+        sent.append((await dest.send(embeds=embeds, files=files), [c]))
+    return sent
 
 
 # ---------------------------------------------------------------------------- guide
@@ -271,12 +277,16 @@ class BustBot(discord.Client):
                             continue
                         movie = await self._build(prog)
                         if movie:
-                            self._remember(await send_movie(channel, movie, "🎬 Now playing:"), movie.cast)
+                            self._remember_all(await send_movie(channel, movie, "🎬 Now playing:"))
                         else:
                             log.warning("no TMDB match for %r (%s)", prog["title"], prog["year"])
             except Exception:  # noqa: BLE001
                 log.exception("guide poll failed")
             await asyncio.sleep(POLL_SECONDS)
+
+    def _remember_all(self, sent: list[tuple[discord.Message, list[CastMember]]]):
+        for m, people in sent:
+            self._remember(m, people)
 
     def _remember(self, msg: discord.Message | None, people: list[CastMember]):
         if msg and people:
@@ -444,7 +454,7 @@ class BustBot(discord.Client):
                     if not movie:
                         await msg.reply(f"I couldn't find a movie called “{prog['title']}”.", mention_author=False)
                     else:
-                        self._remember(await send_movie(msg.channel, movie, "🎬"), movie.cast)
+                        self._remember_all(await send_movie(msg.channel, movie, "🎬"))
                     return
                 # No "movie" prefix: try a person, and fall back to a movie when no one by that name exists
                 # (or the text is exactly a movie title, or ends in a year like "Elf 2003").
@@ -458,7 +468,7 @@ class BustBot(discord.Client):
                         movie = await self._build({"title": found[1], "year": found[2],
                                                    "guids": [f"tmdb://{found[0]}"]})
                         if movie and movie.cast:
-                            self._remember(await send_movie(msg.channel, movie, "🎬"), movie.cast)
+                            self._remember_all(await send_movie(msg.channel, movie, "🎬"))
                             return
                 if not person:
                     await msg.reply(f"I couldn't find anyone or any movie called “{text}”.",
@@ -491,7 +501,8 @@ def help_text(me: str) -> str:
         "👎 swap both photos\n"
         "◀️ swap just the prime (left) photo\n"
         "▶️ swap just the recent (right) photo\n"
-        "1️⃣-6️⃣ on a movie post: swap that person (in the order listed)\n\n"
+        f":{BUSTED_EMOJI}: caught an old photo posing as recent? "
+        f"{BUSTED_VOTES} vote{'s' if BUSTED_VOTES != 1 else ''} stamps it BUSTED\n\n"
         "The post updates with new photos, and the bad photo never comes back. If I run out of options, "
         f"`@{me} reset <name>` gives that person a fresh start.\n"
         f"-# Tip: when tagging, pick the {me} entry marked APP/BOT, not the role with the same name."
