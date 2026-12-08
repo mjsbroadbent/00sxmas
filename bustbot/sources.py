@@ -202,7 +202,7 @@ class CastMember:
     died: int | None = None      # death year from Wikidata, if any
     born: int | None = None      # birth year from Wikidata, if any
     then: Photo | None = None    # photo from their prime (roughly ages 22-35), for then-and-now
-    busted: bool = False         # voted BUSTED: the recent photo gets the stamp
+    stamp: str = ""              # "busted" / "fresh" once voted: stamped on the recent photo, post locked
 
 
 @dataclass
@@ -951,15 +951,16 @@ class Sources:
         return Movie(mtitle, myear, mid, cast)
 
 
-BUSTED_STAMP = os.environ.get("BUSTED_STAMP", str(Path(__file__).with_name("busted.png")))
+STAMPS = {"busted": os.environ.get("BUSTED_STAMP", str(Path(__file__).with_name("busted.png"))),
+          "fresh": os.environ.get("FRESH_STAMP", str(Path(__file__).with_name("fresh.png")))}
 
 
-def stamp(im: Image.Image) -> Image.Image:
-    """The red BUSTED stamp (transparent background) across the middle of an image."""
+def stamp(im: Image.Image, kind: str = "busted") -> Image.Image:
+    """A stamp image (transparent background) across the middle of an image."""
     try:
-        st = Image.open(BUSTED_STAMP).convert("RGBA")
-    except OSError as e:
-        log.warning("no BUSTED stamp at %s: %s", BUSTED_STAMP, e)
+        st = Image.open(STAMPS[kind]).convert("RGBA")
+    except (OSError, KeyError) as e:
+        log.warning("no %s stamp: %s", kind, e)
         return im
     scale = min(im.width * 0.92 / st.width, im.height * 0.8 / st.height)
     st = st.resize((round(st.width * scale), round(st.height * scale)))
@@ -968,16 +969,16 @@ def stamp(im: Image.Image) -> Image.Image:
     return out
 
 
-def stamp_jpeg(jpg: bytes) -> bytes:
+def stamp_jpeg(jpg: bytes, kind: str = "busted") -> bytes:
     out = io.BytesIO()
-    stamp(Image.open(io.BytesIO(jpg))).save(out, "JPEG", quality=87)
+    stamp(Image.open(io.BytesIO(jpg)), kind).save(out, "JPEG", quality=87)
     return out.getvalue()
 
 
 def side_by_side(left: Photo, right: Photo, left_label: str, right_label: str, height: int = 640,
-                 busted: bool = False) -> bytes:
+                 stamp_kind: str = "") -> bytes:
     """Two photos next to each other at the same height, each with a caption bar underneath. With
-    `busted`, the right (recent) panel gets the BUSTED stamp."""
+    `stamp_kind` ("busted"/"fresh"), the right (recent) panel gets that stamp."""
     ims = []
     for p in (left, right):
         im = Image.open(io.BytesIO(p.image)).convert("RGB")
@@ -1000,8 +1001,8 @@ def side_by_side(left: Photo, right: Photo, left_label: str, right_label: str, h
             y = min(round(im.height * 0.1), im.height - h)
             im = im.crop((0, y, im.width, y + h))
         ims.append(im.resize((round(height * want), height)))
-    if busted:
-        ims[1] = stamp(ims[1])
+    if stamp_kind:
+        ims[1] = stamp(ims[1], stamp_kind)
     gap, bar = 12, 56
     W = ims[0].width + ims[1].width + gap
     canvas = Image.new("RGB", (W, height + bar), (24, 24, 24))
