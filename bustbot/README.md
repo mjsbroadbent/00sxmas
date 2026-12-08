@@ -81,6 +81,7 @@ React to any of the bot's photo posts:
 |---|---|
 | 👎 | Bans both photos for that person and edits the post to show the next best ones. |
 | ◀️ / ▶️ | Swaps only the prime (left) or only the recent (right) photo. |
+| ❌ | Deletes the post. Only works for the person who asked for it, or anyone with Manage Messages (so the automatic movie posts can only be removed by mods). |
 | :BUSTED: | The server's custom BUSTED emoji. Once enough people use it on a person's post (`BUSTED_VOTES`, default 1 for testing), a BUSTED stamp goes over the recent photo. |
 
 The bot removes your reaction afterwards so you can use it again (that needs the Manage Messages
