@@ -10,6 +10,7 @@ import io
 import logging
 import os
 import random
+import threading
 import re
 import time
 from contextlib import nullcontext as _nullcontext
@@ -49,38 +50,90 @@ SKIP_FILE_RE = re.compile(r"signature|autogra|\bstill\b|screenshot|screen ?cap|t
 
 
 FACE_MODEL = os.environ.get("FACE_MODEL", str(Path(__file__).with_name("face_yunet.onnx")))
-_face_det = None
+# SFace recognition model (Apache-2.0, ~37 MB), downloaded at Docker build time. Without it the bot falls
+# back to "largest face".
+FACE_REC_MODEL = os.environ.get("FACE_REC_MODEL", str(Path(__file__).with_name("face_sface.onnx")))
+SAME_PERSON = 0.30      # cosine similarity; OpenCV suggests 0.363, a bit lower allows for 20+ years of ageing
+SAME_PERSON_SOLO = 0.18  # a lone face only has to not be clearly someone else
+_cv = {"lock": threading.Lock()}
+
+Face = tuple[float, float, float]     # (centre x, centre y, height) as fractions of the image
 
 
-def find_face(jpg: bytes) -> tuple[float, float, float] | None:
-    """Largest clear face in the image as (centre x, centre y, height), all as fractions of the image.
-    Uses OpenCV's YuNet detector. Faces smaller than 7% of the image height are ignored (background
-    people, tiny faces on posters)."""
-    global _face_det
-    try:
-        import cv2
-        import numpy as np
+def _faces(jpg: bytes, want_features: bool):
+    """[(face_tuple, feature_or_None)] for every clear face (at least 5% of the image height)."""
+    import cv2
+    import numpy as np
+    with _cv["lock"]:
+        if "det" not in _cv:
+            _cv["det"] = cv2.FaceDetectorYN.create(FACE_MODEL, "", (320, 320), 0.75)
+            _cv["rec"] = (cv2.FaceRecognizerSF.create(FACE_REC_MODEL, "")
+                          if os.path.exists(FACE_REC_MODEL) else None)
+            if not _cv["rec"]:
+                log.warning("no face recognition model at %s: using the largest face", FACE_REC_MODEL)
         img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
         if img is None:
-            return None
+            return []
         h, w = img.shape[:2]
-        scale = 640 / max(h, w)
+        scale = 800 / max(h, w)
         if scale < 1:
             img = cv2.resize(img, (round(w * scale), round(h * scale)))
             h, w = img.shape[:2]
-        if _face_det is None:
-            _face_det = cv2.FaceDetectorYN.create(FACE_MODEL, "", (w, h), 0.75)
-        _face_det.setInputSize((w, h))
-        _, faces = _face_det.detect(img)
-        if faces is None or not len(faces):
-            return None
-        x, y, fw, fh = max(faces, key=lambda f: f[2] * f[3])[:4]
-        if fh / h < 0.07:
-            return None
-        return float((x + fw / 2) / w), float((y + fh / 2) / h), float(fh / h)
+        _cv["det"].setInputSize((w, h))
+        _, rows = _cv["det"].detect(img)
+        out = []
+        for r in rows if rows is not None else []:
+            x, y, fw, fh = r[:4]
+            if fh / h < 0.05:
+                continue
+            feat = None
+            if want_features and _cv["rec"] is not None:
+                feat = _cv["rec"].feature(_cv["rec"].alignCrop(img, r))
+            out.append(((float((x + fw / 2) / w), float((y + fh / 2) / h), float(fh / h)), feat))
+        return out
+
+
+def _similarity(a, b) -> float:
+    import cv2
+    with _cv["lock"]:
+        return float(_cv["rec"].match(a, b, cv2.FaceRecognizerSF_FR_COSINE))
+
+
+def pick_face(jpg: bytes, ref) -> tuple[Face | None, str]:
+    """Choose the person's face in a photo. With a reference feature (from their headshot), take the
+    face that matches it best and reject photos where nobody matches; without one, take the largest
+    face. Returns (face or None, reason)."""
+    try:
+        faces = _faces(jpg, ref is not None)
     except Exception as e:  # noqa: BLE001
         log.warning("face detection unavailable: %s", e)
+        return None, "no detector"
+    if not faces:
+        return None, "no face"
+    if ref is None or faces[0][1] is None:
+        big = max(faces, key=lambda f: f[0][2])
+        return (big[0], "largest") if big[0][2] >= 0.07 else (None, "face too small")
+    scored = sorted(((_similarity(ref, f[1]), f[0]) for f in faces), reverse=True)
+    best, face = scored[0]
+    need = SAME_PERSON_SOLO if len(faces) == 1 else SAME_PERSON
+    if best >= need:
+        return face, f"match {best:.2f}"
+    return None, f"no match (best {best:.2f} of {len(faces)} faces)"
+
+
+def ref_feature(jpg: bytes):
+    """Feature of the largest face in a headshot, used as the reference for pick_face."""
+    try:
+        faces = _faces(jpg, True)
+    except Exception as e:  # noqa: BLE001
+        log.warning("face recognition unavailable: %s", e)
         return None
+    faces = [f for f in faces if f[1] is not None]
+    return max(faces, key=lambda f: f[0][2])[1] if faces else None
+
+
+def find_face(jpg: bytes) -> Face | None:
+    return pick_face(jpg, None)[0]
 
 
 @dataclass
@@ -166,7 +219,7 @@ class Sources:
             return None
 
     async def _download(self, url: str, limit: int) -> bytes | None:
-        async with self.s.get(url, headers={"User-Agent": UA}, timeout=aiohttp.ClientTimeout(total=20)) as r:
+        async with self.s.get(url, headers={"User-Agent": UA}, timeout=aiohttp.ClientTimeout(total=10)) as r:
             if r.status != 200 or not r.headers.get("Content-Type", "").startswith("image/"):
                 log.warning("image download %s -> HTTP %s %s", url[:120], r.status, r.headers.get("Content-Type", ""))
                 return None
@@ -192,6 +245,27 @@ class Sources:
         except Exception as e:  # noqa: BLE001
             log.warning("couldn't decode image (%d bytes): %s", len(data), e)
             return None
+
+    # ------------------------------------------------------------------ faces
+    async def _ref(self, member: CastMember):
+        """Reference face feature from the person's TMDB headshot (cached)."""
+        key = f"ref:{member.tmdb_id or member.name.casefold()}"
+        if key in self._photo_cache:
+            return self._photo_cache[key][1]
+        feat = None
+        if member.profile_path:
+            raw = await self._get_bytes(TMDB_IMG + member.profile_path)
+            jpg = raw and self._to_jpeg(raw)
+            if jpg:
+                feat = await asyncio.to_thread(ref_feature, jpg)
+        self._photo_cache[key] = (time.time(), feat, None)
+        return feat
+
+    async def _face(self, member: CastMember, jpg: bytes, what: str) -> Face | None:
+        face, why = await asyncio.to_thread(pick_face, jpg, await self._ref(member))
+        if not face:
+            log.info("face check failed for %s (%s): %s", member.name, what, why)
+        return face
 
     # ------------------------------------------------------------------ TMDB
     async def tmdb(self, path: str, **params):
@@ -347,7 +421,11 @@ class Sources:
                         m = YEAR_RE.search(c["title"])
                         if m:
                             years.append((int(m.group(1)), c["title"]))
-                    for y, title in sorted(years, reverse=True)[:30]:
+                    # Only the year folders the bot can use: recent ones and the prime decade.
+                    pd = prime_window(member.born, member.died) if member.born else None
+                    years = [(y, t) for y, t in years
+                             if y >= self.min_year or (pd and pd[1] <= y <= pd[2])]
+                    for y, title in sorted(years, reverse=True)[:15]:
                         tasks.append(self._commons_files({"generator": "categorymembers", "gcmtitle": title,
                                                           "gcmtype": "file", "gcmlimit": "50"}, y))
                 except Exception as e:  # noqa: BLE001
@@ -407,7 +485,7 @@ class Sources:
             artist = _strip(em.get("Artist", {}).get("value", ""))[:80]
             lic = _strip(em.get("LicenseShortName", {}).get("value", ""))
             credit = " · ".join(x for x in (artist, lic) if x) + " · Wikimedia Commons"
-            photo = Photo(jpg, c["year"], "commons", credit, ii.get("descriptionurl", ""), face=find_face(jpg))
+            photo = Photo(jpg, c["year"], "commons", credit, ii.get("descriptionurl", ""), face=await self._face(member, jpg, "commons"))
             if photo.face:
                 return photo
             fallback = fallback or photo      # dated Commons photo with no clear face: last resort
@@ -459,7 +537,7 @@ class Sources:
                         continue
                     raw = await self._get_bytes(url)
                     jpg = raw and self._to_jpeg(raw)
-                    face = jpg and find_face(jpg)
+                    face = jpg and await self._face(member, jpg, "brave")
                     if jpg and not face:
                         log.info("brave skip (no face): %s", (r.get("title") or "")[:80])
                         break
@@ -476,12 +554,13 @@ class Sources:
         this_year = dt.date.today().year
         top = min(this_year, member.died or this_year)       # no point searching past a death year
         bottom = min(self.min_year, top)
+        # Capped at 6 searches: Brave allows 1 per second, and a long walk-back made tags slow.
         queries = []
-        for y in range(top, bottom - 1, -1):
+        for y in range(top, max(bottom, top - 2) - 1, -1):
             terms = ["red carpet", "spotted"]
             random.shuffle(terms)
             queries += [(f"{member.name} {t} {y}", y) for t in terms]
-        queries.append((f"{member.name} red carpet", None))
+        queries = queries[:5] + [(f"{member.name} red carpet", None)]
         return await self._brave_search(member, queries)
 
     async def _tmdb_tagged(self, member: CastMember) -> list[dict]:
@@ -528,7 +607,7 @@ class Sources:
         for c in pool[:6]:
             raw = await self._get_bytes(TMDB_IMG + c["path"])
             jpg = raw and self._to_jpeg(raw)
-            face = jpg and find_face(jpg)     # skips title cards, logos and shots without a clear face
+            face = jpg and await self._face(member, jpg, "still")   # skips title cards and other people
             if face:
                 return Photo(jpg, c["year"], "tmdb_still", f"{c['title']} ({c['year']}) · TMDB",
                              f"https://www.themoviedb.org/person/{member.tmdb_id}", from_title=c["title"],
@@ -544,7 +623,7 @@ class Sources:
             return None
         return Photo(jpg, None, "tmdb", "TMDB headshot",
                      f"https://www.themoviedb.org/person/{member.tmdb_id}" if member.tmdb_id else "",
-                     face=find_face(jpg))
+                     face=await asyncio.to_thread(find_face, jpg))
 
     # ------------------------------------------------------------- combined
     async def best_photo(self, member: CastMember) -> Photo | None:
@@ -573,11 +652,7 @@ class Sources:
         if not member.born:
             return None
         this_year = dt.date.today().year
-        twenties = range(member.born + 20, member.born + 30)
-        decade = max(sorted({y // 10 * 10 for y in twenties}),
-                     key=lambda d: (sum(d <= y <= d + 9 for y in twenties), d))
-        lo = max(decade, member.born + 19)
-        hi = min(decade + 9, member.died or this_year, this_year)
+        decade, lo, hi = prime_window(member.born, member.died)
         if lo > hi or decade + 9 > this_year - 5:    # prime is basically now: the recent photo covers it
             return None
         key = f"prime:{member.tmdb_id or member.name.casefold()}"
@@ -688,6 +763,16 @@ def side_by_side(left: Photo, right: Photo, left_label: str, right_label: str, h
     out = io.BytesIO()
     canvas.save(out, "JPEG", quality=87)
     return out.getvalue()
+
+
+def prime_window(born: int, died: int | None) -> tuple[int, int, int]:
+    """(decade, lo, hi) for the prime photo: the decade holding most of their 20s (ties go to the later
+    decade), limited to age 19+ and to their lifetime."""
+    this_year = dt.date.today().year
+    twenties = range(born + 20, born + 30)
+    decade = max(sorted({y // 10 * 10 for y in twenties}),
+                 key=lambda d: (sum(d <= y <= d + 9 for y in twenties), d))
+    return decade, max(decade, born + 19), min(decade + 9, died or this_year, this_year)
 
 
 def _year(date: str | None) -> int | None:
