@@ -15,14 +15,13 @@ import json
 import logging
 import os
 import re
-import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import aiohttp
 import discord
 
-from sources import CastMember, Movie, Photo, Sources, side_by_side
+from sources import CastMember, Movie, Photo, Sources, side_by_side, title_key
 
 log = logging.getLogger("bustbot")
 
@@ -153,7 +152,8 @@ async def send_movie(dest: discord.abc.Messageable, movie: Movie, intro: str):
             files.append(f)
         embeds.append(person_embed(c, fname))
     head = f"{intro} **{movie.title}**" + (f" ({movie.year})" if movie.year else "")
-    head += "\nThe top-billed cast, in their prime and now:"
+    head += ("\nThe top-billed cast, in their prime and now:" if movie.cast
+             else "\nTMDB doesn't list a cast for this one, so no photos.")
     await dest.send(content=head, embeds=embeds[:10], files=files[:10])
 
 
@@ -315,13 +315,13 @@ class BustBot(discord.Client):
                 ym = re.match(r"(.+?)\s*\(?((?:19|20)\d\d)\)?$", text)
                 title, year = (ym.group(1), int(ym.group(2))) if ym else (text, None)
                 person = await self.src.find_person(text)
-                if not (person and _norm(person.name) == _norm(text)):
+                if not (person and title_key(person.name) == title_key(text)):
                     found = await self.src.find_movie(title, year)
-                    if found and (not person or year or _norm(found[1]) == _norm(title)):
+                    if found and (not person or year or title_key(found[1]) == title_key(title)):
                         log.info("“%s” looks like a movie: %s (%s)", text, found[1], found[2])
                         movie = await self._build({"title": found[1], "year": found[2],
                                                    "guids": [f"tmdb://{found[0]}"]})
-                        if movie:
+                        if movie and movie.cast:
                             await send_movie(msg.channel, movie, "🎬")
                             return
                 if not person:
@@ -337,12 +337,6 @@ class BustBot(discord.Client):
                 await msg.reply("Something went wrong looking that up. Try again in a minute.",
                                 mention_author=False)
 
-
-def _norm(s: str) -> str:
-    """Loose comparison key for names and titles: no accents, punctuation, case or leading "The"."""
-    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().casefold()
-    s = re.sub(r"[^a-z0-9 ]+", " ", s.replace("&", " and "))
-    return re.sub(r"^(the|a|an) ", "", re.sub(r"\s+", " ", s).strip())
 
 
 def main():
