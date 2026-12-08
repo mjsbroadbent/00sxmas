@@ -87,6 +87,7 @@ To update later: `cd ~/00sxmas && git pull && cd bustbot && docker compose up -d
 | `XMLTV_URL` | `http://localhost:8409/iptv/xmltv.xml` | ErsatzTV guide |
 | `ACTIVE_FROM` / `ACTIVE_UNTIL` | `2026-12-18T20:00:00-07:00` / `2026-12-21T02:00:00-07:00` | Movie-start posts only happen in this window, so rehearsals stay quiet. Tags work any time. Set `ACTIVE_FROM` to an earlier time to test. |
 | `WIKIMEDIA_CONTACT` | blank | An email or web page added to the bot's User-Agent for Wikimedia. Their policy asks for one, and they throttle anonymous clients harder. Optional. |
+| `AGE_CANDIDATES` | 3 | How many undated recent web photos to compare. The one where the person looks oldest (by an age-estimation model) is used, so a throwback photo in a new article loses. 0 or 1 turns this off. |
 | `SKIP_TITLES` | blank | Movie titles to never post for, separated by `|` |
 
 If a title search picks the wrong film (e.g. *Inside* or *Dead End*), add `"Guide Title": <tmdb id>` to `overrides.json` and run `docker compose restart`. Test a film first with `@Bust Bot movie Inside 2007`.
