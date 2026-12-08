@@ -1,98 +1,151 @@
-# Remote viewing for friends (Tailscale)
+# Remote viewing for friends (Jellyfin app over HTTPS)
 
-Friends watch the ErsatzTV channel directly in VLC over Tailscale. Nothing needs a port forward on the Telus hub, there is no domain or dynamic DNS to buy, and only the stream path (`/iptv/...`) is visible to them. The ErsatzTV web UI and API (which have no login) stay private.
+Friends install the **Jellyfin app on their TV**, sign in to `https://<name>.duckdns.org` with their own account, and open **Live TV → 00s Xmas**. It works on Roku, Samsung, LG, Fire TV, Google/Android TV and Apple TV, and they get a proper channel guide.
 
-Why this setup:
+How it fits together:
 
-- **One transcode for everyone.** ErsatzTV runs one FFmpeg session per channel and every viewer (the living-room TV included) reads the same output. Going through Jellyfin instead could start a separate remux or transcode per remote viewer, which the i5-4570 can't afford.
-- **Upload is the only thing that scales with viewers.** Each remote viewer pulls the full ~6.2 Mbps feed (6000 kbps video + audio). Budget about **7 Mbps per remote viewer**:
+```
+Friend's TV ──HTTPS 443──▶ Telus hub ──▶ Caddy (192.168.4.72:443) ──▶ Jellyfin :8096 ──▶ ErsatzTV :8409 (LAN only)
+```
 
-  | Remote viewers | Upload needed |
-  |---|---|
-  | 5 | ~35 Mbps |
-  | 10 | ~70 Mbps |
-  | 15 | ~105 Mbps |
-
-  Run a speed test on the fiber and keep at least 30% headroom. If it's tight, lower the ErsatzTV FFmpeg profile bitrate (e.g. 4500 kbps).
-- **Security.** Friends only get port 443 on the server, and Tailscale Serve only exposes `/iptv`. They can't reach the ErsatzTV admin UI, Jellyfin, SSH or anything else on the LAN.
+- **CPU:** ErsatzTV still does the single VAAPI encode for everyone. Its 1080p H.264/AAC output direct-plays on every TV app, so Jellyfin only *remuxes* it (repackages, no re-encode) for each viewer, which is cheap. Friend accounts are blocked from transcoding, so one odd client can't overload the i5.
+- **Bandwidth:** ~7 Mbps per viewer against ~800 Mbps up. Not a concern.
+- **Security:** Only Jellyfin is exposed, behind HTTPS, with one account per friend that can see Live TV and nothing else. ErsatzTV (no login), Radarr/Sonarr/Deluge etc. stay LAN-only. Your admin account is blocked from remote logins.
+- **Public IP:** Telus residential IPs change; the DuckDNS container keeps the name pointed at the current one.
 
 ---
 
 ## 0. Fix Jellyfin Live TV after the IP change (do this first)
 
-The server moved from 192.168.4.47 to 192.168.4.72, so the living-room TV's Live TV source is pointing at a dead address. In Jellyfin → Dashboard → Live TV, edit the M3U tuner and the XMLTV provider:
+The server moved from 192.168.4.47 to **192.168.4.72**, so Jellyfin's Live TV source points at a dead address. In Jellyfin → **Dashboard → Live TV**, edit the M3U tuner and the XMLTV provider:
 
-- M3U tuner: `http://192.168.4.72:8409/iptv/channels.m3u`
+- M3U tuner: `http://192.168.4.72:8409/iptv/channels.m3u`. Also set **Simultaneous stream limit** to `0` (unlimited), and tick **Allow stream sharing** if your version has it.
 - XMLTV: `http://192.168.4.72:8409/iptv/xmltv.xml?x=3`
 
-Then refresh the guide data. Also re-point the Jellyfin app on the TV and phone to `http://192.168.4.72:8096`.
+Refresh guide data. Also re-point the living-room TV and phone apps to `http://192.168.4.72:8096`.
 
-## 1. Install Tailscale on the server (once)
+## 1. Check you have a real public IP
 
-SSH in (`ssh mjsbroadbent@192.168.4.72`, the server's DHCP reservation on the Telus Wi-Fi hub since the Dec 8 switch to fiber), then:
-
-```bash
-curl -fsSL https://tailscale.com/install.sh | sh
-sudo tailscale up
-```
-
-Open the login link it prints and sign in. In the [admin console](https://login.tailscale.com/admin/machines):
-
-- Name the machine `homeserver` if it isn't already.
-- `...` menu → **Disable key expiry** (so it doesn't drop off mid-marathon).
-- **DNS** page → make sure **MagicDNS** and **HTTPS Certificates** are both enabled.
-
-Note your tailnet name from the DNS page (something like `tail1234.ts.net`). The server's address is then `homeserver.tail1234.ts.net`.
-
-## 2. Expose only the stream path
+On the Telus hub (http://192.168.4.254), note the WAN/Internet IP on the Overview page. On the server, run:
 
 ```bash
-sudo tailscale serve --bg --set-path=/iptv http://127.0.0.1:8409/iptv
-tailscale serve status
+curl -4 ifconfig.me
 ```
 
-`--bg` keeps it running across reboots.
+The two must match. If the hub shows `100.64.x.x`–`100.127.x.x` or another private address, Telus has you behind CGNAT and port forwarding can't work. Stop and tell Claude.
 
-Test from the laptop (install Tailscale on it and sign in with the same account). Open this URL in VLC (**Media → Open Network Stream**):
+## 2. Get a free DuckDNS name
 
-```
-https://homeserver.tail1234.ts.net/iptv/channel/1.ts
-```
+1. Go to https://www.duckdns.org and sign in (Google/GitHub/etc).
+2. Add a subdomain, e.g. `chiefxmas` → `chiefxmas.duckdns.org`. It fills in your current IP.
+3. Copy the **token** shown at the top of the page. Treat it like a password.
 
-If you get a 404, Serve didn't strip the `/iptv` prefix. Run `sudo tailscale serve reset`, then rerun step 2 with the target `http://127.0.0.1:8409` (no `/iptv` on the end).
+## 3. Add Caddy + DuckDNS to the server
 
-## 3. Lock down what friends can reach
+Make sure nothing else is already using ports 80/443:
 
-Admin console → **Access controls** → replace the `grants` section (keep the existing `ssh` section) with:
-
-```json
-"grants": [
-  { "src": ["autogroup:member"], "dst": ["*"],  "ip": ["*"] },
-  { "src": ["autogroup:shared"], "dst": ["*"],  "ip": ["443"] }
-],
+```bash
+sudo ss -ltnp | grep -E ':(80|443)\b' || echo "80/443 free"
 ```
 
-The default policy (`"src": ["*"]`) also covers invited users and would give them every port. `autogroup:shared` means "anyone I shared a machine with", and the rule only narrows access to the machines you actually shared.
+Create the Caddy config (replace the name):
 
-## 4. Invite each friend
+```bash
+cd /home/mjsbroadbent/media
+mkdir -p caddy/data caddy/config
+cat > caddy/Caddyfile <<'EOF'
+chiefxmas.duckdns.org {
+    reverse_proxy 127.0.0.1:8096
+}
+EOF
+```
 
-Admin console → Machines → `homeserver` → `...` → **Share** → copy the invite link (or enter their email). Send one link per friend in Discord DMs. Unused links expire after 30 days, so send them now.
+Add these two services under `services:` in `docker-compose.yml` (put your subdomain and token in):
 
-## 5. What each friend does (paste this into Discord)
+```yaml
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/data:/data
+      - ./caddy/config:/config
 
-> 1. Install **Tailscale** (tailscale.com/download, free) and **VLC** on whatever you'll watch on (PC, Mac, phone, Apple TV, Android TV / Fire TV / Shield all work).
-> 2. Sign in to Tailscale with any Google/Microsoft/Apple account, then open the invite link I sent you and accept it.
-> 3. With Tailscale switched on, open VLC → Open Network Stream →
->    `https://homeserver.tail1234.ts.net/iptv/channel/1.ts`
-> 4. That's live. If it ever freezes, stop and reopen the stream.
+  duckdns:
+    image: lscr.io/linuxserver/duckdns:latest
+    container_name: duckdns
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      - SUBDOMAINS=chiefxmas
+      - TOKEN=paste-your-duckdns-token-here
+      - TZ=Etc/GMT+7
+```
 
-## 6. Test before Dec 18
+Don't start them yet. Caddy needs the port forwards first so it can get its certificate.
 
-- [ ] Speed test on the fiber; note the upload.
-- [ ] One remote friend watches for 15+ minutes. On the server, run `tailscale status`: their line should say `direct`. If it says `relay "sea"` (or similar), throughput is capped. Fix it on the Telus Wi-Fi hub (http://192.168.4.254): **Firewall → Port Forwarding**, add UDP 41641 → 192.168.4.72:41641. This is the only forward this setup ever needs; don't forward 8096 or 8409.
-- [ ] `curl -s localhost:8409/api/sessions` while two people watch: there should still be a single session for channel 1.
-- [ ] Have someone confirm `http://homeserver.tail1234.ts.net:8409` does **not** load for them (proves the ACL works).
+## 4. Port forwards on the Telus hub
+
+http://192.168.4.254 → **Firewall → Port Forwarding**, add two rules to **192.168.4.72**:
+
+| Protocol | External port | Internal port | Why |
+|---|---|---|---|
+| TCP | 80 | 80 | Let's Encrypt certificate check (Caddy redirects everything else to HTTPS) |
+| TCP | 443 | 443 | Jellyfin over HTTPS |
+
+Don't forward 8096, 8409 or anything else.
+
+Then start the new containers and watch Caddy get its certificate:
+
+```bash
+cd /home/mjsbroadbent/media
+docker compose up -d caddy duckdns
+docker logs -f caddy    # wait for "certificate obtained successfully", then Ctrl+C
+```
+
+## 5. Jellyfin settings
+
+**Dashboard → Networking**
+- **Allow remote connections to this server:** on.
+- **Known proxies:** `127.0.0.1` (so Jellyfin sees friends' real IPs and its lockout works).
+- Save, then `docker restart jellyfin`.
+
+**Dashboard → Playback → Streaming**
+- **Internet streaming bitrate limit:** leave it blank, or 20 Mbps or higher. A low limit here forces every remote viewer into a transcode.
+
+**Your admin account** (Dashboard → Users → you)
+- Use a long, unique password.
+- Untick **Allow remote connections to this server**. You'll still manage Jellyfin from home; nobody can try your admin login from the internet.
+
+**One account per friend** (Dashboard → Users → +)
+- *Profile:* untick **Allow this user to manage the server**. Tick **Allow remote connections to this server**. Untick **Allow video playback that requires transcoding** and **Allow audio playback that requires transcoding**. Keep **Allow video playback that requires conversion without re-encoding** ticked (that's the cheap remux). Untick downloads and media deletion. Set **Maximum number of simultaneous user sessions** to `2`.
+- *Access:* untick **Enable access to all libraries** and leave every library unticked. Tick **Allow Live TV access**. Untick **Allow Live TV recording management**.
+- *Password:* give each a password and send it by Discord DM.
+
+Friends will see only the 00s Xmas channel and its guide, not your movie and TV libraries.
+
+## 6. What each friend does (paste this into Discord)
+
+> **How to watch the 00s Xmas Marathon on your TV**
+> 1. Install the **Jellyfin** app from your TV's app store:
+>    - Roku, Samsung, LG, Fire TV, Google TV / Android TV / Shield: search "Jellyfin".
+>    - Apple TV: install **Swiftfin**.
+> 2. Server address: `https://chiefxmas.duckdns.org`
+> 3. Sign in with the username and password I DM'd you.
+> 4. Go to **Live TV** and pick **00s Xmas**. Phone/laptop also works: same address in a browser or the Jellyfin mobile app.
+> If it freezes, back out and reopen the channel.
+
+## 7. Test before Dec 18
+
+- [ ] On a phone **with Wi-Fi off** (so it's on mobile data), open `https://chiefxmas.duckdns.org` and play Live TV for 10+ minutes.
+- [ ] On the server, watch `top` while 2–3 devices play remotely. Expect a few small `ffmpeg` remux processes, not one per viewer pegging a core. In Jellyfin's Dashboard, active sessions should say **Direct Stream** or **Remux**, never **Transcode**.
+- [ ] `curl -s localhost:8409/api/sessions` should still show a single session for channel 1.
+- [ ] A remote friend on a Roku or Samsung/LG TV does a test watch (the real target devices).
+- [ ] Confirm `http://<your public IP>:8409` and `:8096` do **not** load from mobile data.
+- [ ] Day before: `docker compose pull jellyfin caddy && docker compose up -d` so Jellyfin is on the latest security fixes.
 
 ## Fallback: Discord Go Live
 
-If a friend can't get Tailscale working, someone in the voice channel plays the stream in VLC and screen-shares it with Go Live. It works with zero setup, but it's capped at 720p/30 without Nitro, the quality is worse, and it depends on that person's PC and upload for 47 hours. Use it as the emergency backup, not the plan.
+If a friend's TV app misbehaves on the night, someone in the voice channel can play the stream and screen-share it with Go Live. It's capped at 720p without Nitro and depends on that person's PC, so it's a backup only.
