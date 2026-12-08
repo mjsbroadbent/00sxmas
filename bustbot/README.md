@@ -81,6 +81,7 @@ React to any of the bot's photo posts:
 |---|---|
 | 👎 | Bans both photos for that person and edits the post to show the next best ones. |
 | ◀️ / ▶️ | Swaps only the prime (left) or only the recent (right) photo. |
+| :BUSTED: | The server's custom BUSTED emoji. Once enough people use it on a single-person post (`BUSTED_VOTES`, default 1 for testing), a BUSTED stamp goes over the recent photo. |
 | 1️⃣ - 6️⃣ | On a movie post, swaps that cast member's photos (in the order listed). |
 
 The bot removes your reaction afterwards so you can use it again (that needs the Manage Messages
@@ -106,6 +107,8 @@ The bot only remembers its last 400 posts, and forgets them on restart, so vote 
 | `XMLTV_URL` | `http://localhost:8409/iptv/xmltv.xml` | ErsatzTV guide |
 | `ACTIVE_FROM` / `ACTIVE_UNTIL` | `2026-12-18T20:00:00-07:00` / `2026-12-21T02:00:00-07:00` | Movie-start posts only happen in this window, so rehearsals stay quiet. Tags work any time. Set `ACTIVE_FROM` to an earlier time to test. |
 | `WIKIMEDIA_CONTACT` | blank | An email or web page added to the bot's User-Agent for Wikimedia. Their policy asks for one, and they throttle anonymous clients harder. Optional. |
+| `BUSTED_VOTES` | 1 | How many :BUSTED: reactions stamp a recent photo. |
+| `BUSTED_EMOJI` | BUSTED | Name of the custom emoji that counts as a BUSTED vote. |
 | `AGE_CANDIDATES` | 3 | How many undated recent web photos to compare. The one where the person looks oldest (by an age-estimation model) is used, so a throwback photo in a new article loses. 0 or 1 turns this off. |
 | `SKIP_TITLES` | blank | Movie titles to never post for, separated by `|` |
 
