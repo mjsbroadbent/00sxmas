@@ -73,6 +73,21 @@ You should see `logged in as …` and `watching http://localhost:8409/iptv/xmltv
 
 To update later: `cd ~/00sxmas && git pull && cd bustbot && docker compose up -d --build`.
 
+## Voting on photos
+
+React to any of the bot's photo posts:
+
+| Reaction | What happens |
+|---|---|
+| 👍 | Keeps those photos: that person always gets them from now on. On a movie post it keeps all six. |
+| 👎 | Bans both photos for that person and replies with the next best ones. |
+| ◀️ / ▶️ | Swaps only the prime (left) or only the recent (right) photo. |
+| 1️⃣ - 6️⃣ | On a movie post, swaps that cast member's photos (in the order listed). |
+
+Bans and pins live in `data/feedback.json` (pinned images in `data/pins/`). Every vote is also logged to
+`data/feedback-log.jsonl` with the photo's source, year and link, to see which sources get voted down.
+The bot only remembers its last 400 posts, and forgets them on restart, so vote on recent posts.
+
 ## Settings (`.env`)
 
 | Setting | Default | What it does |

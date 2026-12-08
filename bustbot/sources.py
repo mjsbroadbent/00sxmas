@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import datetime as dt
+import hashlib
 import html
 import json
 import io
@@ -16,7 +17,7 @@ import re
 import unicodedata
 import time
 from contextlib import nullcontext as _nullcontext
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 import aiohttp
@@ -229,6 +230,77 @@ class Sources:
             self._disk = json.loads(self._disk_path.read_text())
         except (OSError, ValueError):
             self._disk = {}
+        # Reaction feedback: photos voted down never come back for that person; voted-up ones are pinned.
+        self._fb_path = Path(os.environ.get("FEEDBACK_FILE", "/data/feedback.json"))
+        try:
+            self._fb = json.loads(self._fb_path.read_text())
+        except (OSError, ValueError):
+            self._fb = {}
+        self._fb.setdefault("banned", {})
+        self._fb.setdefault("pinned", {})
+
+    # ------------------------------------------------------------- feedback
+    @staticmethod
+    def person_key(member: CastMember) -> str:
+        return str(member.tmdb_id or member.name.casefold())
+
+    @staticmethod
+    def photo_id(jpg: bytes) -> str:
+        return hashlib.sha1(jpg).hexdigest()[:16]
+
+    def is_banned(self, member: CastMember, jpg: bytes) -> bool:
+        return self.photo_id(jpg) in self._fb["banned"].get(self.person_key(member), [])
+
+    def _save_fb(self):
+        try:
+            self._fb_path.parent.mkdir(parents=True, exist_ok=True)
+            self._fb_path.write_text(json.dumps(self._fb))
+        except OSError as e:
+            log.warning("could not save feedback: %s", e)
+
+    def forget(self, member: CastMember) -> None:
+        """Drop cached picks so the next lookup searches again (after a vote)."""
+        k = self.person_key(member)
+        self._photo_cache.pop(k, None)
+        self._photo_cache.pop(f"prime:{k}", None)
+
+    def ban(self, member: CastMember, photo: Photo, slot: str) -> None:
+        k = self.person_key(member)
+        ids = self._fb["banned"].setdefault(k, [])
+        pid = self.photo_id(photo.image)
+        if pid not in ids:
+            ids.append(pid)
+        if self._fb["pinned"].get(k, {}).get(slot, {}).get("id") == pid:
+            del self._fb["pinned"][k][slot]
+        self._save_fb()
+        self.forget(member)
+
+    def pin(self, member: CastMember, photo: Photo, slot: str) -> None:
+        k = self.person_key(member)
+        pid = self.photo_id(photo.image)
+        img = self._fb_path.with_name("pins") / f"{pid}.jpg"
+        try:
+            img.parent.mkdir(parents=True, exist_ok=True)
+            img.write_bytes(photo.image)
+        except OSError as e:
+            log.warning("could not save pinned photo: %s", e)
+            return
+        meta = {f: v for f, v in asdict(photo).items() if f != "image"}
+        self._fb["pinned"].setdefault(k, {})[slot] = {"id": pid, "file": str(img), "meta": meta}
+        self._save_fb()
+
+    def pinned(self, member: CastMember, slot: str) -> Photo | None:
+        e = self._fb["pinned"].get(self.person_key(member), {}).get(slot)
+        if not e:
+            return None
+        try:
+            meta = dict(e["meta"])
+            if meta.get("face"):
+                meta["face"] = tuple(meta["face"])
+            return Photo(Path(e["file"]).read_bytes(), **meta)
+        except (OSError, TypeError, KeyError) as err:
+            log.warning("pinned photo for %s unreadable: %s", member.name, err)
+            return None
 
     # ------------------------------------------------------------------ HTTP
     def _wm_blocked(self) -> bool:
@@ -323,6 +395,9 @@ class Sources:
         return feat
 
     async def _face(self, member: CastMember, jpg: bytes, what: str) -> Face | None:
+        if self.is_banned(member, jpg):
+            log.info("skip for %s (%s): voted down earlier", member.name, what)
+            return None
         face, why = await asyncio.to_thread(pick_face, jpg, await self._ref(member))
         if face:
             w, h = Image.open(io.BytesIO(jpg)).size
@@ -572,7 +647,8 @@ class Sources:
             photo = Photo(jpg, c["year"], "commons", credit, ii.get("descriptionurl", ""), face=await self._face(member, jpg, "commons"))
             if photo.face:
                 return photo
-            fallback = fallback or photo      # dated Commons photo with no clear face: last resort
+            if not self.is_banned(member, jpg):
+                fallback = fallback or photo  # dated Commons photo with no clear face: last resort
         return fallback
 
     # ----------------------------------------------------------------- Brave
@@ -749,7 +825,7 @@ class Sources:
             return None
         raw = await self._get_bytes(TMDB_IMG + member.profile_path)
         jpg = raw and self._to_jpeg(raw)
-        if not jpg:
+        if not jpg or self.is_banned(member, jpg):
             return None
         return Photo(jpg, None, "tmdb", "TMDB headshot",
                      f"https://www.themoviedb.org/person/{member.tmdb_id}" if member.tmdb_id else "",
@@ -762,7 +838,10 @@ class Sources:
         if hit and time.time() - hit[0] < 12 * 3600:
             member.died, member.born = hit[2]
             return hit[1]
-        photo = None
+        photo = self.pinned(member, "recent")
+        if photo:          # born/died then come from TMDB in fill()
+            self._photo_cache[key] = (time.time(), photo, (member.died, member.born))
+            return photo
         for fn in (self.commons_photo, self.tmdb_still_photo, self.brave_photo, self.tmdb_photo):
             try:
                 photo = await fn(member)
@@ -779,6 +858,9 @@ class Sources:
         decade). Only photos with evidence of an adult age are used: a Commons capture date in the decade
         (and at least age 19), or a Brave result whose own page names such a year, or names the decade
         itself when the whole decade is past their 18th birthday."""
+        pinned = self.pinned(member, "prime")
+        if pinned:
+            return pinned
         if not member.born:
             return None
         this_year = dt.date.today().year
