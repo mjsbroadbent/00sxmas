@@ -1,6 +1,6 @@
 # Remote viewing for friends (Tailscale)
 
-Friends watch the ErsatzTV channel directly in VLC over Tailscale. Nothing is port-forwarded, there is no domain to buy, and only the stream path (`/iptv/...`) is visible to them. The ErsatzTV web UI and API (which have no login) stay private.
+Friends watch the ErsatzTV channel directly in VLC over Tailscale. Nothing needs a port forward on the Telus hub, there is no domain or dynamic DNS to buy, and only the stream path (`/iptv/...`) is visible to them. The ErsatzTV web UI and API (which have no login) stay private.
 
 Why this setup:
 
@@ -18,9 +18,18 @@ Why this setup:
 
 ---
 
+## 0. Fix Jellyfin Live TV after the IP change (do this first)
+
+The server moved from 192.168.4.47 to 192.168.4.72, so the living-room TV's Live TV source is pointing at a dead address. In Jellyfin → Dashboard → Live TV, edit the M3U tuner and the XMLTV provider:
+
+- M3U tuner: `http://192.168.4.72:8409/iptv/channels.m3u`
+- XMLTV: `http://192.168.4.72:8409/iptv/xmltv.xml?x=3`
+
+Then refresh the guide data. Also re-point the Jellyfin app on the TV and phone to `http://192.168.4.72:8096`.
+
 ## 1. Install Tailscale on the server (once)
 
-SSH in (the server's LAN IP changed with the new network; find it in the eero app under Devices), then:
+SSH in (`ssh mjsbroadbent@192.168.4.72`, the server's DHCP reservation on the Telus Wi-Fi hub since the Dec 8 switch to fiber), then:
 
 ```bash
 curl -fsSL https://tailscale.com/install.sh | sh
@@ -80,7 +89,7 @@ Admin console → Machines → `homeserver` → `...` → **Share** → copy the
 ## 6. Test before Dec 18
 
 - [ ] Speed test on the fiber; note the upload.
-- [ ] One remote friend watches for 15+ minutes. On the server, run `tailscale status`: their line should say `direct`. If it says `relay "sea"` (or similar), throughput is capped. Fix by turning on UPnP in the eero app (Settings → Network settings → UPnP) or by forwarding UDP 41641 to the server.
+- [ ] One remote friend watches for 15+ minutes. On the server, run `tailscale status`: their line should say `direct`. If it says `relay "sea"` (or similar), throughput is capped. Fix it on the Telus Wi-Fi hub (http://192.168.4.254): **Firewall → Port Forwarding**, add UDP 41641 → 192.168.4.72:41641. This is the only forward this setup ever needs; don't forward 8096 or 8409.
 - [ ] `curl -s localhost:8409/api/sessions` while two people watch: there should still be a single session for channel 1.
 - [ ] Have someone confirm `http://homeserver.tail1234.ts.net:8409` does **not** load for them (proves the ACL works).
 
