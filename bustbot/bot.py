@@ -324,6 +324,36 @@ class BustBot(discord.Client):
             finally:
                 self.redoing.discard(lock)
 
+    async def on_raw_reaction_remove(self, ev: discord.RawReactionActionEvent):
+        """Taking back a 👍 un-keeps the photos it kept."""
+        if not self.user or ev.user_id == self.user.id or ev.message_id not in self.shown:
+            return
+        if str(ev.emoji) not in UP:
+            return
+        for c in self.shown[ev.message_id]:
+            for slot, p in (("recent", c.photo), ("prime", c.then)):
+                if p and self.src.unpin(c, p, slot):
+                    log_vote(str(ev.user_id), "unpin", c, slot, p)
+                    log.info("unpinned %s photo for %s", slot, c.name)
+
+    async def _reset_cmd(self, msg: discord.Message, who: str):
+        if who.casefold() in {"", "all", "everyone", "everything"}:
+            perms = getattr(msg.author, "guild_permissions", None)
+            if not (perms and perms.manage_guild):
+                await msg.reply("Only server admins can reset everyone. To reset one person: "
+                                f"`@{self.user.display_name} reset Vince Vaughn`.", mention_author=False)
+                return
+            pins, bans = self.src.reset()
+            await msg.reply(f"Cleared all votes: {pins} kept and {bans} banned photos.", mention_author=False)
+            return
+        person = await self.src.find_person(who)
+        if not person:
+            await msg.reply(f"I couldn't find anyone called “{who}”.", mention_author=False)
+            return
+        pins, bans = self.src.reset(person)
+        await msg.reply(f"Cleared votes for {person.name}: {pins} kept and {bans} banned photos. "
+                        "They'll get fresh photos next time.", mention_author=False)
+
     async def _redo(self, channel, message_id: int, c: CastMember, slots: tuple[str, ...], user: str):
         old = {"recent": c.photo, "prime": c.then}
         for slot in slots:
@@ -375,11 +405,16 @@ class BustBot(discord.Client):
                             f"e.g. `@{self.user.display_name} Vince Vaughn`.\n"
                             f"`@{self.user.display_name} Elf` (or `movie Elf 2003`) posts a movie's top-billed cast.\n"
                             "On my photos: 👍 keeps them, 👎 swaps them, ◀️/▶️ swap just the prime or recent "
-                            "one, and on movie posts 1️⃣-6️⃣ swaps that person's photos.",
+                            "one, and on movie posts 1️⃣-6️⃣ swaps that person's photos. "
+                            f"`@{self.user.display_name} reset <name>` clears votes for someone.",
                             mention_author=False)
             return
         async with msg.channel.typing():
             try:
+                r = re.match(r"(?i)(?:reset|forget|clear)(?: votes?| photos?)?(?:[: ]+(.+))?$", text)
+                if r:
+                    await self._reset_cmd(msg, (r.group(1) or "").strip())
+                    return
                 m = re.match(r"(?i)movie[: ]+(.+?)(?:\s*\(?((?:19|20)\d\d)\)?)?$", text)
                 if m:
                     prog = {"title": m.group(1).strip(), "year": int(m.group(2)) if m.group(2) else None,
