@@ -79,9 +79,12 @@ React to any of the bot's photo posts:
 
 | Reaction | What happens |
 |---|---|
-| 👎 | Bans both photos for that person and replies with the next best ones. |
+| 👎 | Bans both photos for that person and edits the post to show the next best ones. |
 | ◀️ / ▶️ | Swaps only the prime (left) or only the recent (right) photo. |
 | 1️⃣ - 6️⃣ | On a movie post, swaps that cast member's photos (in the order listed). |
+
+The bot removes your reaction afterwards so you can use it again (that needs the Manage Messages
+permission in the channel; without it the reaction just stays).
 
 To undo: tag the bot with `reset Vince Vaughn` to clear the banned photos for that person. `reset all` clears every vote (server admins only, i.e. Manage Server permission).
 

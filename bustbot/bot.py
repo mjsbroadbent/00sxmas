@@ -144,17 +144,22 @@ def photo_file(c: CastMember, i: int) -> tuple[discord.File | None, str | None]:
     return discord.File(io.BytesIO(data), filename=fname), fname
 
 
-async def send_movie(dest: discord.abc.Messageable, movie: Movie, intro: str) -> discord.Message:
+def render(people: list[CastMember]) -> tuple[list[discord.File], list[discord.Embed]]:
     files, embeds = [], []
-    for i, c in enumerate(movie.cast):
+    for i, c in enumerate(people):
         f, fname = photo_file(c, i)
         if f:
             files.append(f)
         embeds.append(person_embed(c, fname))
+    return files[:10], embeds[:10]
+
+
+async def send_movie(dest: discord.abc.Messageable, movie: Movie, intro: str) -> discord.Message:
+    files, embeds = render(movie.cast)
     head = f"{intro} **{movie.title}**" + (f" ({movie.year})" if movie.year else "")
     head += ("\nThe top-billed cast, in their prime and now:" if movie.cast
              else "\nTMDB doesn't list a cast for this one, so no photos.")
-    return await dest.send(content=head, embeds=embeds[:10], files=files[:10])
+    return await dest.send(content=head, embeds=embeds, files=files)
 
 
 # ---------------------------------------------------------------------------- guide
@@ -189,7 +194,7 @@ class BustBot(discord.Client):
         self.overrides: dict = {}
         self.blank_warned = False
         self.shown: dict[int, list[CastMember]] = {}   # bot message id -> people in it, for reaction votes
-        self.redoing: set[tuple[int, int]] = set()
+        self.msg_locks: dict[int, asyncio.Lock] = {}
 
     async def setup_hook(self):
         self.http_session = aiohttp.ClientSession()
@@ -309,17 +314,19 @@ class BustBot(discord.Client):
         else:
             return
         channel = self.get_channel(ev.channel_id) or await self.fetch_channel(ev.channel_id)
-        for c in targets:
-            lock = (ev.message_id, id(c))
-            if lock in self.redoing:
-                continue
-            self.redoing.add(lock)
-            try:
-                await self._redo(channel, ev.message_id, c, slots, user)
-            except Exception:  # noqa: BLE001
-                log.exception("redo failed for %s", c.name)
-            finally:
-                self.redoing.discard(lock)
+        lock = self.msg_locks.setdefault(ev.message_id, asyncio.Lock())
+        async with lock:                       # one edit at a time per post
+            for c in targets:
+                if c not in self.shown.get(ev.message_id, []):
+                    continue                   # already swapped by an earlier reaction
+                try:
+                    await self._redo(channel, ev.message_id, c, slots, user)
+                except Exception:  # noqa: BLE001
+                    log.exception("redo failed for %s", c.name)
+        try:                                   # clear the reaction so it can be used again
+            await channel.get_partial_message(ev.message_id).remove_reaction(ev.emoji, discord.Object(ev.user_id))
+        except discord.HTTPException:
+            pass                               # needs Manage Messages; harmless without it
 
     async def _reset_cmd(self, msg: discord.Message, who: str):
         if who.casefold() in {"", "all", "everyone", "everything"}:
@@ -352,16 +359,18 @@ class BustBot(discord.Client):
             await self.src._tmdb_life(new)
             new.then = (await self.src.prime_photo(new) if "prime" in slots else c.then) if new.photo else None
         changed = [s for s in slots if (new.photo if s == "recent" else new.then) is not None]
-        what = " and ".join(slots)
-        noun = "photos" if len(slots) > 1 else "photo"
         target = channel.get_partial_message(message_id)
         if not changed:
-            await target.reply(f"I'm out of other {what} photos for {c.name}.", mention_author=False)
+            await target.reply(f"I'm out of other {' and '.join(slots)} photos for {c.name}.",
+                               mention_author=False, delete_after=30)
             return
-        f, fname = photo_file(new, 0)
-        sent = await target.reply(content=f"Take two on {c.name}'s {what} {noun}:", embed=person_embed(new, fname),
-                                  files=[f] if f else [], mention_author=False)
-        self._remember(sent, [new])
+        # Swap the person in place and re-render the original post rather than posting a new one.
+        people = self.shown.get(message_id, [])
+        if c in people:
+            people[people.index(c)] = new
+        files, embeds = render(people)
+        await target.edit(embeds=embeds, attachments=files)
+        log.info("swapped %s photo(s) for %s in message %s", "/".join(changed), c.name, message_id)
 
     async def on_ready(self):
         log.info("logged in as %s", self.user)
@@ -450,7 +459,7 @@ def help_text(me: str) -> str:
         "◀️ swap just the prime (left) photo\n"
         "▶️ swap just the recent (right) photo\n"
         "1️⃣-6️⃣ on a movie post: swap that person (in the order listed)\n\n"
-        "I'll reply with a \"take two\", and the bad photo never comes back. If I run out of options, "
+        "The post updates with new photos, and the bad photo never comes back. If I run out of options, "
         f"`@{me} reset <name>` gives that person a fresh start.\n"
         f"-# Tip: when tagging, pick the {me} entry marked APP/BOT, not the role with the same name."
     )
