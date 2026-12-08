@@ -2,3 +2,4 @@ bustbot/.env
 bustbot/data/
 __pycache__/
 bustbot/face_sface.onnx
+bustbot/age_dex.onnx

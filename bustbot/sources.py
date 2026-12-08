@@ -58,6 +58,10 @@ FACE_MODEL = os.environ.get("FACE_MODEL", str(Path(__file__).with_name("face_yun
 FACE_REC_MODEL = os.environ.get("FACE_REC_MODEL", str(Path(__file__).with_name("face_sface.onnx")))
 SAME_PERSON = 0.30      # cosine similarity; OpenCV suggests 0.363, a bit lower allows for 20+ years of ageing
 SAME_PERSON_SOLO = 0.18  # a lone face only has to not be clearly someone else
+# Age estimation (DEX VGG-16 trained on IMDB-WIKI celebrity photos, ONNX Model Zoo, Apache-2.0, ~540 MB,
+# downloaded in the Dockerfile). Used only to rank a few recent candidates of one person by apparent age.
+AGE_MODEL = os.environ.get("AGE_MODEL", str(Path(__file__).with_name("age_dex.onnx")))
+AGE_CANDIDATES = int(os.environ.get("AGE_CANDIDATES", "3"))
 _cv = {"lock": threading.Lock()}
 
 Face = tuple[float, float, float]     # (centre x, centre y, height) as fractions of the image
@@ -144,6 +148,29 @@ def crop_height(w: int, h: int, face: Face) -> float:
     """Height in source pixels of the crop side_by_side takes around a face: head-and-shoulders, zoomed
     out when the face is small so the panel isn't a blown-up blur, never bigger than the photo allows."""
     return min(h, w / 0.8, max(face[2] * h * 3.2, h * 0.35, WANT_CROP_PX))
+
+
+def apparent_age(jpg: bytes, face: Face | None) -> float | None:
+    """Estimated age of the face in years, or None without a model or face."""
+    if not face or not os.path.exists(AGE_MODEL):
+        return None
+    import cv2
+    import numpy as np
+    with _cv["lock"]:
+        if "age" not in _cv:
+            _cv["age"] = cv2.dnn.readNetFromONNX(AGE_MODEL)
+        img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
+        if img is None:
+            return None
+        h, w = img.shape[:2]
+        cx, cy, side = face[0] * w, face[1] * h, face[2] * h * 1.4    # DEX was trained with ~40% margin
+        crop = img[int(max(cy - side / 2, 0)):int(min(cy + side / 2, h)),
+                   int(max(cx - side / 2, 0)):int(min(cx + side / 2, w))]
+        if crop.size == 0:
+            return None
+        _cv["age"].setInput(cv2.dnn.blobFromImage(crop, 1.0, (224, 224), (0, 0, 0), swapRB=False))
+        p = _cv["age"].forward()[0]
+        return float((p * np.arange(len(p))).sum() / p.sum())
 
 
 def find_face(jpg: bytes) -> Face | None:
@@ -551,11 +578,12 @@ class Sources:
     # ----------------------------------------------------------------- Brave
     async def _brave_search(self, member: CastMember, queries: list[tuple[str, int | None]],
                             check=None, allow_stills: bool = False,
-                            min_taken: int | None = None) -> Photo | None:
+                            min_taken: int | None = None, pick_oldest: int = 0) -> Photo | None:
         """Run queries in order and return the first result that passes the filters. `check(text)`, if
         given, is called with (title, urls) and returns None to skip the result or (likely_year, era).
         With `min_taken`, a result whose file has an embedded capture date before that year is skipped,
-        and one dated from then on keeps that date as its year."""
+        and one dated from then on keeps that date as its year. With `pick_oldest`, up to that many
+        undated results of one query are compared and the one where the person looks oldest wins."""
         if not self.brave_key:
             return None
         surname = member.name.split()[-1].casefold()
@@ -572,7 +600,7 @@ class Sources:
                     return None
                 finally:
                     self._brave_last = time.monotonic()
-            tried = 0
+            tried, cands = 0, []
             for r in d.get("results") or []:
                 img = (r.get("properties") or {}).get("url") or ""
                 text = " ".join([r.get("title") or "", r.get("url") or "", img]).casefold()
@@ -591,7 +619,7 @@ class Sources:
                 elif qyear:
                     likely = next((y for y in (qyear, qyear - 1, qyear + 1) if str(y) in text), None)
                 tried += 1
-                if tried > 5:
+                if tried > 6:
                     break
                 taken = None
                 for url in (img, (r.get("thumbnail") or {}).get("src")):
@@ -610,9 +638,29 @@ class Sources:
                         break
                     if jpg:
                         src = r.get("source") or r.get("url") or ""
-                        return Photo(jpg, taken if min_taken else None, "brave", f"via {src}" if src else "via Brave image search",
-                                     r.get("url", ""), likely, era, face=face)
+                        photo = Photo(jpg, taken if min_taken else None, "brave",
+                                      f"via {src}" if src else "via Brave image search",
+                                      r.get("url", ""), likely, era, face=face)
+                        if not pick_oldest or photo.year:   # a capture date beats any guess
+                            return photo
+                        cands.append(photo)
+                        break
+                if pick_oldest and len(cands) >= pick_oldest:
+                    break
+            if cands:
+                return await self._oldest_looking(member, cands)
         return None
+
+    async def _oldest_looking(self, member: CastMember, cands: list[Photo]) -> Photo:
+        """Of several undated recent candidates, the one where the person looks oldest: an old photo
+        reused in a new article shows a visibly younger face than the real recent ones."""
+        if len(cands) == 1:
+            return cands[0]
+        ages = await asyncio.gather(*(asyncio.to_thread(apparent_age, p.image, p.face) for p in cands))
+        log.info("brave apparent ages for %s: %s", member.name,
+                 ", ".join(f"{a:.0f}" if a is not None else "?" for a in ages))
+        best = max(range(len(cands)), key=lambda i: -1 if ages[i] is None else ages[i])
+        return cands[best]
 
     async def brave_photo(self, member: CastMember) -> Photo | None:
         # Walk back a year at a time from this year to the cutoff. "red carpet" gets event photos and
@@ -643,7 +691,7 @@ class Sources:
             in_title = [y for y in ty if bottom <= y <= top]
             return (max(in_title) if in_title else None), ""
 
-        return await self._brave_search(member, queries, check, min_taken=bottom)
+        return await self._brave_search(member, queries, check, min_taken=bottom, pick_oldest=AGE_CANDIDATES)
 
     async def _tmdb_tagged(self, member: CastMember) -> list[dict]:
         """Stills and backdrops TMDB users have tagged with this person, dated by the release year of
