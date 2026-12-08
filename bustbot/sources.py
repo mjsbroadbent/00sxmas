@@ -26,14 +26,19 @@ WIKIDATA = "https://www.wikidata.org/w/api.php"
 BRAVE_IMG = "https://api.search.brave.com/res/v1/images/search"
 
 YEAR_RE = re.compile(r"\b(19[5-9]\d|20[0-4]\d)\b")
-# Brave results that are posters, covers, stills, merch or watermarked stock.
-BRAVE_SKIP_RE = re.compile(
-    r"poster|one.?sheet|key ?art|\bcover\b|dvd|blu.?ray|vhs|\bstill\b|screenshot|screen ?cap|\bscene\b|"
-    r"trailer|wallpaper|\bcast\b|season \d|episode|imdb\.com/title|themoviedb\.org/movie|"
+# Brave results that are never a usable photo of the person: posters, covers, merch, watermarked stock,
+# collages, drawings.
+BRAVE_JUNK_RE = re.compile(
+    r"poster|one.?sheet|key ?art|\bcover\b|dvd|blu.?ray|vhs|wallpaper|"
     r"amazon\.|ebay\.|etsy\.|redbubble|teepublic|fandango|rottentomatoes|"
     r"getty ?images|stock photo|shutterstock|alamy|dreamstime|istockphoto|depositphotos|123rf|"
     r"then and now|then vs\.? now|through the years|transformation|evolution|before and after|"
     r"funko|\bmeme|quote|\bgif\b|cartoon|drawing|illustration|\bart\b|fanart|ai.?generated", re.I)
+# Film stills and promo shots: fine for the prime photo (its year is checked), but not for "recent",
+# where an undated still could be from any decade.
+BRAVE_STILL_RE = re.compile(
+    r"\bstill\b|screenshot|screen ?cap|\bscene\b|trailer|\bcast\b|season \d|episode|"
+    r"imdb\.com/title|themoviedb\.org/movie|promo", re.I)
 SKIP_FILE_RE = re.compile(r"signature|autogra|\bstill\b|screenshot|screen ?cap|trailer|protagonists|\bgrave\b|\bstar on\b|walk of fame|poster|logo|\.svg$|\.pdf$|\.tif", re.I)
 
 
@@ -46,6 +51,7 @@ class Photo:
     page: str = ""               # link to the source page
     likely_year: int | None = None  # Brave only: the searched year, when the result itself mentions it
     era: str = ""                # Brave only: a decade the result mentions, e.g. "1990s"
+    from_title: str = ""         # TMDB still: the movie/show it's from
 
 
 @dataclass
@@ -341,7 +347,7 @@ class Sources:
 
     # ----------------------------------------------------------------- Brave
     async def _brave_search(self, member: CastMember, queries: list[tuple[str, int | None]],
-                            check=None) -> Photo | None:
+                            check=None, allow_stills: bool = False) -> Photo | None:
         """Run queries in order and return the first result that passes the filters. `check(text)`, if
         given, must return (likely_year, era) with at least one set, or the result is skipped."""
         if not self.brave_key:
@@ -364,7 +370,8 @@ class Sources:
             for r in d.get("results") or []:
                 img = (r.get("properties") or {}).get("url") or ""
                 text = " ".join([r.get("title") or "", r.get("url") or "", img]).casefold()
-                if BRAVE_SKIP_RE.search(text) or surname not in text:
+                if (BRAVE_JUNK_RE.search(text) or surname not in text
+                        or (not allow_stills and BRAVE_STILL_RE.search(text))):
                     log.info("brave skip: %s", (r.get("title") or "")[:80])
                     continue
                 likely, era = None, ""
@@ -403,6 +410,55 @@ class Sources:
         queries.append((f"{member.name} red carpet", None))
         return await self._brave_search(member, queries)
 
+    async def _tmdb_tagged(self, member: CastMember) -> list[dict]:
+        """Stills and backdrops TMDB users have tagged with this person, dated by the release year of
+        the movie or show they come from. Cached per person."""
+        if not member.tmdb_id:
+            return []
+        key = f"tagged:{member.tmdb_id}"
+        hit = self._photo_cache.get(key)
+        if hit and time.time() - hit[0] < 12 * 3600:
+            return hit[1]
+        out: list[dict] = []
+        try:
+            for page in (1, 2, 3):
+                d = await self.tmdb(f"/person/{member.tmdb_id}/tagged_images", page=page)
+                for r in d.get("results") or []:
+                    if r.get("image_type") not in ("still", "backdrop") or not r.get("file_path"):
+                        continue
+                    media = r.get("media") or {}
+                    year = _year(media.get("release_date") or media.get("air_date") or media.get("first_air_date"))
+                    if not year:
+                        continue
+                    out.append({"year": year, "type": r["image_type"], "path": r["file_path"],
+                                "title": media.get("title") or media.get("name") or media.get("show_name") or "",
+                                "votes": r.get("vote_count") or 0})
+                if page >= (d.get("total_pages") or 1):
+                    break
+        except Exception as e:  # noqa: BLE001
+            log.info("tmdb tagged images failed for %s: %s", member.name, e)
+        self._photo_cache[key] = (time.time(), out, None)
+        return out
+
+    async def tmdb_still_photo(self, member: CastMember, lo: int | None = None, hi: int | None = None,
+                               target: int | None = None) -> Photo | None:
+        """A TMDB still or promo backdrop tagged with the person, from a release in lo..hi."""
+        this_year = dt.date.today().year
+        lo = lo or self.min_year
+        hi = min(hi or this_year, member.died or this_year)
+        pool = [c for c in await self._tmdb_tagged(member) if lo <= c["year"] <= hi]
+        if target:
+            pool.sort(key=lambda c: (abs(c["year"] - target), c["type"] != "still", -c["votes"]))
+        else:
+            pool.sort(key=lambda c: (-c["year"], c["type"] != "still", -c["votes"]))
+        for c in pool[:3]:
+            raw = await self._get_bytes(TMDB_IMG + c["path"])
+            jpg = raw and self._to_jpeg(raw)
+            if jpg:
+                return Photo(jpg, c["year"], "tmdb_still", f"{c['title']} ({c['year']}) · TMDB",
+                             f"https://www.themoviedb.org/person/{member.tmdb_id}", from_title=c["title"])
+        return None
+
     async def tmdb_photo(self, member: CastMember) -> Photo | None:
         if not member.profile_path:
             return None
@@ -421,7 +477,7 @@ class Sources:
             member.died, member.born = hit[2]
             return hit[1]
         photo = None
-        for fn in (self.commons_photo, self.brave_photo, self.tmdb_photo):
+        for fn in (self.commons_photo, self.tmdb_still_photo, self.brave_photo, self.tmdb_photo):
             try:
                 photo = await fn(member)
             except Exception as e:  # noqa: BLE001
@@ -455,6 +511,8 @@ class Sources:
         try:
             photo = await self.commons_photo(member, lo, hi, (lo + hi) // 2)
             if not photo:
+                photo = await self.tmdb_still_photo(member, lo, hi, (lo + hi) // 2)
+            if not photo:
                 decade_ok = decade >= member.born + 18
 
                 def check(text: str):
@@ -467,9 +525,9 @@ class Sources:
                            re.search(rf"\b{decade}s\b|'{short}s\b|\b{short}s\b", text) else "")
                     return yr, era
 
-                queries = [(f"{member.name} {decade}s", None)]
+                queries = [(f"{member.name} {decade}s", None), (f"{member.name} {decade}s movie still", None)]
                 queries += [(f"{member.name} red carpet {y}", y) for y in range(lo + 2, hi + 1, 4)]
-                photo = await self._brave_search(member, queries[:5], check)
+                photo = await self._brave_search(member, queries[:5], check, allow_stills=True)
         except Exception as e:  # noqa: BLE001
             log.warning("prime photo failed for %s: %s", member.name, e)
         log.info("prime photo for %s (%ss, %s-%s): %s", member.name, decade, lo, hi,

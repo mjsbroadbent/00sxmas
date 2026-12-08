@@ -55,6 +55,8 @@ def year_label(c: CastMember) -> str:
     p = c.photo
     if not p:
         label = "No photo found"
+    elif p.source == "tmdb_still":
+        label = f"Still from {p.from_title} ({p.year})"
     elif p.year:
         label = f"Photo from {p.year}"
     elif p.source == "brave" and p.likely_year:
@@ -81,10 +83,11 @@ def person_embed(c: CastMember, fname: str | None) -> discord.Embed:
     desc += f"**{year_label(c)}**"
     if c.then:
         t = c.then
-        then_txt = (f"from {t.year}" if t.year else f"likely from {t.likely_year}" if t.likely_year
-                    else f"from the {t.era}")
+        then_txt = (f"still from {t.from_title} ({t.year})" if t.source == "tmdb_still" else
+                    f"photo from {t.year}" if t.year else f"photo likely from {t.likely_year}" if t.likely_year
+                    else f"photo from the {t.era}")
         age = (t.year or t.likely_year) and c.born and f", around age {(t.year or t.likely_year) - c.born}"
-        desc += f"\nPrime (left): photo {then_txt}{age or ''}"
+        desc += f"\nPrime (left): {then_txt}{age or ''}"
     e = discord.Embed(title=c.name, description=desc, color=0xC8102E,
                       url=(c.photo.page or None) if c.photo else None)
     if fname:
