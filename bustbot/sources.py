@@ -42,6 +42,7 @@ class Photo:
     source: str                  # "commons" | "brave" | "tmdb"
     credit: str = ""             # attribution line
     page: str = ""               # link to the source page
+    likely_year: int | None = None  # Brave only: the searched year, when the result itself mentions it
 
 
 @dataclass
@@ -320,10 +321,14 @@ class Sources:
             return None
         this_year = dt.date.today().year
         surname = member.name.split()[-1].casefold()
-        # Red-carpet / event searches return photos of the person, not posters or film stills.
-        queries = (f"{member.name} red carpet {this_year}", f"{member.name} red carpet",
-                   f"{member.name} premiere")
-        for q in queries:
+        # Walk back a year at a time from this year to the cutoff. "red carpet" keeps it to photos of the
+        # person rather than posters or stills. A year in the query only biases results, so the year is
+        # shown as "likely" and only when the result's own title/URL mentions it.
+        top = min(this_year, member.died or this_year)       # no point searching past a death year
+        bottom = min(self.min_year, top)
+        queries = [(f"{member.name} red carpet {y}", y) for y in range(top, bottom - 1, -1)]
+        queries.append((f"{member.name} red carpet", None))
+        for q, qyear in queries:
             async with self._brave_lock:              # free plan: 1 request/second
                 wait = 1.1 - (time.monotonic() - self._brave_last)
                 if wait > 0:
@@ -353,8 +358,9 @@ class Sources:
                     jpg = raw and self._to_jpeg(raw)
                     if jpg:
                         src = r.get("source") or r.get("url") or ""
+                        likely = qyear if qyear and str(qyear) in text else None
                         return Photo(jpg, None, "brave", f"via {src}" if src else "via Brave image search",
-                                     r.get("url", ""))
+                                     r.get("url", ""), likely)
         return None
 
     async def tmdb_photo(self, member: CastMember) -> Photo | None:

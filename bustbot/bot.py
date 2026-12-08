@@ -57,6 +57,8 @@ def year_label(c: CastMember) -> str:
         label = "No photo found"
     elif p.year:
         label = f"Photo from {p.year}"
+    elif p.source == "brave" and p.likely_year:
+        label = f"Photo likely from {p.likely_year}"
     elif p.source == "brave" and not c.died:
         label = "Recent photo (year unknown)"
     else:
