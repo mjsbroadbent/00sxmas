@@ -82,7 +82,7 @@ React to any of the bot's photo posts:
 | 👎 | Bans both photos for that person and edits the post to show the next best ones. |
 | ◀️ / ▶️ | Swaps only the prime (left) or only the recent (right) photo. |
 | ❌ | Deletes the post (anyone can). |
-| :FRESH: / :BUSTED: | The server's custom emoji. Whichever reaches `STAMP_VOTES` (default 3) first on a person's post stamps the recent photo FRESH or BUSTED, and the post is then locked: no swaps, deletes or further stamps. |
+| :FRESH: / :BUSTED: | The server's custom emoji. Whichever reaches `STAMP_VOTES` (default 3) first on a person's post stamps the recent photo FRESH or BUSTED, and the post is then locked: no swaps, deletes or further stamps. While any FRESH/BUSTED vote is on an unstamped post it's also locked; removing the votes unlocks it. |
 
 The bot removes your reaction afterwards so you can use it again (that needs the Manage Messages
 permission in the channel; without it the reaction just stays).
