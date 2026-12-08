@@ -32,6 +32,7 @@ BRAVE_SKIP_RE = re.compile(
     r"trailer|wallpaper|\bcast\b|season \d|episode|imdb\.com/title|themoviedb\.org/movie|"
     r"amazon\.|ebay\.|etsy\.|redbubble|teepublic|fandango|rottentomatoes|"
     r"getty ?images|stock photo|shutterstock|alamy|dreamstime|istockphoto|depositphotos|123rf|"
+    r"then and now|then vs\.? now|through the years|transformation|evolution|before and after|"
     r"funko|\bmeme|quote|\bgif\b|cartoon|drawing|illustration|\bart\b|fanart|ai.?generated", re.I)
 SKIP_FILE_RE = re.compile(r"signature|autogra|\bstill\b|screenshot|screen ?cap|trailer|protagonists|\bgrave\b|\bstar on\b|walk of fame|poster|logo|\.svg$|\.pdf$|\.tif", re.I)
 
@@ -44,6 +45,7 @@ class Photo:
     credit: str = ""             # attribution line
     page: str = ""               # link to the source page
     likely_year: int | None = None  # Brave only: the searched year, when the result itself mentions it
+    era: str = ""                # Brave only: a decade the result mentions, e.g. "1990s"
 
 
 @dataclass
@@ -55,8 +57,7 @@ class CastMember:
     photo: Photo | None = None
     died: int | None = None      # death year from Wikidata, if any
     born: int | None = None      # birth year from Wikidata, if any
-    then: Photo | None = None    # photo from the movie's year (or their prime), for then-and-now
-    then_target: int | None = None
+    then: Photo | None = None    # photo from their prime (roughly ages 22-35), for then-and-now
 
 
 @dataclass
@@ -340,9 +341,9 @@ class Sources:
 
     # ----------------------------------------------------------------- Brave
     async def _brave_search(self, member: CastMember, queries: list[tuple[str, int | None]],
-                            need_year: bool = False) -> Photo | None:
-        """Run queries in order and return the first result that passes the filters. With need_year,
-        the result's own title/URL must mention the searched year (give or take one)."""
+                            check=None) -> Photo | None:
+        """Run queries in order and return the first result that passes the filters. `check(text)`, if
+        given, must return (likely_year, era) with at least one set, or the result is skipped."""
         if not self.brave_key:
             return None
         surname = member.name.split()[-1].casefold()
@@ -366,11 +367,13 @@ class Sources:
                 if BRAVE_SKIP_RE.search(text) or surname not in text:
                     log.info("brave skip: %s", (r.get("title") or "")[:80])
                     continue
-                likely = None
-                if qyear:
+                likely, era = None, ""
+                if check:
+                    likely, era = check(text)
+                    if not (likely or era):
+                        continue
+                elif qyear:
                     likely = next((y for y in (qyear, qyear - 1, qyear + 1) if str(y) in text), None)
-                if need_year and not likely:
-                    continue
                 tried += 1
                 if tried > 5:
                     break
@@ -382,7 +385,7 @@ class Sources:
                     if jpg:
                         src = r.get("source") or r.get("url") or ""
                         return Photo(jpg, None, "brave", f"via {src}" if src else "via Brave image search",
-                                     r.get("url", ""), likely)
+                                     r.get("url", ""), likely, era)
         return None
 
     async def brave_photo(self, member: CastMember) -> Photo | None:
@@ -429,30 +432,49 @@ class Sources:
         self._photo_cache[key] = (time.time(), photo, (member.died, member.born))
         return photo
 
-    async def then_photo(self, member: CastMember, target: int) -> Photo | None:
-        """A photo from around `target` (the movie's year, or their prime): a Commons photo dated within
-        two years, else a Brave result whose own page mentions the year. Never a guess."""
-        key = f"then:{member.tmdb_id or member.name.casefold()}:{target}"
+    async def prime_photo(self, member: CastMember) -> Photo | None:
+        """A photo from their prime, roughly ages 22-35, worked out from their birth year. Only photos
+        with evidence of an adult age are used: a Commons capture date in that window, or a Brave result
+        whose own page names a year in the window or a decade that starts after they turned 18."""
+        if not member.born:
+            return None
+        this_year = dt.date.today().year
+        lo, hi = member.born + 22, min(member.born + 35, member.died or this_year, this_year)
+        if lo > hi or hi > this_year - 5:            # still in their prime: the recent photo covers it
+            return None
+        key = f"prime:{member.tmdb_id or member.name.casefold()}"
         hit = self._photo_cache.get(key)
         if hit and time.time() - hit[0] < 12 * 3600:
             return hit[1]
         photo = None
         try:
-            photo = await self.commons_photo(member, target - 2, target + 2, target)
+            photo = await self.commons_photo(member, lo, hi, member.born + 28)
             if not photo:
-                photo = await self._brave_search(member, [(f"{member.name} red carpet {target}", target),
-                                                          (f"{member.name} {target}", target)], need_year=True)
+                decades = [d for d in range(lo // 10 * 10, hi + 1, 10) if d >= member.born + 18]
+
+                def check(text: str):
+                    years = [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", text)]
+                    yr = next((y for y in years if lo <= y <= hi), None)
+                    if any(y > hi + 2 for y in years):   # page also mentions a later year: ambiguous
+                        return None, ""
+                    era = next((f"{d}s" for d in decades
+                                if re.search(rf"\b{d}s\b|'{str(d)[2:]}s\b|\b{str(d)[2:]}s\b", text)), "")
+                    return yr, era
+
+                queries = [(f"{member.name} {d}s", None) for d in decades]
+                queries += [(f"{member.name} red carpet {y}", y) for y in range(lo + 3, hi + 1, 5)]
+                photo = await self._brave_search(member, queries[:5], check)
         except Exception as e:  # noqa: BLE001
-            log.warning("then photo failed for %s: %s", member.name, e)
-        log.info("then photo for %s (%s): %s", member.name, target, photo and (photo.year or photo.likely_year))
+            log.warning("prime photo failed for %s: %s", member.name, e)
+        log.info("prime photo for %s (%s-%s): %s", member.name, lo, hi,
+                 photo and (photo.year or photo.likely_year or photo.era))
         self._photo_cache[key] = (time.time(), photo, None)
         return photo
 
-    async def fill(self, member: CastMember, then_target: int | None) -> None:
-        member.photo = await self.best_photo(member)
-        if then_target and member.photo and (member.photo.year or member.photo.likely_year or 0) != then_target:
-            member.then_target = then_target
-            member.then = await self.then_photo(member, then_target)
+    async def fill(self, member: CastMember) -> None:
+        member.photo = await self.best_photo(member)     # also learns birth/death years
+        if member.photo:
+            member.then = await self.prime_photo(member)
 
     async def movie_with_photos(self, title: str, year: int | None = None,
                                 guids: list[str] | None = None, top: int = 6) -> Movie | None:
@@ -461,7 +483,7 @@ class Sources:
             return None
         mid, mtitle, myear = found
         cast = await self.movie_cast(mid, top)
-        await asyncio.gather(*(self.fill(c, myear) for c in cast))
+        await asyncio.gather(*(self.fill(c) for c in cast))
         return Movie(mtitle, myear, mid, cast)
 
 

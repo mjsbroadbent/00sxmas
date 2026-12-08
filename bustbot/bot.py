@@ -71,6 +71,8 @@ def short_year(p: Photo) -> str:
         return str(p.year)
     if p.likely_year:
         return f"~{p.likely_year}"
+    if p.era:
+        return p.era
     return "Now" if p.source == "brave" else "Headshot"
 
 
@@ -78,8 +80,11 @@ def person_embed(c: CastMember, fname: str | None) -> discord.Embed:
     desc = f"as {c.character}\n" if c.character else ""
     desc += f"**{year_label(c)}**"
     if c.then:
-        then_txt = f"from {c.then.year}" if c.then.year else f"likely from {c.then.likely_year}"
-        desc += f"\nThen (left): photo {then_txt}"
+        t = c.then
+        then_txt = (f"from {t.year}" if t.year else f"likely from {t.likely_year}" if t.likely_year
+                    else f"from the {t.era}")
+        age = (t.year or t.likely_year) and c.born and f", around age {(t.year or t.likely_year) - c.born}"
+        desc += f"\nPrime (left): photo {then_txt}{age or ''}"
     e = discord.Embed(title=c.name, description=desc, color=0xC8102E,
                       url=(c.photo.page or None) if c.photo else None)
     if fname:
@@ -111,7 +116,7 @@ async def send_movie(dest: discord.abc.Messageable, movie: Movie, intro: str):
             files.append(f)
         embeds.append(person_embed(c, fname))
     head = f"{intro} **{movie.title}**" + (f" ({movie.year})" if movie.year else "")
-    head += "\nThe top-billed cast, then and now:"
+    head += "\nThe top-billed cast, in their prime and now:"
     await dest.send(content=head, embeds=embeds[:10], files=files[:10])
 
 
@@ -269,11 +274,7 @@ class BustBot(discord.Client):
                 if not person:
                     await msg.reply(f"I couldn't find anyone called “{text}”.", mention_author=False)
                     return
-                person.photo = await self.src.best_photo(person)
-                # "Then" for a person on their own: around age 30, if that's before the "recent" cutoff.
-                if person.born and person.born + 30 < MIN_PHOTO_YEAR and not (person.died and person.died < person.born + 30):
-                    person.then_target = person.born + 30
-                    person.then = await self.src.then_photo(person, person.then_target)
+                await self.src.fill(person)
                 f, fname = photo_file(person, 0)
                 await msg.reply(embed=person_embed(person, fname), files=[f] if f else [],
                                 mention_author=False)
