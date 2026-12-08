@@ -21,7 +21,7 @@ from pathlib import Path
 import aiohttp
 import discord
 
-from sources import CastMember, Movie, Photo, Sources, side_by_side, title_key
+from sources import CastMember, Movie, Photo, Sources, side_by_side, stamp_jpeg, title_key
 
 log = logging.getLogger("bustbot")
 
@@ -134,10 +134,11 @@ def person_embed(c: CastMember, fname: str | None) -> discord.Embed:
 def photo_file(c: CastMember, i: int) -> tuple[discord.File | None, str | None]:
     if not c.photo:
         return None, None
-    data = c.photo.image
+    data = stamp_jpeg(c.photo.image) if c.busted else c.photo.image
     if c.then:
         try:
-            data = side_by_side(c.then, c.photo, panel_label(c, c.then, False), panel_label(c, c.photo, True))
+            data = side_by_side(c.then, c.photo, panel_label(c, c.then, False), panel_label(c, c.photo, True),
+                                busted=c.busted)
         except Exception:  # noqa: BLE001
             log.exception("couldn't build side-by-side for %s", c.name)
     fname = f"p{i}.jpg"
@@ -289,6 +290,9 @@ class BustBot(discord.Client):
         if not self.user or ev.user_id == self.user.id or ev.message_id not in self.shown:
             return
         people, emoji = self.shown[ev.message_id], str(ev.emoji)
+        if (ev.emoji.name or "").casefold() == BUSTED_EMOJI.casefold():
+            await self._busted(ev, people)
+            return
         user = getattr(ev.member, "display_name", None) or str(ev.user_id)
         single = len(people) == 1
         if emoji in UP:          # no action, but logged: useful when reviewing which sources work
@@ -328,6 +332,27 @@ class BustBot(discord.Client):
         except discord.HTTPException:
             pass                               # needs Manage Messages; harmless without it
 
+    async def _busted(self, ev: discord.RawReactionActionEvent, people: list[CastMember]):
+        """Enough BUSTED reactions on a single-person post stamp BUSTED over the recent photo."""
+        if len(people) != 1 or people[0].busted or not people[0].photo:
+            return
+        channel = self.get_channel(ev.channel_id) or await self.fetch_channel(ev.channel_id)
+        msg = await channel.fetch_message(ev.message_id)
+        votes = sum(r.count - (1 if r.me else 0) for r in msg.reactions
+                    if (getattr(r.emoji, "name", None) or str(r.emoji)).casefold() == BUSTED_EMOJI.casefold())
+        log.info("BUSTED votes for %s: %s of %s", people[0].name, votes, BUSTED_VOTES)
+        if votes < BUSTED_VOTES:
+            return
+        lock = self.msg_locks.setdefault(ev.message_id, asyncio.Lock())
+        async with lock:
+            c = people[0]
+            if c.busted:
+                return
+            c.busted = True
+            files, embeds = render(people)
+            await msg.edit(embeds=embeds, attachments=files)
+        log_vote(str(ev.user_id), "busted", c, "recent", c.photo)
+
     async def _reset_cmd(self, msg: discord.Message, who: str):
         if who.casefold() in {"", "all", "everyone", "everything"}:
             perms = getattr(msg.author, "guild_permissions", None)
@@ -353,7 +378,8 @@ class BustBot(discord.Client):
             if old[slot]:
                 self.src.ban(c, old[slot], slot)
         self.src.forget(c)
-        new = CastMember(c.name, c.character, c.tmdb_id, c.profile_path, died=c.died, born=c.born)
+        new = CastMember(c.name, c.character, c.tmdb_id, c.profile_path, died=c.died, born=c.born,
+                         busted=c.busted and "recent" not in slots)
         async with channel.typing():
             new.photo = await self.src.best_photo(new) if "recent" in slots else c.photo
             await self.src._tmdb_life(new)
@@ -475,6 +501,8 @@ def help_text(me: str) -> str:
 NUMBERS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣"]
 LEFT, RIGHT = {"◀️", "⬅️", "👈"}, {"▶️", "➡️", "👉"}
 UP, DOWN = {"👍", "👍🏻", "👍🏼", "👍🏽", "👍🏾", "👍🏿"}, {"👎", "👎🏻", "👎🏼", "👎🏽", "👎🏾", "👎🏿"}
+BUSTED_EMOJI = os.environ.get("BUSTED_EMOJI", "BUSTED")       # custom server emoji name
+BUSTED_VOTES = int(os.environ.get("BUSTED_VOTES", "1"))    # 1 while testing; set 3 in .env
 FEEDBACK_LOG = Path(os.environ.get("FEEDBACK_LOG", "/data/feedback-log.jsonl"))
 
 

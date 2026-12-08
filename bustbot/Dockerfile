@@ -23,6 +23,6 @@ with urllib.request.urlopen(url, timeout=600) as r, open("/app/age_dex.onnx", "w
         f.write(chunk)
 assert h.hexdigest() == "de4ee80ac6d7cb98143896e0bb153b569409b893e7256b09fbbfb1f858f899e8", "age model hash mismatch"
 PY
-COPY bot.py sources.py overrides.json face_yunet.onnx ./
+COPY bot.py sources.py overrides.json face_yunet.onnx busted.png ./
 VOLUME /data
 CMD ["python", "-u", "bot.py"]
