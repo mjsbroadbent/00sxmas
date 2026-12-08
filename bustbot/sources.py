@@ -223,6 +223,7 @@ class Sources:
         self._brave_lock = asyncio.Lock()
         self._wm_sem = asyncio.Semaphore(2)          # at most 2 Wikimedia requests at a time
         self._brave_last = 0.0
+        self._brave_dead_until = 0.0
         self._photo_cache: dict[str, tuple] = {}
         self._wm_block_until = 0.0
         # Commons/Wikidata results are kept on disk for a week, so restarts and repeat actors skip
@@ -586,14 +587,17 @@ class Sources:
         self._photo_cache[key] = entry
         if qid:
             self._disk[key] = entry
-            try:
-                self._disk_path.parent.mkdir(parents=True, exist_ok=True)
-                tmp = self._disk_path.with_suffix(".tmp")
-                tmp.write_text(json.dumps(self._disk))
-                tmp.replace(self._disk_path)
-            except OSError as e:
-                log.info("couldn't save cache: %s", e)
+            self._save_disk()
         return cands
+
+    def _save_disk(self):
+        try:
+            self._disk_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self._disk_path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(self._disk))
+            tmp.replace(self._disk_path)
+        except OSError as e:
+            log.info("couldn't save cache: %s", e)
 
     async def commons_photo(self, member: CastMember, lo: int | None = None, hi: int | None = None,
                             target: int | None = None) -> Photo | None:
@@ -637,6 +641,41 @@ class Sources:
         return fallback
 
     # ----------------------------------------------------------------- Brave
+    async def _brave_query(self, q: str) -> dict | None:
+        """One Brave image search, cached on disk for a week: searches cost money and the same actors come
+        up again and again. None when Brave can't be used (no credit, errors)."""
+        key = f"brave:{q.casefold()}"
+        hit = self._disk.get(key)
+        if hit and time.time() - hit[0] < 7 * 86400:
+            return hit[1]
+        if time.monotonic() < self._brave_dead_until:
+            return None
+        async with self._brave_lock:              # 1 request/second
+            wait = 1.1 - (time.monotonic() - self._brave_last)
+            if wait > 0:
+                await asyncio.sleep(wait)
+            try:
+                d = await self._get_json(BRAVE_IMG, {"q": q, "count": "20", "safesearch": "strict"},
+                                         {"X-Subscription-Token": self.brave_key})
+            except Exception as e:  # noqa: BLE001
+                if "402" in str(e) or "429" in str(e):
+                    # Out of credit or over the rate limit: stop asking for a while instead of failing
+                    # every lookup's 6+ searches one by one.
+                    self._brave_dead_until = time.monotonic() + (3600 if "402" in str(e) else 60)
+                    log.warning("brave unavailable (%s): web search off for a while", str(e)[:120])
+                else:
+                    log.warning("brave search failed: %s", e)
+                return None
+            finally:
+                self._brave_last = time.monotonic()
+        keep = [{"title": r.get("title"), "url": r.get("url"), "source": r.get("source"),
+                 "properties": {"url": (r.get("properties") or {}).get("url")},
+                 "thumbnail": {"src": (r.get("thumbnail") or {}).get("src")}} for r in d.get("results") or []]
+        d = {"results": keep}
+        self._disk[key] = (time.time(), d)
+        self._save_disk()
+        return d
+
     async def _brave_search(self, member: CastMember, queries: list[tuple[str, int | None]],
                             check=None, allow_stills: bool = False,
                             min_taken: int | None = None, pick_oldest: int = 0) -> Photo | None:
@@ -652,18 +691,9 @@ class Sources:
         ages: list[float | None] = []
         real_age = (min(dt.date.today().year, member.died or 9999) - member.born) if member.born else None
         for q, qyear in queries:
-            async with self._brave_lock:              # free plan: 1 request/second
-                wait = 1.1 - (time.monotonic() - self._brave_last)
-                if wait > 0:
-                    await asyncio.sleep(wait)
-                try:
-                    d = await self._get_json(BRAVE_IMG, {"q": q, "count": "20", "safesearch": "strict"},
-                                             {"X-Subscription-Token": self.brave_key})
-                except Exception as e:  # noqa: BLE001
-                    log.warning("brave search failed: %s", e)
-                    return None
-                finally:
-                    self._brave_last = time.monotonic()
+            d = await self._brave_query(q)
+            if d is None:
+                break
             tried, found = 0, 0
             for r in d.get("results") or []:
                 img = (r.get("properties") or {}).get("url") or ""
@@ -749,7 +779,7 @@ class Sources:
         queries = []
         for y in range(top, max(bottom, top - 2) - 1, -1):
             terms = ["red carpet", "spotted"]
-            random.shuffle(terms)
+            random.Random(f"{member.name}{y}").shuffle(terms)   # varied, but repeatable so the cache hits
             queries += [(f"{member.name} {t} {y}", y) for t in terms]
         queries = queries[:5] + [(f"{member.name} red carpet", None)]
 
