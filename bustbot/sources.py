@@ -8,12 +8,13 @@ import datetime as dt
 import html
 import io
 import logging
+import random
 import re
 import time
 from dataclasses import dataclass, field
 
 import aiohttp
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 log = logging.getLogger("bustbot.sources")
 
@@ -53,6 +54,9 @@ class CastMember:
     profile_path: str | None = None
     photo: Photo | None = None
     died: int | None = None      # death year from Wikidata, if any
+    born: int | None = None      # birth year from Wikidata, if any
+    then: Photo | None = None    # photo from the movie's year (or their prime), for then-and-now
+    then_target: int | None = None
 
 
 @dataclass
@@ -72,7 +76,7 @@ class Sources:
         self.min_year = min_year
         self._brave_lock = asyncio.Lock()
         self._brave_last = 0.0
-        self._photo_cache: dict[str, tuple[float, Photo | None, int | None]] = {}
+        self._photo_cache: dict[str, tuple] = {}
 
     # ------------------------------------------------------------------ HTTP
     async def _get_json(self, url: str, params: dict | None = None, headers: dict | None = None):
@@ -197,18 +201,20 @@ class Sources:
         return None
 
     # --------------------------------------------------------------- Commons
-    async def _wikidata_facts(self, qid: str) -> tuple[str | None, int | None]:
-        """(Commons category, death year) for a Wikidata person."""
+    async def _wikidata_facts(self, qid: str) -> tuple[str | None, int | None, int | None]:
+        """(Commons category, death year, birth year) for a Wikidata person."""
         d = await self._get_json(WIKIDATA, {"action": "wbgetentities", "ids": qid,
                                             "props": "claims|sitelinks", "format": "json"})
         ent = d["entities"].get(qid, {})
         claims = ent.get("claims", {})
-        died = None
-        for c in claims.get("P570", []):
-            t = (c["mainsnak"].get("datavalue", {}).get("value") or {}).get("time", "")
-            m = re.match(r"\+(\d{4})", t)
-            if m:
-                died = int(m.group(1))
+        def year_of(prop: str) -> int | None:
+            for c in claims.get(prop, []):
+                t = (c["mainsnak"].get("datavalue", {}).get("value") or {}).get("time", "")
+                m = re.match(r"\+(\d{4})", t)
+                if m:
+                    return int(m.group(1))
+            return None
+        died, born = year_of("P570"), year_of("P569")
         cat = None
         for c in claims.get("P373", []):
             v = c["mainsnak"].get("datavalue", {}).get("value")
@@ -218,7 +224,7 @@ class Sources:
         if not cat:
             sl = ent.get("sitelinks", {}).get("commonswiki", {}).get("title", "")
             cat = sl.removeprefix("Category:") or None
-        return cat, died
+        return cat, died, born
 
     async def _commons_files(self, params: dict, year_hint: int | None = None) -> list[dict]:
         base = {"action": "query", "format": "json", "formatversion": "2", "prop": "imageinfo",
@@ -240,66 +246,83 @@ class Sources:
             out.append(p)
         return out
 
-    async def commons_photo(self, member: CastMember) -> Photo | None:
+    async def _commons_candidates(self, member: CastMember) -> list[dict]:
+        """Every dated JPEG of the person on Commons (any year). Cached per person."""
+        key = f"cands:{member.tmdb_id or member.name.casefold()}"
+        hit = self._photo_cache.get(key)
+        if hit and time.time() - hit[0] < 12 * 3600:
+            member.died, member.born = hit[2]
+            return hit[1]
+        cands: list[dict] = []
         qid = await self._wikidata_id(member)
-        if not qid:
-            return None
-        cat, member.died = await self._wikidata_facts(qid)
-        tasks = [self._commons_files({"generator": "search", "gsrnamespace": "6",
-                                      "gsrsearch": f"haswbstatement:P180={qid} filetype:bitmap",
-                                      "gsrlimit": "50"})]
-        if cat:
-            tasks.append(self._commons_files({"generator": "categorymembers",
-                                              "gcmtitle": f"Category:{cat}", "gcmtype": "file",
-                                              "gcmsort": "timestamp", "gcmdir": "desc",
-                                              "gcmlimit": "100"}))
-            # Year subcategories like "Brad Pitt in 2023"
-            try:
-                sub = await self._get_json(COMMONS, {"action": "query", "format": "json",
-                                                     "formatversion": "2", "list": "categorymembers",
-                                                     "cmtitle": f"Category:{cat}", "cmtype": "subcat",
-                                                     "cmlimit": "200"})
-                for c in (sub.get("query") or {}).get("categorymembers", []):
-                    m = YEAR_RE.search(c["title"])
-                    if m and int(m.group(1)) >= self.min_year:
-                        tasks.append(self._commons_files({"generator": "categorymembers",
-                                                          "gcmtitle": c["title"], "gcmtype": "file",
-                                                          "gcmlimit": "50"}, int(m.group(1))))
-            except Exception as e:  # noqa: BLE001
-                log.info("commons subcats failed for %s: %s", cat, e)
-        pages: dict[str, dict] = {}
-        for batch in await asyncio.gather(*tasks):
-            for p in batch:
-                prev = pages.get(p["title"])
-                if not prev or (p["_year_hint"] and not prev["_year_hint"]):
-                    pages[p["title"]] = p
+        if qid:
+            cat, member.died, member.born = await self._wikidata_facts(qid)
+            tasks = [self._commons_files({"generator": "search", "gsrnamespace": "6",
+                                          "gsrsearch": f"haswbstatement:P180={qid} filetype:bitmap",
+                                          "gsrlimit": "50"})]
+            if cat:
+                tasks.append(self._commons_files({"generator": "categorymembers",
+                                                  "gcmtitle": f"Category:{cat}", "gcmtype": "file",
+                                                  "gcmsort": "timestamp", "gcmdir": "desc",
+                                                  "gcmlimit": "100"}))
+                # Year subcategories like "Brad Pitt in 2023"
+                try:
+                    sub = await self._get_json(COMMONS, {"action": "query", "format": "json",
+                                                         "formatversion": "2", "list": "categorymembers",
+                                                         "cmtitle": f"Category:{cat}", "cmtype": "subcat",
+                                                         "cmlimit": "200"})
+                    years = []
+                    for c in (sub.get("query") or {}).get("categorymembers", []):
+                        m = YEAR_RE.search(c["title"])
+                        if m:
+                            years.append((int(m.group(1)), c["title"]))
+                    for y, title in sorted(years, reverse=True)[:30]:
+                        tasks.append(self._commons_files({"generator": "categorymembers", "gcmtitle": title,
+                                                          "gcmtype": "file", "gcmlimit": "50"}, y))
+                except Exception as e:  # noqa: BLE001
+                    log.info("commons subcats failed for %s: %s", cat, e)
+            pages: dict[str, dict] = {}
+            for batch in await asyncio.gather(*tasks):
+                for p in batch:
+                    prev = pages.get(p["title"])
+                    if not prev or (p["_year_hint"] and not prev["_year_hint"]):
+                        pages[p["title"]] = p
+            surname = member.name.split()[-1].casefold()
+            for p in pages.values():
+                ii = p["_ii"]
+                if ii.get("mime") != "image/jpeg":       # PNGs on Commons are mostly scans/graphics
+                    continue
+                if SKIP_FILE_RE.search(p["title"]):
+                    continue
+                year = _commons_year(ii.get("extmetadata") or {}) or p["_year_hint"]
+                if not year:
+                    continue
+                cands.append({"year": year, "named": surname in p["title"].casefold(),
+                              "size": min(ii.get("width", 0), ii.get("height", 0)), "page": p})
+        self._photo_cache[key] = (time.time(), cands, (member.died, member.born))
+        return cands
 
+    async def commons_photo(self, member: CastMember, lo: int | None = None, hi: int | None = None,
+                            target: int | None = None) -> Photo | None:
+        """Best dated Commons photo with lo <= year <= hi: the newest, or the closest to target."""
+        cands = await self._commons_candidates(member)
         this_year = dt.date.today().year
-        surname = member.name.split()[-1].casefold()
-        scored = []
-        for p in pages.values():
-            ii = p["_ii"]
-            if ii.get("mime") != "image/jpeg":       # PNGs on Commons are mostly scans/graphics
-                continue
-            if SKIP_FILE_RE.search(p["title"]):
-                continue
-            year = _commons_year(ii.get("extmetadata") or {}) or p["_year_hint"]
-            latest = min(this_year, member.died or this_year)
+        if lo is None:
             # Someone who died before the cutoff can't have a photo after it: take their latest one.
-            earliest = self.min_year if not member.died or member.died >= self.min_year else 1900
-            if not year or year < earliest or year > latest:
-                continue
-            named = surname in p["title"].casefold()
-            w, h = ii.get("width", 0), ii.get("height", 0)
-            scored.append(((year, named, min(w, h)), p, year))
-        if not scored:
+            lo = self.min_year if not member.died or member.died >= self.min_year else 1900
+        hi = min(hi or this_year, this_year, member.died or this_year)
+        pool = [c for c in cands if lo <= c["year"] <= hi]
+        if not pool:
             return None
         # Files named after the person are much less likely to be a group shot or a film still.
-        if any(k[1] for k, _, _ in scored):
-            scored = [x for x in scored if x[0][1]]
-        scored.sort(key=lambda x: x[0], reverse=True)
-        for _, p, year in scored[:4]:
-            ii = p["_ii"]
+        if any(c["named"] for c in pool):
+            pool = [c for c in pool if c["named"]]
+        if target:
+            pool.sort(key=lambda c: (abs(c["year"] - target), -c["size"]))
+        else:
+            pool.sort(key=lambda c: (c["year"], c["size"]), reverse=True)
+        for c in pool[:4]:
+            ii = c["page"]["_ii"]
             raw = None
             for u in dict.fromkeys(x for x in (ii.get("thumburl"), ii.get("url")) if x):
                 raw = await self._get_bytes(u)
@@ -312,22 +335,17 @@ class Sources:
             artist = _strip(em.get("Artist", {}).get("value", ""))[:80]
             lic = _strip(em.get("LicenseShortName", {}).get("value", ""))
             credit = " · ".join(x for x in (artist, lic) if x) + " · Wikimedia Commons"
-            return Photo(jpg, year, "commons", credit, ii.get("descriptionurl", ""))
+            return Photo(jpg, c["year"], "commons", credit, ii.get("descriptionurl", ""))
         return None
 
     # ----------------------------------------------------------------- Brave
-    async def brave_photo(self, member: CastMember) -> Photo | None:
+    async def _brave_search(self, member: CastMember, queries: list[tuple[str, int | None]],
+                            need_year: bool = False) -> Photo | None:
+        """Run queries in order and return the first result that passes the filters. With need_year,
+        the result's own title/URL must mention the searched year (give or take one)."""
         if not self.brave_key:
             return None
-        this_year = dt.date.today().year
         surname = member.name.split()[-1].casefold()
-        # Walk back a year at a time from this year to the cutoff. "red carpet" keeps it to photos of the
-        # person rather than posters or stills. A year in the query only biases results, so the year is
-        # shown as "likely" and only when the result's own title/URL mentions it.
-        top = min(this_year, member.died or this_year)       # no point searching past a death year
-        bottom = min(self.min_year, top)
-        queries = [(f"{member.name} red carpet {y}", y) for y in range(top, bottom - 1, -1)]
-        queries.append((f"{member.name} red carpet", None))
         for q, qyear in queries:
             async with self._brave_lock:              # free plan: 1 request/second
                 wait = 1.1 - (time.monotonic() - self._brave_last)
@@ -348,6 +366,11 @@ class Sources:
                 if BRAVE_SKIP_RE.search(text) or surname not in text:
                     log.info("brave skip: %s", (r.get("title") or "")[:80])
                     continue
+                likely = None
+                if qyear:
+                    likely = next((y for y in (qyear, qyear - 1, qyear + 1) if str(y) in text), None)
+                if need_year and not likely:
+                    continue
                 tried += 1
                 if tried > 5:
                     break
@@ -358,10 +381,24 @@ class Sources:
                     jpg = raw and self._to_jpeg(raw)
                     if jpg:
                         src = r.get("source") or r.get("url") or ""
-                        likely = qyear if qyear and str(qyear) in text else None
                         return Photo(jpg, None, "brave", f"via {src}" if src else "via Brave image search",
                                      r.get("url", ""), likely)
         return None
+
+    async def brave_photo(self, member: CastMember) -> Photo | None:
+        # Walk back a year at a time from this year to the cutoff. "red carpet" gets event photos and
+        # "spotted" gets candid/paparazzi ones; the order is shuffled per person for variety. A year in
+        # the query only biases results, so it's shown as "likely", and only when the result mentions it.
+        this_year = dt.date.today().year
+        top = min(this_year, member.died or this_year)       # no point searching past a death year
+        bottom = min(self.min_year, top)
+        queries = []
+        for y in range(top, bottom - 1, -1):
+            terms = ["red carpet", "spotted"]
+            random.shuffle(terms)
+            queries += [(f"{member.name} {t} {y}", y) for t in terms]
+        queries.append((f"{member.name} red carpet", None))
+        return await self._brave_search(member, queries)
 
     async def tmdb_photo(self, member: CastMember) -> Photo | None:
         if not member.profile_path:
@@ -378,7 +415,7 @@ class Sources:
         key = str(member.tmdb_id or member.name.casefold())
         hit = self._photo_cache.get(key)
         if hit and time.time() - hit[0] < 12 * 3600:
-            member.died = member.died or hit[2]
+            member.died, member.born = hit[2]
             return hit[1]
         photo = None
         for fn in (self.commons_photo, self.brave_photo, self.tmdb_photo):
@@ -389,8 +426,33 @@ class Sources:
             if photo:
                 break
         log.info("photo for %s: %s %s", member.name, photo and photo.source, photo and photo.year)
-        self._photo_cache[key] = (time.time(), photo, member.died)
+        self._photo_cache[key] = (time.time(), photo, (member.died, member.born))
         return photo
+
+    async def then_photo(self, member: CastMember, target: int) -> Photo | None:
+        """A photo from around `target` (the movie's year, or their prime): a Commons photo dated within
+        two years, else a Brave result whose own page mentions the year. Never a guess."""
+        key = f"then:{member.tmdb_id or member.name.casefold()}:{target}"
+        hit = self._photo_cache.get(key)
+        if hit and time.time() - hit[0] < 12 * 3600:
+            return hit[1]
+        photo = None
+        try:
+            photo = await self.commons_photo(member, target - 2, target + 2, target)
+            if not photo:
+                photo = await self._brave_search(member, [(f"{member.name} red carpet {target}", target),
+                                                          (f"{member.name} {target}", target)], need_year=True)
+        except Exception as e:  # noqa: BLE001
+            log.warning("then photo failed for %s: %s", member.name, e)
+        log.info("then photo for %s (%s): %s", member.name, target, photo and (photo.year or photo.likely_year))
+        self._photo_cache[key] = (time.time(), photo, None)
+        return photo
+
+    async def fill(self, member: CastMember, then_target: int | None) -> None:
+        member.photo = await self.best_photo(member)
+        if then_target and member.photo and (member.photo.year or member.photo.likely_year or 0) != then_target:
+            member.then_target = then_target
+            member.then = await self.then_photo(member, then_target)
 
     async def movie_with_photos(self, title: str, year: int | None = None,
                                 guids: list[str] | None = None, top: int = 6) -> Movie | None:
@@ -399,10 +461,43 @@ class Sources:
             return None
         mid, mtitle, myear = found
         cast = await self.movie_cast(mid, top)
-        photos = await asyncio.gather(*(self.best_photo(c) for c in cast))
-        for c, p in zip(cast, photos):
-            c.photo = p
+        await asyncio.gather(*(self.fill(c, myear) for c in cast))
         return Movie(mtitle, myear, mid, cast)
+
+
+def side_by_side(left: Photo, right: Photo, left_label: str, right_label: str, height: int = 640) -> bytes:
+    """Two photos next to each other at the same height, each with a caption bar underneath."""
+    ims = []
+    for p in (left, right):
+        im = Image.open(io.BytesIO(p.image)).convert("RGB")
+        # Crop to matching 4:5 portrait panels. Wide shots keep the middle; tall shots keep the top,
+        # where the face usually is.
+        want = 0.8
+        if im.width / im.height > want:
+            w = round(im.height * want)
+            x = (im.width - w) // 2
+            im = im.crop((x, 0, x + w, im.height))
+        else:
+            h = round(im.width / want)
+            y = min(round(im.height * 0.1), im.height - h)
+            im = im.crop((0, y, im.width, y + h))
+        ims.append(im.resize((round(height * want), height)))
+    gap, bar = 12, 56
+    W = ims[0].width + ims[1].width + gap
+    canvas = Image.new("RGB", (W, height + bar), (24, 24, 24))
+    canvas.paste(ims[0], (0, 0))
+    canvas.paste(ims[1], (ims[0].width + gap, 0))
+    draw = ImageDraw.Draw(canvas)
+    try:
+        font = ImageFont.load_default(size=34)
+    except TypeError:                                   # Pillow < 10.1
+        font = ImageFont.load_default()
+    for (x0, w), label in zip(((0, ims[0].width), (ims[0].width + gap, ims[1].width)), (left_label, right_label)):
+        tw = draw.textlength(label, font=font)
+        draw.text((x0 + (w - tw) / 2, height + 10), label, fill=(240, 240, 240), font=font)
+    out = io.BytesIO()
+    canvas.save(out, "JPEG", quality=87)
+    return out.getvalue()
 
 
 def _year(date: str | None) -> int | None:
