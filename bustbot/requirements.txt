@@ -1,3 +1,4 @@
 discord.py==2.7.1
 aiohttp>=3.9,<4
 Pillow>=10
+opencv-python-headless==5.1.0.95
