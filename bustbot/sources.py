@@ -13,6 +13,7 @@ import os
 import random
 import threading
 import re
+import unicodedata
 import time
 from contextlib import nullcontext as _nullcontext
 from dataclasses import dataclass, field
@@ -332,12 +333,17 @@ class Sources:
         for extra in attempts:
             d = await self.tmdb("/search/movie", query=title, include_adult="false", **extra)
             res = d.get("results") or []
-            if year and not extra:
-                # loose search: prefer something within a year of the guide's year
-                res = sorted(res, key=lambda r: abs((_year(r.get("release_date")) or 0) - year))
-            if res:
-                r = res[0]
-                return r["id"], r["title"], _year(r.get("release_date"))
+            if not res:
+                continue
+            # Same title (counting "2" = "II" = "Two") first, then the best-known film, so "Rocky 2" finds
+            # Rocky II rather than an obscure short with a similar name.
+            key = title_key(title)
+            def rank(r):
+                near = abs((_year(r.get("release_date")) or 0) - year) if year and not extra else 0
+                return (title_key(r.get("title", "")) != key and title_key(r.get("original_title", "")) != key,
+                        near > 1, -(r.get("vote_count") or 0))
+            r = min(res, key=rank)
+            return r["id"], r["title"], _year(r.get("release_date"))
         return None
 
     async def movie_cast(self, tmdb_id: int, top: int = 6) -> list[CastMember]:
@@ -840,6 +846,20 @@ def prime_window(born: int, died: int | None) -> tuple[int, int, int]:
 
 def _year(date: str | None) -> int | None:
     return int(date[:4]) if date and date[:4].isdigit() else None
+
+
+_NUMS = {"one": "1", "i": "1", "two": "2", "ii": "2", "three": "3", "iii": "3", "four": "4", "iv": "4",
+         "five": "5", "v": "5", "six": "6", "vi": "6", "seven": "7", "vii": "7", "eight": "8", "viii": "8"}
+
+
+def title_key(s: str) -> str:
+    """Loose comparison key for names and titles: no accents, punctuation, case, leading "The", "Part",
+    and sequel numbers as digits."""
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().casefold().replace("&", " and ")
+    words = [_NUMS.get(w, w) for w in re.findall(r"[a-z0-9]+", s) if w != "part"]
+    if words and words[0] in {"the", "a", "an"}:
+        words = words[1:]
+    return " ".join(words)
 
 
 def _strip(s: str) -> str:
