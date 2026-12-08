@@ -9,7 +9,7 @@ A Discord bot for the marathon.
 ## Where the photos come from
 
 1. **Wikimedia Commons, 2020 or later.** It looks at photos tagged with the person (via their Wikidata id from TMDB), their Commons category, and "Name in 2023"-style year categories. It only trusts the date the photo was *taken* (`DateTimeOriginal`), never the upload date. The caption reads "Photo from 2024". It prefers files named after the person, which skips most group shots and film stills.
-2. **Brave image search** if Commons has nothing from 2020 on. The caption reads "Recent photo (year unknown)". The bot never makes up a year.
+2. **Brave image search** if Commons has nothing from 2020 on. It searches "Name red carpet 2026", then 2025, and so on back to 2020, and takes the first result that passes the poster/still filter. If that result's own title or link mentions the year, the caption reads "Photo likely from 2025". Otherwise it reads "Recent photo (year unknown)". The bot never makes up a year. Most people resolve in one or two searches. The worst case is 8 searches per person, which still fits the free credit for the marathon.
 3. **The TMDB headshot** as the last resort, with "Photo (year unknown)".
 
 For someone who died before 2020, it uses their latest dated Commons photo from any year, and every caption for a person who has died adds "· died 2022".
