@@ -395,7 +395,14 @@ class BustBot(discord.Client):
         text = re.sub(r"<@[!&]?\d+>", " ", text)  # any other user/role tags
         text = re.sub(r"\s+", " ", text).strip(" ?!.,")
         if not text or text.casefold() in {"help", "hi", "hello"}:
-            await msg.reply(help_text(self.user.display_name), mention_author=False)
+            try:                         # DM it so the channel stays clear
+                await msg.author.send(help_text(self.user.display_name))
+                try:
+                    await msg.add_reaction("📬")
+                except discord.HTTPException:
+                    pass                 # no Add Reactions permission: the DM is enough
+            except discord.HTTPException:  # DMs closed: fall back to the channel
+                await msg.reply(help_text(self.user.display_name), mention_author=False)
             return
         async with msg.channel.typing():
             try:
