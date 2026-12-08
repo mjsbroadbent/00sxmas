@@ -289,6 +289,29 @@ class Sources:
         self._fb["pinned"].setdefault(k, {})[slot] = {"id": pid, "file": str(img), "meta": meta}
         self._save_fb()
 
+    def unpin(self, member: CastMember, photo: Photo, slot: str) -> bool:
+        """Drop a pin if it is this photo. True when something was unpinned."""
+        k = self.person_key(member)
+        e = self._fb["pinned"].get(k, {}).get(slot)
+        if not e or e["id"] != self.photo_id(photo.image):
+            return False
+        del self._fb["pinned"][k][slot]
+        self._save_fb()
+        self.forget(member)
+        return True
+
+    def reset(self, member: CastMember | None = None) -> tuple[int, int]:
+        """Clear kept (pinned) and banned photos for one person, or everyone. Returns (pins, bans) cleared."""
+        keys = [self.person_key(member)] if member else list(set(self._fb["pinned"]) | set(self._fb["banned"]))
+        pins = bans = 0
+        for k in keys:
+            pins += len(self._fb["pinned"].pop(k, {}))
+            bans += len(self._fb["banned"].pop(k, []))
+            self._photo_cache.pop(k, None)
+            self._photo_cache.pop(f"prime:{k}", None)
+        self._save_fb()
+        return pins, bans
+
     def pinned(self, member: CastMember, slot: str) -> Photo | None:
         e = self._fb["pinned"].get(self.person_key(member), {}).get(slot)
         if not e:
