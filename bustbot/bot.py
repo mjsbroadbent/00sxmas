@@ -15,6 +15,7 @@ import json
 import logging
 import os
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -294,7 +295,7 @@ class BustBot(discord.Client):
         if not text or text.casefold() in {"help", "hi", "hello"}:
             await msg.reply("Tag me with an actor's name and I'll find the most recent photo I can, "
                             f"e.g. `@{self.user.display_name} Vince Vaughn`.\n"
-                            f"`@{self.user.display_name} movie Elf 2003` posts a movie's top-billed cast.",
+                            f"`@{self.user.display_name} Elf` (or `movie Elf 2003`) posts a movie's top-billed cast.",
                             mention_author=False)
             return
         async with msg.channel.typing():
@@ -309,9 +310,23 @@ class BustBot(discord.Client):
                     else:
                         await send_movie(msg.channel, movie, "🎬")
                     return
+                # No "movie" prefix: try a person, and fall back to a movie when no one by that name exists
+                # (or the text is exactly a movie title, or ends in a year like "Elf 2003").
+                ym = re.match(r"(.+?)\s*\(?((?:19|20)\d\d)\)?$", text)
+                title, year = (ym.group(1), int(ym.group(2))) if ym else (text, None)
                 person = await self.src.find_person(text)
+                if not (person and _norm(person.name) == _norm(text)):
+                    found = await self.src.find_movie(title, year)
+                    if found and (not person or year or _norm(found[1]) == _norm(title)):
+                        log.info("“%s” looks like a movie: %s (%s)", text, found[1], found[2])
+                        movie = await self._build({"title": found[1], "year": found[2],
+                                                   "guids": [f"tmdb://{found[0]}"]})
+                        if movie:
+                            await send_movie(msg.channel, movie, "🎬")
+                            return
                 if not person:
-                    await msg.reply(f"I couldn't find anyone called “{text}”.", mention_author=False)
+                    await msg.reply(f"I couldn't find anyone or any movie called “{text}”.",
+                                    mention_author=False)
                     return
                 await self.src.fill(person)
                 f, fname = photo_file(person, 0)
@@ -321,6 +336,13 @@ class BustBot(discord.Client):
                 log.exception("mention lookup failed")
                 await msg.reply("Something went wrong looking that up. Try again in a minute.",
                                 mention_author=False)
+
+
+def _norm(s: str) -> str:
+    """Loose comparison key for names and titles: no accents, punctuation, case or leading "The"."""
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().casefold()
+    s = re.sub(r"[^a-z0-9 ]+", " ", s.replace("&", " and "))
+    return re.sub(r"^(the|a|an) ", "", re.sub(r"\s+", " ", s).strip())
 
 
 def main():
