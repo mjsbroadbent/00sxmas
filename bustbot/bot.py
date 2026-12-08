@@ -307,11 +307,16 @@ class BustBot(discord.Client):
         people, emoji = self.shown[ev.message_id], str(ev.emoji)
         if any(c.stamp for c in people):
             return                     # stamped FRESH or BUSTED: locked, no swaps, deletes or more stamps
-        if emoji in DELETE:
-            await self._delete(ev)
-            return
         if (ev.emoji.name or "").casefold() in {n.casefold() for n in STAMP_EMOJIS.values()}:
             await self._stamp_vote(ev, people)
+            return
+        if emoji not in DELETE | DOWN | LEFT | RIGHT | set(NUMBERS):
+            return
+        if await self._has_stamp_votes(ev):
+            log.info("ignoring %s on %s: FRESH/BUSTED votes pending, post is locked", emoji, ev.message_id)
+            return
+        if emoji in DELETE:
+            await self._delete(ev)
             return
         user = getattr(ev.member, "display_name", None) or str(ev.user_id)
         single = len(people) == 1
@@ -363,6 +368,14 @@ class BustBot(discord.Client):
         people = self.shown.pop(ev.message_id, [])
         self.owner.pop(ev.message_id, None)
         log.info("deleted post for %s at %s's request", ", ".join(c.name for c in people), ev.user_id)
+
+    async def _has_stamp_votes(self, ev: discord.RawReactionActionEvent) -> bool:
+        """True while anyone has a FRESH or BUSTED reaction on the post: it's locked until they're removed."""
+        channel = self.get_channel(ev.channel_id) or await self.fetch_channel(ev.channel_id)
+        msg = await channel.fetch_message(ev.message_id)
+        names = {n.casefold() for n in STAMP_EMOJIS.values()}
+        return any(r.count - (1 if r.me else 0) > 0 for r in msg.reactions
+                   if (getattr(r.emoji, "name", None) or str(r.emoji)).casefold() in names)
 
     async def _stamp_vote(self, ev: discord.RawReactionActionEvent, people: list[CastMember]):
         """FRESH vs BUSTED: whichever custom emoji first reaches STAMP_VOTES on a person's post stamps the
@@ -531,7 +544,8 @@ def help_text(me: str) -> str:
         "❌ delete the post\n"
         f"**Verdict:** :{STAMP_EMOJIS['fresh']}: if the recent photo really is recent, "
         f":{STAMP_EMOJIS['busted']}: if it's an old photo posing as new. The first to {STAMP_VOTES} votes "
-        "stamps the photo and locks the post for good.\n\n"
+        "stamps the photo and locks the post for good. While any verdict vote is on a post, it can't "
+        "be swapped or deleted.\n\n"
         "The post updates with new photos, and the bad photo never comes back. If I run out of options, "
         f"`@{me} reset <name>` gives that person a fresh start.\n"
         f"-# Tip: when tagging, pick the {me} entry marked APP/BOT, not the role with the same name."
