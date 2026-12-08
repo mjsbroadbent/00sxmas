@@ -550,9 +550,12 @@ class Sources:
 
     # ----------------------------------------------------------------- Brave
     async def _brave_search(self, member: CastMember, queries: list[tuple[str, int | None]],
-                            check=None, allow_stills: bool = False) -> Photo | None:
+                            check=None, allow_stills: bool = False,
+                            min_taken: int | None = None) -> Photo | None:
         """Run queries in order and return the first result that passes the filters. `check(text)`, if
-        given, is called with (title, urls) and returns None to skip the result or (likely_year, era)."""
+        given, is called with (title, urls) and returns None to skip the result or (likely_year, era).
+        With `min_taken`, a result whose file has an embedded capture date before that year is skipped,
+        and one dated from then on keeps that date as its year."""
         if not self.brave_key:
             return None
         surname = member.name.split()[-1].casefold()
@@ -590,10 +593,16 @@ class Sources:
                 tried += 1
                 if tried > 5:
                     break
+                taken = None
                 for url in (img, (r.get("thumbnail") or {}).get("src")):
                     if not url:
                         continue
                     raw = await self._get_bytes(url)
+                    taken = taken or (raw and embedded_year(raw))
+                    if taken and min_taken and taken < min_taken:
+                        # The file itself says when it was shot: an old photo in a new article.
+                        log.info("brave skip (photo taken %s): %s", taken, (r.get("title") or "")[:80])
+                        break
                     jpg = raw and self._to_jpeg(raw)
                     face = jpg and await self._face(member, jpg, "brave")
                     if jpg and not face:
@@ -601,7 +610,7 @@ class Sources:
                         break
                     if jpg:
                         src = r.get("source") or r.get("url") or ""
-                        return Photo(jpg, None, "brave", f"via {src}" if src else "via Brave image search",
+                        return Photo(jpg, taken if min_taken else None, "brave", f"via {src}" if src else "via Brave image search",
                                      r.get("url", ""), likely, era, face=face)
         return None
 
@@ -634,7 +643,7 @@ class Sources:
             in_title = [y for y in ty if bottom <= y <= top]
             return (max(in_title) if in_title else None), ""
 
-        return await self._brave_search(member, queries, check)
+        return await self._brave_search(member, queries, check, min_taken=bottom)
 
     async def _tmdb_tagged(self, member: CastMember) -> list[dict]:
         """Stills and backdrops TMDB users have tagged with this person, dated by the release year of
@@ -864,6 +873,37 @@ def title_key(s: str) -> str:
     if words and words[0] in {"the", "a", "an"}:
         words = words[1:]
     return " ".join(words)
+
+
+_DATE_RES = [re.compile(rb'(?:exif:DateTimeOriginal|photoshop:DateCreated|xmp:CreateDate)\s*=\s*"((?:19|20)\d\d)'),
+             re.compile(rb'<(?:exif:DateTimeOriginal|photoshop:DateCreated|xmp:CreateDate)>((?:19|20)\d\d)')]
+
+
+def embedded_year(data: bytes) -> int | None:
+    """Year the photo was taken, from the file's own metadata (EXIF DateTimeOriginal, IPTC Date Created
+    or XMP), which news and agency photos often keep. None when the file doesn't say."""
+    years = []
+    try:
+        im = Image.open(io.BytesIO(data))
+        exif = im.getexif()
+        for v in (exif.get_ifd(0x8769).get(0x9003), exif.get_ifd(0x8769).get(0x9004)):
+            if v:
+                years.append(str(v)[:4])
+        try:
+            from PIL import IptcImagePlugin
+            iptc = IptcImagePlugin.getiptcinfo(im) or {}
+            v = iptc.get((2, 55))
+            if v:
+                years.append((v[0] if isinstance(v, list) else v)[:4].decode("ascii", "ignore"))
+        except Exception:  # noqa: BLE001
+            pass
+    except Exception:  # noqa: BLE001
+        pass
+    head = data[:262144]
+    for rx in _DATE_RES:
+        years += [m.decode() for m in rx.findall(head)]
+    ok = [int(y) for y in years if y.isdigit() and 1950 <= int(y) <= dt.date.today().year]
+    return min(ok) if ok else None
 
 
 def _strip(s: str) -> str:
