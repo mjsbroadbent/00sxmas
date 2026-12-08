@@ -821,6 +821,7 @@ class Sources:
         if hit and time.time() - hit[0] < 12 * 3600:
             member.died, member.born = hit[2]
             return hit[1]
+        photo = None
         for fn in (self.commons_photo, self.tmdb_still_photo, self.brave_photo, self.tmdb_photo):
             try:
                 photo = await fn(member)
