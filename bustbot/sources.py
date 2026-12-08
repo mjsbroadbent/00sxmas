@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import html
+import json
 import io
 import logging
 import os
@@ -180,37 +181,57 @@ class Sources:
         self._wm_sem = asyncio.Semaphore(2)          # at most 2 Wikimedia requests at a time
         self._brave_last = 0.0
         self._photo_cache: dict[str, tuple] = {}
+        self._wm_block_until = 0.0
+        # Commons/Wikidata results are kept on disk for a week, so restarts and repeat actors skip
+        # Wikimedia entirely.
+        self._disk_path = Path(os.environ.get("CACHE_FILE", "/data/wikimedia-cache.json"))
+        try:
+            self._disk = json.loads(self._disk_path.read_text())
+        except (OSError, ValueError):
+            self._disk = {}
 
     # ------------------------------------------------------------------ HTTP
+    def _wm_blocked(self) -> bool:
+        return time.monotonic() < self._wm_block_until
+
+    def _wm_throttled(self, retry_after: str | None) -> None:
+        try:
+            wait = float(retry_after or "")
+        except ValueError:
+            wait = 0
+        wait = max(wait, 90)
+        if not self._wm_blocked():
+            log.warning("Wikimedia is throttling us: skipping it for %.0f s (set WIKIMEDIA_CONTACT to help)", wait)
+        self._wm_block_until = time.monotonic() + wait
+
     async def _get_json(self, url: str, params: dict | None = None, headers: dict | None = None):
         h = {"User-Agent": UA, "Accept": "application/json"}
         h.update(headers or {})
         wikimedia = "wikimedia.org" in url or "wikidata.org" in url
         if wikimedia:
+            # When Wikimedia throttles, waiting it out stacked up into minutes across 6 people. Instead,
+            # skip it for a while and let TMDB stills / Brave fill in.
+            if self._wm_blocked():
+                raise RuntimeError("Wikimedia skipped (throttled recently)")
             params = {**(params or {}), "maxlag": "5"}
-        for attempt in range(4):
-            async with (self._wm_sem if wikimedia else _nullcontext()):
-                async with self.s.get(url, params=params, headers=h,
-                                      timeout=aiohttp.ClientTimeout(total=20)) as r:
-                    if r.status == 200:
-                        data = await r.json(content_type=None)
-                        lag = isinstance(data, dict) and (data.get("error") or {}).get("code") == "maxlag"
-                        if not lag:
-                            return data
-                        wait = 5
-                    elif r.status in (429, 503) and attempt < 3:
-                        try:
-                            wait = min(float(r.headers.get("Retry-After", "")), 30)
-                        except ValueError:
-                            wait = 2 * 2 ** attempt
-                    else:
-                        body = (await r.text())[:200]
-                        raise RuntimeError(f"GET {url} -> {r.status}: {body}")
-            log.info("%s throttled us, retrying in %.0fs", url.split("/")[2], wait)
-            await asyncio.sleep(wait)
-        raise RuntimeError(f"GET {url}: still throttled after retries")
+        async with self._wm_sem if wikimedia else _nullcontext():
+            if wikimedia and self._wm_blocked():
+                raise RuntimeError("Wikimedia skipped (throttled recently)")
+            async with self.s.get(url, params=params, headers=h, timeout=aiohttp.ClientTimeout(total=15)) as r:
+                if r.status == 200:
+                    data = await r.json(content_type=None)
+                    if isinstance(data, dict) and (data.get("error") or {}).get("code") == "maxlag":
+                        self._wm_throttled("30")
+                        raise RuntimeError("Wikimedia lagged")
+                    return data
+                if wikimedia and r.status in (429, 503):
+                    self._wm_throttled(r.headers.get("Retry-After"))
+                body = (await r.text())[:200]
+                raise RuntimeError(f"GET {url} -> {r.status}: {body}")
 
     async def _get_bytes(self, url: str, limit: int = 15_000_000) -> bytes | None:
+        if "wikimedia.org" in url and self._wm_blocked():
+            return None
         try:
             async with self._wm_sem if "wikimedia.org" in url else _nullcontext():
                 return await self._download(url, limit)
@@ -394,8 +415,8 @@ class Sources:
     async def _commons_candidates(self, member: CastMember) -> list[dict]:
         """Every dated JPEG of the person on Commons (any year). Cached per person."""
         key = f"cands:{member.tmdb_id or member.name.casefold()}"
-        hit = self._photo_cache.get(key)
-        if hit and time.time() - hit[0] < 12 * 3600:
+        hit = self._photo_cache.get(key) or self._disk.get(key)
+        if hit and time.time() - hit[0] < 7 * 86400:
             member.died, member.born = hit[2]
             return hit[1]
         cands: list[dict] = []
@@ -425,7 +446,7 @@ class Sources:
                     pd = prime_window(member.born, member.died) if member.born else None
                     years = [(y, t) for y, t in years
                              if y >= self.min_year or (pd and pd[1] <= y <= pd[2])]
-                    for y, title in sorted(years, reverse=True)[:15]:
+                    for y, title in sorted(years, reverse=True)[:8]:
                         tasks.append(self._commons_files({"generator": "categorymembers", "gcmtitle": title,
                                                           "gcmtype": "file", "gcmlimit": "50"}, y))
                 except Exception as e:  # noqa: BLE001
@@ -448,7 +469,19 @@ class Sources:
                     continue
                 cands.append({"year": year, "named": surname in p["title"].casefold(),
                               "size": min(ii.get("width", 0), ii.get("height", 0)), "page": p})
-        self._photo_cache[key] = (time.time(), cands, (member.died, member.born))
+        if self._wm_blocked():                   # throttled part-way: don't remember a partial result
+            return cands
+        entry = (time.time(), cands, (member.died, member.born))
+        self._photo_cache[key] = entry
+        if qid:
+            self._disk[key] = entry
+            try:
+                self._disk_path.parent.mkdir(parents=True, exist_ok=True)
+                tmp = self._disk_path.with_suffix(".tmp")
+                tmp.write_text(json.dumps(self._disk))
+                tmp.replace(self._disk_path)
+            except OSError as e:
+                log.info("couldn't save cache: %s", e)
         return cands
 
     async def commons_photo(self, member: CastMember, lo: int | None = None, hi: int | None = None,
