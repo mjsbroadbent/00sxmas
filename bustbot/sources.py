@@ -876,28 +876,18 @@ class Sources:
                 log.warning("commons failed for %s prime photo: %s", member.name, e)
                 wm_failed = True
             if not photo:
-                photo = await self.tmdb_still_photo(member, lo, hi, (lo + hi) // 2)
+                photo = await self._prime_search(member, decade, lo, hi)
             if not photo:
-                decade_ok = decade >= member.born + 18
-
-                def check(title: str, urls: str):
-                    # Upload/date folders in URLs (/2019/05/, /uploads/2023/) say when the page was made,
-                    # not when the photo was taken, so they don't count.
-                    urls = re.sub(r"/(?:19|20)\d\d/(?:\d\d/)?|uploads/(?:19|20)\d\d", "/", urls)
-                    text = f"{title} {urls}"
-                    title_years = [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", title)]
-                    if any(y > hi + 2 for y in title_years):   # e.g. "Charlie Sheen 1994 vs 2024"
-                        return None
-                    years = title_years + [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", urls)]
-                    yr = next((y for y in years if lo <= y <= hi), None)
-                    short = str(decade)[2:]
-                    era = (f"{decade}s" if decade_ok and
-                           re.search(rf"\b{decade}s\b|'{short}s\b|\b{short}s\b", text) else "")
-                    return (yr, era) if (yr or era) else None
-
-                queries = [(f"{member.name} {decade}s", None), (f"{member.name} {decade}s movie still", None)]
-                queries += [(f"{member.name} red carpet {y}", y) for y in range(lo + 2, hi + 1, 4)]
-                photo = await self._brave_search(member, queries[:5], check, allow_stills=True)
+                # Nothing from the decade with most of their 20s: widen to the rest of their 20s and early
+                # 30s (e.g. born 1964 -> 1980s first, then 1990-1996), which is often their best-known era.
+                lo2, hi2 = member.born + 19, min(member.born + 32, member.died or this_year, this_year - 5)
+                for d in sorted({y // 10 * 10 for y in range(lo2, hi2 + 1)} - {decade}):
+                    dlo, dhi = max(d, lo2), min(d + 9, hi2)
+                    if dlo <= dhi:
+                        log.info("prime photo for %s: widening to %s-%s", member.name, dlo, dhi)
+                        photo = await self._prime_search(member, d, dlo, dhi)
+                        if photo:
+                            break
         except Exception as e:  # noqa: BLE001
             log.warning("prime photo failed for %s: %s", member.name, e)
         log.info("prime photo for %s (%ss, %s-%s): %s", member.name, decade, lo, hi,
@@ -905,6 +895,32 @@ class Sources:
         if not wm_failed:
             self._photo_cache[key] = (time.time(), photo, None)
         return photo
+
+    async def _prime_search(self, member: CastMember, decade: int, lo: int, hi: int) -> Photo | None:
+        """TMDB still, then Brave, for a photo with evidence of a year in lo..hi (inside `decade`)."""
+        photo = await self.tmdb_still_photo(member, lo, hi, (lo + hi) // 2)
+        if photo:
+            return photo
+        decade_ok = decade >= member.born + 18
+
+        def check(title: str, urls: str):
+            # Upload/date folders in URLs (/2019/05/, /uploads/2023/) say when the page was made,
+            # not when the photo was taken, so they don't count.
+            urls = re.sub(r"/(?:19|20)\d\d/(?:\d\d/)?|uploads/(?:19|20)\d\d", "/", urls)
+            text = f"{title} {urls}"
+            title_years = [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", title)]
+            if any(y > hi + 2 for y in title_years):   # e.g. "Charlie Sheen 1994 vs 2024"
+                return None
+            years = title_years + [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", urls)]
+            yr = next((y for y in years if lo <= y <= hi), None)
+            short = str(decade)[2:]
+            era = (f"{decade}s" if decade_ok and
+                   re.search(rf"\b{decade}s\b|'{short}s\b|\b{short}s\b", text) else "")
+            return (yr, era) if (yr or era) else None
+
+        queries = [(f"{member.name} {decade}s", None), (f"{member.name} {decade}s movie still", None)]
+        queries += [(f"{member.name} red carpet {y}", y) for y in range(lo + 2, hi + 1, 4)]
+        return await self._brave_search(member, queries[:5], check, allow_stills=True)
 
     async def _tmdb_life(self, member: CastMember) -> None:
         """Birth/death years from TMDB when Wikidata didn't supply them."""
