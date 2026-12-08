@@ -433,14 +433,19 @@ class Sources:
         return photo
 
     async def prime_photo(self, member: CastMember) -> Photo | None:
-        """A photo from their prime, roughly ages 22-35, worked out from their birth year. Only photos
-        with evidence of an adult age are used: a Commons capture date in that window, or a Brave result
-        whose own page names a year in the window or a decade that starts after they turned 18."""
+        """A photo from their prime decade: the decade that holds most of their 20s (ties go to the later
+        decade). Only photos with evidence of an adult age are used: a Commons capture date in the decade
+        (and at least age 19), or a Brave result whose own page names such a year, or names the decade
+        itself when the whole decade is past their 18th birthday."""
         if not member.born:
             return None
         this_year = dt.date.today().year
-        lo, hi = member.born + 22, min(member.born + 35, member.died or this_year, this_year)
-        if lo > hi or hi > this_year - 5:            # still in their prime: the recent photo covers it
+        twenties = range(member.born + 20, member.born + 30)
+        decade = max(sorted({y // 10 * 10 for y in twenties}),
+                     key=lambda d: (sum(d <= y <= d + 9 for y in twenties), d))
+        lo = max(decade, member.born + 19)
+        hi = min(decade + 9, member.died or this_year, this_year)
+        if lo > hi or decade + 9 > this_year - 5:    # prime is basically now: the recent photo covers it
             return None
         key = f"prime:{member.tmdb_id or member.name.casefold()}"
         hit = self._photo_cache.get(key)
@@ -448,25 +453,26 @@ class Sources:
             return hit[1]
         photo = None
         try:
-            photo = await self.commons_photo(member, lo, hi, member.born + 28)
+            photo = await self.commons_photo(member, lo, hi, (lo + hi) // 2)
             if not photo:
-                decades = [d for d in range(lo // 10 * 10, hi + 1, 10) if d >= member.born + 18]
+                decade_ok = decade >= member.born + 18
 
                 def check(text: str):
                     years = [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", text)]
-                    yr = next((y for y in years if lo <= y <= hi), None)
                     if any(y > hi + 2 for y in years):   # page also mentions a later year: ambiguous
                         return None, ""
-                    era = next((f"{d}s" for d in decades
-                                if re.search(rf"\b{d}s\b|'{str(d)[2:]}s\b|\b{str(d)[2:]}s\b", text)), "")
+                    yr = next((y for y in years if lo <= y <= hi), None)
+                    short = str(decade)[2:]
+                    era = (f"{decade}s" if decade_ok and
+                           re.search(rf"\b{decade}s\b|'{short}s\b|\b{short}s\b", text) else "")
                     return yr, era
 
-                queries = [(f"{member.name} {d}s", None) for d in decades]
-                queries += [(f"{member.name} red carpet {y}", y) for y in range(lo + 3, hi + 1, 5)]
+                queries = [(f"{member.name} {decade}s", None)]
+                queries += [(f"{member.name} red carpet {y}", y) for y in range(lo + 2, hi + 1, 4)]
                 photo = await self._brave_search(member, queries[:5], check)
         except Exception as e:  # noqa: BLE001
             log.warning("prime photo failed for %s: %s", member.name, e)
-        log.info("prime photo for %s (%s-%s): %s", member.name, lo, hi,
+        log.info("prime photo for %s (%ss, %s-%s): %s", member.name, decade, lo, hi,
                  photo and (photo.year or photo.likely_year or photo.era))
         self._photo_cache[key] = (time.time(), photo, None)
         return photo
