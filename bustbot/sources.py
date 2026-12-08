@@ -25,6 +25,13 @@ WIKIDATA = "https://www.wikidata.org/w/api.php"
 BRAVE_IMG = "https://api.search.brave.com/res/v1/images/search"
 
 YEAR_RE = re.compile(r"\b(19[5-9]\d|20[0-4]\d)\b")
+# Brave results that are posters, covers, stills, merch or watermarked stock.
+BRAVE_SKIP_RE = re.compile(
+    r"poster|one.?sheet|key ?art|\bcover\b|dvd|blu.?ray|vhs|\bstill\b|screenshot|screen ?cap|\bscene\b|"
+    r"trailer|wallpaper|\bcast\b|season \d|episode|imdb\.com/title|themoviedb\.org/movie|"
+    r"amazon\.|ebay\.|etsy\.|redbubble|teepublic|fandango|rottentomatoes|"
+    r"getty ?images|stock photo|shutterstock|alamy|dreamstime|istockphoto|depositphotos|123rf|"
+    r"funko|\bmeme|quote|\bgif\b|cartoon|drawing|illustration|\bart\b|fanart|ai.?generated", re.I)
 SKIP_FILE_RE = re.compile(r"signature|autogra|\bstill\b|screenshot|screen ?cap|trailer|protagonists|\bgrave\b|\bstar on\b|walk of fame|poster|logo|\.svg$|\.pdf$|\.tif", re.I)
 
 
@@ -312,21 +319,34 @@ class Sources:
         if not self.brave_key:
             return None
         this_year = dt.date.today().year
-        for q in (f"{member.name} {this_year}", f"{member.name} actor"):
+        surname = member.name.split()[-1].casefold()
+        # Red-carpet / event searches return photos of the person, not posters or film stills.
+        queries = (f"{member.name} red carpet {this_year}", f"{member.name} red carpet",
+                   f"{member.name} premiere")
+        for q in queries:
             async with self._brave_lock:              # free plan: 1 request/second
                 wait = 1.1 - (time.monotonic() - self._brave_last)
                 if wait > 0:
                     await asyncio.sleep(wait)
                 try:
-                    d = await self._get_json(BRAVE_IMG, {"q": q, "count": "10", "safesearch": "strict"},
+                    d = await self._get_json(BRAVE_IMG, {"q": q, "count": "20", "safesearch": "strict"},
                                              {"X-Subscription-Token": self.brave_key})
                 except Exception as e:  # noqa: BLE001
                     log.warning("brave search failed: %s", e)
                     return None
                 finally:
                     self._brave_last = time.monotonic()
-            for r in (d.get("results") or [])[:5]:
-                for url in ((r.get("properties") or {}).get("url"), (r.get("thumbnail") or {}).get("src")):
+            tried = 0
+            for r in d.get("results") or []:
+                img = (r.get("properties") or {}).get("url") or ""
+                text = " ".join([r.get("title") or "", r.get("url") or "", img]).casefold()
+                if BRAVE_SKIP_RE.search(text) or surname not in text:
+                    log.info("brave skip: %s", (r.get("title") or "")[:80])
+                    continue
+                tried += 1
+                if tried > 5:
+                    break
+                for url in (img, (r.get("thumbnail") or {}).get("src")):
                     if not url:
                         continue
                     raw = await self._get_bytes(url)
