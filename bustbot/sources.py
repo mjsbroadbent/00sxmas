@@ -535,8 +535,20 @@ class Sources:
         self._photo_cache[key] = (time.time(), photo, None)
         return photo
 
+    async def _tmdb_life(self, member: CastMember) -> None:
+        """Birth/death years from TMDB when Wikidata didn't supply them."""
+        if member.born or not member.tmdb_id:
+            return
+        try:
+            d = await self.tmdb(f"/person/{member.tmdb_id}")
+            member.born = _year(d.get("birthday"))
+            member.died = member.died or _year(d.get("deathday"))
+        except Exception as e:  # noqa: BLE001
+            log.info("tmdb person failed for %s: %s", member.name, e)
+
     async def fill(self, member: CastMember) -> None:
         member.photo = await self.best_photo(member)     # also learns birth/death years
+        await self._tmdb_life(member)
         if member.photo:
             member.then = await self.prime_photo(member)
 
