@@ -351,12 +351,8 @@ class BustBot(discord.Client):
             pass                               # needs Manage Messages; harmless without it
 
     async def _delete(self, ev: discord.RawReactionActionEvent):
-        """❌ deletes the post, for whoever asked for it or anyone who can manage messages there."""
+        """❌ deletes the post (anyone can: it's a friends' server)."""
         channel = self.get_channel(ev.channel_id) or await self.fetch_channel(ev.channel_id)
-        perms = channel.permissions_for(ev.member) if ev.member else None
-        if self.owner.get(ev.message_id) != ev.user_id and not (perms and perms.manage_messages):
-            log.info("ignoring ❌ from %s on %s: not the asker or a moderator", ev.user_id, ev.message_id)
-            return
         try:
             await channel.get_partial_message(ev.message_id).delete()
         except discord.HTTPException as e:
@@ -525,7 +521,7 @@ def help_text(me: str) -> str:
         "👎 swap both photos\n"
         "◀️ swap just the prime (left) photo\n"
         "▶️ swap just the recent (right) photo\n"
-        "❌ delete the post (if you asked for it, or you're a mod)\n"
+        "❌ delete the post\n"
         f":{BUSTED_EMOJI}: caught an old photo posing as recent? "
         f"{BUSTED_VOTES} vote{'s' if BUSTED_VOTES != 1 else ''} stamps it BUSTED\n\n"
         "The post updates with new photos, and the bad photo never comes back. If I run out of options, "
