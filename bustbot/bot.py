@@ -201,6 +201,7 @@ class BustBot(discord.Client):
         self.overrides: dict = {}
         self.blank_warned = False
         self.shown: dict[int, list[CastMember]] = {}   # bot message id -> people in it, for reaction votes
+        self.owner: dict[int, int] = {}                # bot message id -> user who asked for it (tags)
         self.msg_locks: dict[int, asyncio.Lock] = {}
 
     async def setup_hook(self):
@@ -284,15 +285,19 @@ class BustBot(discord.Client):
                 log.exception("guide poll failed")
             await asyncio.sleep(POLL_SECONDS)
 
-    def _remember_all(self, sent: list[tuple[discord.Message, list[CastMember]]]):
+    def _remember_all(self, sent: list[tuple[discord.Message, list[CastMember]]], asker: int | None = None):
         for m, people in sent:
-            self._remember(m, people)
+            self._remember(m, people, asker)
 
-    def _remember(self, msg: discord.Message | None, people: list[CastMember]):
+    def _remember(self, msg: discord.Message | None, people: list[CastMember], asker: int | None = None):
         if msg and people:
             self.shown[msg.id] = people
+            if asker:
+                self.owner[msg.id] = asker
             while len(self.shown) > 400:
-                self.shown.pop(next(iter(self.shown)))
+                old = next(iter(self.shown))
+                self.shown.pop(old)
+                self.owner.pop(old, None)
 
     async def on_raw_reaction_add(self, ev: discord.RawReactionActionEvent):
         """Votes on the bot's own photo posts. 👎 swaps the photos for the next best,
@@ -300,6 +305,9 @@ class BustBot(discord.Client):
         if not self.user or ev.user_id == self.user.id or ev.message_id not in self.shown:
             return
         people, emoji = self.shown[ev.message_id], str(ev.emoji)
+        if emoji in DELETE:
+            await self._delete(ev)
+            return
         if (ev.emoji.name or "").casefold() == BUSTED_EMOJI.casefold():
             await self._busted(ev, people)
             return
@@ -341,6 +349,22 @@ class BustBot(discord.Client):
             await channel.get_partial_message(ev.message_id).remove_reaction(ev.emoji, discord.Object(ev.user_id))
         except discord.HTTPException:
             pass                               # needs Manage Messages; harmless without it
+
+    async def _delete(self, ev: discord.RawReactionActionEvent):
+        """❌ deletes the post, for whoever asked for it or anyone who can manage messages there."""
+        channel = self.get_channel(ev.channel_id) or await self.fetch_channel(ev.channel_id)
+        perms = channel.permissions_for(ev.member) if ev.member else None
+        if self.owner.get(ev.message_id) != ev.user_id and not (perms and perms.manage_messages):
+            log.info("ignoring ❌ from %s on %s: not the asker or a moderator", ev.user_id, ev.message_id)
+            return
+        try:
+            await channel.get_partial_message(ev.message_id).delete()
+        except discord.HTTPException as e:
+            log.warning("couldn't delete %s: %s", ev.message_id, e)
+            return
+        people = self.shown.pop(ev.message_id, [])
+        self.owner.pop(ev.message_id, None)
+        log.info("deleted post for %s at %s's request", ", ".join(c.name for c in people), ev.user_id)
 
     async def _busted(self, ev: discord.RawReactionActionEvent, people: list[CastMember]):
         """Enough BUSTED reactions on a single-person post stamp BUSTED over the recent photo."""
@@ -454,7 +478,7 @@ class BustBot(discord.Client):
                     if not movie:
                         await msg.reply(f"I couldn't find a movie called “{prog['title']}”.", mention_author=False)
                     else:
-                        self._remember_all(await send_movie(msg.channel, movie, "🎬"))
+                        self._remember_all(await send_movie(msg.channel, movie, "🎬"), msg.author.id)
                     return
                 # No "movie" prefix: try a person, and fall back to a movie when no one by that name exists
                 # (or the text is exactly a movie title, or ends in a year like "Elf 2003").
@@ -468,7 +492,7 @@ class BustBot(discord.Client):
                         movie = await self._build({"title": found[1], "year": found[2],
                                                    "guids": [f"tmdb://{found[0]}"]})
                         if movie and movie.cast:
-                            self._remember_all(await send_movie(msg.channel, movie, "🎬"))
+                            self._remember_all(await send_movie(msg.channel, movie, "🎬"), msg.author.id)
                             return
                 if not person:
                     await msg.reply(f"I couldn't find anyone or any movie called “{text}”.",
@@ -477,7 +501,7 @@ class BustBot(discord.Client):
                 await self.src.fill(person)
                 f, fname = photo_file(person, 0)
                 self._remember(await msg.reply(embed=person_embed(person, fname), files=[f] if f else [],
-                                               mention_author=False), [person])
+                                               mention_author=False), [person], msg.author.id)
             except Exception:  # noqa: BLE001
                 log.exception("mention lookup failed")
                 await msg.reply("Something went wrong looking that up. Try again in a minute.",
@@ -501,6 +525,7 @@ def help_text(me: str) -> str:
         "👎 swap both photos\n"
         "◀️ swap just the prime (left) photo\n"
         "▶️ swap just the recent (right) photo\n"
+        "❌ delete the post (if you asked for it, or you're a mod)\n"
         f":{BUSTED_EMOJI}: caught an old photo posing as recent? "
         f"{BUSTED_VOTES} vote{'s' if BUSTED_VOTES != 1 else ''} stamps it BUSTED\n\n"
         "The post updates with new photos, and the bad photo never comes back. If I run out of options, "
@@ -509,6 +534,7 @@ def help_text(me: str) -> str:
     )
 
 
+DELETE = {"❌", "✖️", "❎", "🗑️", "🗑"}
 NUMBERS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣"]
 LEFT, RIGHT = {"◀️", "⬅️", "👈"}, {"▶️", "➡️", "👉"}
 UP, DOWN = {"👍", "👍🏻", "👍🏼", "👍🏽", "👍🏾", "👍🏿"}, {"👎", "👎🏻", "👎🏼", "👎🏽", "👎🏾", "👎🏿"}
