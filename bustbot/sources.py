@@ -135,12 +135,15 @@ def ref_feature(jpg: bytes):
     return max(faces, key=lambda f: f[0][2])[1] if faces else None
 
 
-MIN_CROP_PX = 420         # the side-by-side panel is 640px tall; allow at most ~1.5x upscaling
+MIN_CROP_PX = 360         # the side-by-side panel is 640px tall; allow at most ~1.8x upscaling
+WANT_CROP_PX = 480        # zoom out (show more of the photo) until the crop is at least this tall
+MIN_FACE_PX = 56          # below this the face itself is a smudge, however the crop is framed
 
 
 def crop_height(w: int, h: int, face: Face) -> float:
-    """Height in source pixels of the head-and-shoulders crop side_by_side takes around a face."""
-    return min(h, w / 0.8, max(face[2] * h * 3.2, h * 0.35))
+    """Height in source pixels of the crop side_by_side takes around a face: head-and-shoulders, zoomed
+    out when the face is small so the panel isn't a blown-up blur, never bigger than the photo allows."""
+    return min(h, w / 0.8, max(face[2] * h * 3.2, h * 0.35, WANT_CROP_PX))
 
 
 def find_face(jpg: bytes) -> Face | None:
@@ -297,8 +300,9 @@ class Sources:
         if face:
             w, h = Image.open(io.BytesIO(jpg)).size
             px = crop_height(w, h, face)
-            if px < MIN_CROP_PX:     # the face panel would be upscaled into a blur
-                face, why = None, f"too low-res ({px:.0f}px crop, need {MIN_CROP_PX})"
+            if px < MIN_CROP_PX or face[2] * h < MIN_FACE_PX:     # would be upscaled into a blur
+                face, why = None, (f"too low-res ({px:.0f}px crop, {face[2] * h:.0f}px face; "
+                                   f"need {MIN_CROP_PX}/{MIN_FACE_PX})")
         if not face:
             log.info("face check failed for %s (%s): %s", member.name, what, why)
         return face
