@@ -528,8 +528,7 @@ class Sources:
     async def _brave_search(self, member: CastMember, queries: list[tuple[str, int | None]],
                             check=None, allow_stills: bool = False) -> Photo | None:
         """Run queries in order and return the first result that passes the filters. `check(text)`, if
-        given, is called with (title, urls) and must return (likely_year, era) with at least one set, or
-        the result is skipped."""
+        given, is called with (title, urls) and returns None to skip the result or (likely_year, era)."""
         if not self.brave_key:
             return None
         surname = member.name.split()[-1].casefold()
@@ -556,10 +555,12 @@ class Sources:
                     continue
                 likely, era = None, ""
                 if check:
-                    likely, era = check((r.get("title") or "").casefold(),
-                                        " ".join([r.get("url") or "", img]).casefold())
-                    if not (likely or era):
+                    verdict = check((r.get("title") or "").casefold(),
+                                    " ".join([r.get("url") or "", img]).casefold())
+                    if verdict is None:
+                        log.info("brave skip (year): %s", (r.get("title") or "")[:80])
                         continue
+                    likely, era = verdict
                 elif qyear:
                     likely = next((y for y in (qyear, qyear - 1, qyear + 1) if str(y) in text), None)
                 tried += 1
@@ -594,7 +595,22 @@ class Sources:
             random.shuffle(terms)
             queries += [(f"{member.name} {t} {y}", y) for t in terms]
         queries = queries[:5] + [(f"{member.name} red carpet", None)]
-        return await self._brave_search(member, queries)
+
+        def check(title: str, urls: str):
+            # A "recent" result needs evidence that it is recent: a year from the cutoff on in its title
+            # or links (a /2024/05/ upload folder counts here; an old photo in a new article is rarer than
+            # an undated old photo). Any older year in the title means it's probably a throwback.
+            years = lambda t: [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", t)]
+            ty, uy = years(title), years(urls)
+            if any(1950 <= y < bottom for y in ty):
+                return None
+            recent = [y for y in ty + uy if bottom <= y <= top]
+            if not recent:
+                return None
+            in_title = [y for y in ty if bottom <= y <= top]
+            return (max(in_title) if in_title else None), ""
+
+        return await self._brave_search(member, queries, check)
 
     async def _tmdb_tagged(self, member: CastMember) -> list[dict]:
         """Stills and backdrops TMDB users have tagged with this person, dated by the release year of
@@ -710,13 +726,13 @@ class Sources:
                     text = f"{title} {urls}"
                     title_years = [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", title)]
                     if any(y > hi + 2 for y in title_years):   # e.g. "Charlie Sheen 1994 vs 2024"
-                        return None, ""
+                        return None
                     years = title_years + [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", urls)]
                     yr = next((y for y in years if lo <= y <= hi), None)
                     short = str(decade)[2:]
                     era = (f"{decade}s" if decade_ok and
                            re.search(rf"\b{decade}s\b|'{short}s\b|\b{short}s\b", text) else "")
-                    return yr, era
+                    return (yr, era) if (yr or era) else None
 
                 queries = [(f"{member.name} {decade}s", None), (f"{member.name} {decade}s movie still", None)]
                 queries += [(f"{member.name} red carpet {y}", y) for y in range(lo + 2, hi + 1, 4)]
