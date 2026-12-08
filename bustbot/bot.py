@@ -47,6 +47,10 @@ TOP_N = int(env("TOP_N", "6"))
 MIN_PHOTO_YEAR = int(env("MIN_PHOTO_YEAR", "2020"))
 STATE_FILE = Path(env("STATE_FILE", "/data/posted.json"))
 OVERRIDES_FILE = Path(env("OVERRIDES_FILE", "/app/overrides.json"))
+# Movie-start posts only happen inside this window, so rehearsals and test playouts stay quiet.
+# Tags work any time. Defaults cover the 2026 marathon (Vancouver time, UTC-7).
+ACTIVE_FROM = dt.datetime.fromisoformat(env("ACTIVE_FROM", "2026-12-18T20:00:00-07:00"))
+ACTIVE_UNTIL = dt.datetime.fromisoformat(env("ACTIVE_UNTIL", "2026-12-21T02:00:00-07:00"))
 SKIP_TITLES = {t.strip().casefold() for t in (env("SKIP_TITLES", "") or "").split("|") if t.strip()}
 
 
@@ -226,7 +230,8 @@ class BustBot(discord.Client):
                 log.error("can't see channel %s (%s). Invite the bot to the server and give it View Channel, "
                           "Send Messages, Embed Links and Attach Files there. Retrying in 60 s.", CHANNEL_ID, e.text)
                 await asyncio.sleep(60)
-        log.info("watching %s, posting to #%s", XMLTV_URL, getattr(channel, "name", CHANNEL_ID))
+        log.info("watching %s, posting to #%s between %s and %s", XMLTV_URL, getattr(channel, "name", CHANNEL_ID),
+                 ACTIVE_FROM.isoformat(), ACTIVE_UNTIL.isoformat())
         while not self.is_closed():
             try:
                 async with self.http_session.get(XMLTV_URL, timeout=aiohttp.ClientTimeout(total=20)) as r:
@@ -247,6 +252,8 @@ class BustBot(discord.Client):
                     if 0 < until <= 600 and key not in self.warm:
                         self.warm.add(key)
                         self.loop.create_task(self._build(prog))
+                    if not (ACTIVE_FROM <= now <= ACTIVE_UNTIL):
+                        continue
                     if prog["start"] <= now < prog["stop"] and key not in self.posted:
                         self.posted.add(key)
                         self._save_state()
