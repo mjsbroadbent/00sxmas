@@ -82,7 +82,7 @@ React to any of the bot's photo posts:
 | 👎 | Bans both photos for that person and edits the post to show the next best ones. |
 | ◀️ / ▶️ | Swaps only the prime (left) or only the recent (right) photo. |
 | ❌ | Deletes the post (anyone can). |
-| :BUSTED: | The server's custom BUSTED emoji. Once enough people use it on a person's post (`BUSTED_VOTES`, default 1 for testing), a BUSTED stamp goes over the recent photo. |
+| :FRESH: / :BUSTED: | The server's custom emoji. Whichever reaches `STAMP_VOTES` (default 3) first on a person's post stamps the recent photo FRESH or BUSTED, and the post is then locked: no swaps, deletes or further stamps. |
 
 The bot removes your reaction afterwards so you can use it again (that needs the Manage Messages
 permission in the channel; without it the reaction just stays).
@@ -107,8 +107,8 @@ The bot only remembers its last 400 posts, and forgets them on restart, so vote 
 | `XMLTV_URL` | `http://localhost:8409/iptv/xmltv.xml` | ErsatzTV guide |
 | `ACTIVE_FROM` / `ACTIVE_UNTIL` | `2026-12-18T20:00:00-07:00` / `2026-12-21T02:00:00-07:00` | Movie-start posts only happen in this window, so rehearsals stay quiet. Tags work any time. Set `ACTIVE_FROM` to an earlier time to test. |
 | `WIKIMEDIA_CONTACT` | blank | An email or web page added to the bot's User-Agent for Wikimedia. Their policy asks for one, and they throttle anonymous clients harder. Optional. |
-| `BUSTED_VOTES` | 1 | How many :BUSTED: reactions stamp a recent photo. |
-| `BUSTED_EMOJI` | BUSTED | Name of the custom emoji that counts as a BUSTED vote. |
+| `STAMP_VOTES` | 3 | Votes needed for a FRESH or BUSTED stamp (`BUSTED_VOTES` also works). |
+| `FRESH_EMOJI` / `BUSTED_EMOJI` | FRESH / BUSTED | Names of the custom emoji that count as votes. |
 | `AGE_CANDIDATES` | 3 | How many undated recent web photos to compare. The one where the person looks oldest (by an age-estimation model) is used, so a throwback photo in a new article loses. 0 or 1 turns this off. |
 | `SKIP_TITLES` | blank | Movie titles to never post for, separated by `|` |
 

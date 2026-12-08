@@ -134,11 +134,11 @@ def person_embed(c: CastMember, fname: str | None) -> discord.Embed:
 def photo_file(c: CastMember, i: int) -> tuple[discord.File | None, str | None]:
     if not c.photo:
         return None, None
-    data = stamp_jpeg(c.photo.image) if c.busted else c.photo.image
+    data = stamp_jpeg(c.photo.image, c.stamp) if c.stamp else c.photo.image
     if c.then:
         try:
             data = side_by_side(c.then, c.photo, panel_label(c, c.then, False), panel_label(c, c.photo, True),
-                                busted=c.busted)
+                                stamp_kind=c.stamp)
         except Exception:  # noqa: BLE001
             log.exception("couldn't build side-by-side for %s", c.name)
     fname = f"p{i}.jpg"
@@ -157,7 +157,7 @@ def render(people: list[CastMember]) -> tuple[list[discord.File], list[discord.E
 
 async def send_movie(dest: discord.abc.Messageable, movie: Movie,
                      intro: str) -> list[tuple[discord.Message, list[CastMember]]]:
-    """A header line, then one post per cast member, so reactions (swaps, BUSTED) apply to one person."""
+    """A header line, then one post per cast member, so reactions (swaps, stamps) apply to one person."""
     head = f"{intro} **{movie.title}**" + (f" ({movie.year})" if movie.year else "")
     head += ("\nThe top-billed cast, in their prime and now:" if movie.cast
              else "\nTMDB doesn't list a cast for this one, so no photos.")
@@ -305,11 +305,13 @@ class BustBot(discord.Client):
         if not self.user or ev.user_id == self.user.id or ev.message_id not in self.shown:
             return
         people, emoji = self.shown[ev.message_id], str(ev.emoji)
+        if any(c.stamp for c in people):
+            return                     # stamped FRESH or BUSTED: locked, no swaps, deletes or more stamps
         if emoji in DELETE:
             await self._delete(ev)
             return
-        if (ev.emoji.name or "").casefold() == BUSTED_EMOJI.casefold():
-            await self._busted(ev, people)
+        if (ev.emoji.name or "").casefold() in {n.casefold() for n in STAMP_EMOJIS.values()}:
+            await self._stamp_vote(ev, people)
             return
         user = getattr(ev.member, "display_name", None) or str(ev.user_id)
         single = len(people) == 1
@@ -362,26 +364,32 @@ class BustBot(discord.Client):
         self.owner.pop(ev.message_id, None)
         log.info("deleted post for %s at %s's request", ", ".join(c.name for c in people), ev.user_id)
 
-    async def _busted(self, ev: discord.RawReactionActionEvent, people: list[CastMember]):
-        """Enough BUSTED reactions on a single-person post stamp BUSTED over the recent photo."""
-        if len(people) != 1 or people[0].busted or not people[0].photo:
+    async def _stamp_vote(self, ev: discord.RawReactionActionEvent, people: list[CastMember]):
+        """FRESH vs BUSTED: whichever custom emoji first reaches STAMP_VOTES on a person's post stamps the
+        recent photo, and the post is locked from then on."""
+        if len(people) != 1 or not people[0].photo:
             return
         channel = self.get_channel(ev.channel_id) or await self.fetch_channel(ev.channel_id)
-        msg = await channel.fetch_message(ev.message_id)
-        votes = sum(r.count - (1 if r.me else 0) for r in msg.reactions
-                    if (getattr(r.emoji, "name", None) or str(r.emoji)).casefold() == BUSTED_EMOJI.casefold())
-        log.info("BUSTED votes for %s: %s of %s", people[0].name, votes, BUSTED_VOTES)
-        if votes < BUSTED_VOTES:
-            return
         lock = self.msg_locks.setdefault(ev.message_id, asyncio.Lock())
         async with lock:
             c = people[0]
-            if c.busted:
+            if c.stamp:
                 return
-            c.busted = True
+            msg = await channel.fetch_message(ev.message_id)
+            counts = {}
+            for kind, name in STAMP_EMOJIS.items():
+                counts[kind] = sum(r.count - (1 if r.me else 0) for r in msg.reactions
+                                   if (getattr(r.emoji, "name", None) or str(r.emoji)).casefold() == name.casefold())
+            log.info("stamp votes for %s: %s (need %s)", c.name, counts, STAMP_VOTES)
+            voted = next((k for k, n in STAMP_EMOJIS.items() if n.casefold() == (ev.emoji.name or "").casefold()), None)
+            winner = voted if counts.get(voted, 0) >= STAMP_VOTES else None
+            if not winner:
+                return
+            c.stamp = winner
             files, embeds = render(people)
             await msg.edit(embeds=embeds, attachments=files)
-        log_vote(str(ev.user_id), "busted", c, "recent", c.photo)
+        log_vote(str(ev.user_id), winner, c, "recent", c.photo)
+        log.info("%s stamped %s: post locked", c.name, winner.upper())
 
     async def _reset_cmd(self, msg: discord.Message, who: str):
         if who.casefold() in {"", "all", "everyone", "everything"}:
@@ -408,8 +416,7 @@ class BustBot(discord.Client):
             if old[slot]:
                 self.src.ban(c, old[slot], slot)
         self.src.forget(c)
-        new = CastMember(c.name, c.character, c.tmdb_id, c.profile_path, died=c.died, born=c.born,
-                         busted=c.busted and "recent" not in slots)
+        new = CastMember(c.name, c.character, c.tmdb_id, c.profile_path, died=c.died, born=c.born)
         async with channel.typing():
             new.photo = await self.src.best_photo(new) if "recent" in slots else c.photo
             await self.src._tmdb_life(new)
@@ -522,8 +529,9 @@ def help_text(me: str) -> str:
         "◀️ swap just the prime (left) photo\n"
         "▶️ swap just the recent (right) photo\n"
         "❌ delete the post\n"
-        f":{BUSTED_EMOJI}: caught an old photo posing as recent? "
-        f"{BUSTED_VOTES} vote{'s' if BUSTED_VOTES != 1 else ''} stamps it BUSTED\n\n"
+        f"**Verdict:** :{STAMP_EMOJIS['fresh']}: if the recent photo really is recent, "
+        f":{STAMP_EMOJIS['busted']}: if it's an old photo posing as new. The first to {STAMP_VOTES} votes "
+        "stamps the photo and locks the post for good.\n\n"
         "The post updates with new photos, and the bad photo never comes back. If I run out of options, "
         f"`@{me} reset <name>` gives that person a fresh start.\n"
         f"-# Tip: when tagging, pick the {me} entry marked APP/BOT, not the role with the same name."
@@ -534,8 +542,9 @@ DELETE = {"❌", "✖️", "❎", "🗑️", "🗑"}
 NUMBERS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣"]
 LEFT, RIGHT = {"◀️", "⬅️", "👈"}, {"▶️", "➡️", "👉"}
 UP, DOWN = {"👍", "👍🏻", "👍🏼", "👍🏽", "👍🏾", "👍🏿"}, {"👎", "👎🏻", "👎🏼", "👎🏽", "👎🏾", "👎🏿"}
-BUSTED_EMOJI = os.environ.get("BUSTED_EMOJI", "BUSTED")       # custom server emoji name
-BUSTED_VOTES = int(os.environ.get("BUSTED_VOTES", "1"))    # 1 while testing; set 3 in .env
+# Custom server emoji names. The first of the two to reach STAMP_VOTES on a person's post wins.
+STAMP_EMOJIS = {"busted": os.environ.get("BUSTED_EMOJI", "BUSTED"), "fresh": os.environ.get("FRESH_EMOJI", "FRESH")}
+STAMP_VOTES = int(os.environ.get("STAMP_VOTES") or os.environ.get("BUSTED_VOTES") or "3")
 FEEDBACK_LOG = Path(os.environ.get("FEEDBACK_LOG", "/data/feedback-log.jsonl"))
 
 
