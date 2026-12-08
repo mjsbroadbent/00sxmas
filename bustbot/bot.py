@@ -144,7 +144,7 @@ def photo_file(c: CastMember, i: int) -> tuple[discord.File | None, str | None]:
     return discord.File(io.BytesIO(data), filename=fname), fname
 
 
-async def send_movie(dest: discord.abc.Messageable, movie: Movie, intro: str):
+async def send_movie(dest: discord.abc.Messageable, movie: Movie, intro: str) -> discord.Message:
     files, embeds = [], []
     for i, c in enumerate(movie.cast):
         f, fname = photo_file(c, i)
@@ -154,7 +154,7 @@ async def send_movie(dest: discord.abc.Messageable, movie: Movie, intro: str):
     head = f"{intro} **{movie.title}**" + (f" ({movie.year})" if movie.year else "")
     head += ("\nThe top-billed cast, in their prime and now:" if movie.cast
              else "\nTMDB doesn't list a cast for this one, so no photos.")
-    await dest.send(content=head, embeds=embeds[:10], files=files[:10])
+    return await dest.send(content=head, embeds=embeds[:10], files=files[:10])
 
 
 # ---------------------------------------------------------------------------- guide
@@ -188,6 +188,8 @@ class BustBot(discord.Client):
         self.warm: set[str] = set()
         self.overrides: dict = {}
         self.blank_warned = False
+        self.shown: dict[int, list[CastMember]] = {}   # bot message id -> people in it, for reaction votes
+        self.redoing: set[tuple[int, int]] = set()
 
     async def setup_hook(self):
         self.http_session = aiohttp.ClientSession()
@@ -263,12 +265,88 @@ class BustBot(discord.Client):
                             continue
                         movie = await self._build(prog)
                         if movie:
-                            await send_movie(channel, movie, "🎬 Now playing:")
+                            self._remember(await send_movie(channel, movie, "🎬 Now playing:"), movie.cast)
                         else:
                             log.warning("no TMDB match for %r (%s)", prog["title"], prog["year"])
             except Exception:  # noqa: BLE001
                 log.exception("guide poll failed")
             await asyncio.sleep(POLL_SECONDS)
+
+    def _remember(self, msg: discord.Message | None, people: list[CastMember]):
+        if msg and people:
+            self.shown[msg.id] = people
+            while len(self.shown) > 400:
+                self.shown.pop(next(iter(self.shown)))
+
+    async def on_raw_reaction_add(self, ev: discord.RawReactionActionEvent):
+        """Votes on the bot's own photo posts. 👍 pins the photos, 👎 swaps them for the next best,
+        ◀️/▶️ swap only the prime (left) or recent (right) photo, 1️⃣-6️⃣ pick a person in a movie post."""
+        if not self.user or ev.user_id == self.user.id or ev.message_id not in self.shown:
+            return
+        people, emoji = self.shown[ev.message_id], str(ev.emoji)
+        user = getattr(ev.member, "display_name", None) or str(ev.user_id)
+        single = len(people) == 1
+        if emoji in UP:
+            for c in people:
+                for slot, p in (("recent", c.photo), ("prime", c.then)):
+                    if p:
+                        self.src.pin(c, p, slot)
+                        log_vote(user, "up", c, slot, p)
+            log.info("%s pinned photos for %s", user, ", ".join(c.name for c in people))
+            return
+        if emoji in NUMBERS and NUMBERS.index(emoji) < len(people):
+            targets, slots = [people[NUMBERS.index(emoji)]], ("recent", "prime")
+        elif single and emoji in DOWN:
+            targets, slots = people, ("recent", "prime")
+        elif single and emoji in LEFT:
+            targets, slots = people, ("prime",)
+        elif single and emoji in RIGHT:
+            targets, slots = people, ("recent",)
+        elif emoji in DOWN:
+            log_vote(user, "down", people[0], "movie-post", None)
+            channel = self.get_channel(ev.channel_id) or await self.fetch_channel(ev.channel_id)
+            await channel.get_partial_message(ev.message_id).reply(
+                "Which one? React with 1️⃣-6️⃣ (in the order they're listed) to swap that person's photos.",
+                mention_author=False, delete_after=60)
+            return
+        else:
+            return
+        channel = self.get_channel(ev.channel_id) or await self.fetch_channel(ev.channel_id)
+        for c in targets:
+            lock = (ev.message_id, id(c))
+            if lock in self.redoing:
+                continue
+            self.redoing.add(lock)
+            try:
+                await self._redo(channel, ev.message_id, c, slots, user)
+            except Exception:  # noqa: BLE001
+                log.exception("redo failed for %s", c.name)
+            finally:
+                self.redoing.discard(lock)
+
+    async def _redo(self, channel, message_id: int, c: CastMember, slots: tuple[str, ...], user: str):
+        old = {"recent": c.photo, "prime": c.then}
+        for slot in slots:
+            log_vote(user, "down", c, slot, old[slot])
+            if old[slot]:
+                self.src.ban(c, old[slot], slot)
+        self.src.forget(c)
+        new = CastMember(c.name, c.character, c.tmdb_id, c.profile_path, died=c.died, born=c.born)
+        async with channel.typing():
+            new.photo = await self.src.best_photo(new) if "recent" in slots else c.photo
+            await self.src._tmdb_life(new)
+            new.then = (await self.src.prime_photo(new) if "prime" in slots else c.then) if new.photo else None
+        changed = [s for s in slots if (new.photo if s == "recent" else new.then) is not None]
+        what = " and ".join(slots)
+        noun = "photos" if len(slots) > 1 else "photo"
+        target = channel.get_partial_message(message_id)
+        if not changed:
+            await target.reply(f"I'm out of other {what} photos for {c.name}.", mention_author=False)
+            return
+        f, fname = photo_file(new, 0)
+        sent = await target.reply(content=f"Take two on {c.name}'s {what} {noun}:", embed=person_embed(new, fname),
+                                  files=[f] if f else [], mention_author=False)
+        self._remember(sent, [new])
 
     async def on_ready(self):
         log.info("logged in as %s", self.user)
@@ -295,7 +373,9 @@ class BustBot(discord.Client):
         if not text or text.casefold() in {"help", "hi", "hello"}:
             await msg.reply("Tag me with an actor's name and I'll find the most recent photo I can, "
                             f"e.g. `@{self.user.display_name} Vince Vaughn`.\n"
-                            f"`@{self.user.display_name} Elf` (or `movie Elf 2003`) posts a movie's top-billed cast.",
+                            f"`@{self.user.display_name} Elf` (or `movie Elf 2003`) posts a movie's top-billed cast.\n"
+                            "On my photos: 👍 keeps them, 👎 swaps them, ◀️/▶️ swap just the prime or recent "
+                            "one, and on movie posts 1️⃣-6️⃣ swaps that person's photos.",
                             mention_author=False)
             return
         async with msg.channel.typing():
@@ -308,7 +388,7 @@ class BustBot(discord.Client):
                     if not movie:
                         await msg.reply(f"I couldn't find a movie called “{prog['title']}”.", mention_author=False)
                     else:
-                        await send_movie(msg.channel, movie, "🎬")
+                        self._remember(await send_movie(msg.channel, movie, "🎬"), movie.cast)
                     return
                 # No "movie" prefix: try a person, and fall back to a movie when no one by that name exists
                 # (or the text is exactly a movie title, or ends in a year like "Elf 2003").
@@ -322,7 +402,7 @@ class BustBot(discord.Client):
                         movie = await self._build({"title": found[1], "year": found[2],
                                                    "guids": [f"tmdb://{found[0]}"]})
                         if movie and movie.cast:
-                            await send_movie(msg.channel, movie, "🎬")
+                            self._remember(await send_movie(msg.channel, movie, "🎬"), movie.cast)
                             return
                 if not person:
                     await msg.reply(f"I couldn't find anyone or any movie called “{text}”.",
@@ -330,13 +410,34 @@ class BustBot(discord.Client):
                     return
                 await self.src.fill(person)
                 f, fname = photo_file(person, 0)
-                await msg.reply(embed=person_embed(person, fname), files=[f] if f else [],
-                                mention_author=False)
+                self._remember(await msg.reply(embed=person_embed(person, fname), files=[f] if f else [],
+                                               mention_author=False), [person])
             except Exception:  # noqa: BLE001
                 log.exception("mention lookup failed")
                 await msg.reply("Something went wrong looking that up. Try again in a minute.",
                                 mention_author=False)
 
+
+
+NUMBERS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣"]
+LEFT, RIGHT = {"◀️", "⬅️", "👈"}, {"▶️", "➡️", "👉"}
+UP, DOWN = {"👍", "👍🏻", "👍🏼", "👍🏽", "👍🏾", "👍🏿"}, {"👎", "👎🏻", "👎🏼", "👎🏽", "👎🏾", "👎🏿"}
+FEEDBACK_LOG = Path(os.environ.get("FEEDBACK_LOG", "/data/feedback-log.jsonl"))
+
+
+def log_vote(user: str, emoji: str, c: CastMember, slot: str, p: Photo | None):
+    """Every vote goes to a JSON-lines file, so which sources and filters get voted down can be reviewed."""
+    rec = {"time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "user": user,
+           "vote": emoji, "person": c.name, "tmdb_id": c.tmdb_id, "slot": slot}
+    if p:
+        rec.update(source=p.source, year=p.year, likely_year=p.likely_year, era=p.era, credit=p.credit,
+                   page=p.page)
+    try:
+        FEEDBACK_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with FEEDBACK_LOG.open("a") as f:
+            f.write(json.dumps(rec) + "\n")
+    except OSError as e:
+        log.warning("could not log vote: %s", e)
 
 
 def main():
