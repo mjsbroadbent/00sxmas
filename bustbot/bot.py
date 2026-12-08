@@ -209,10 +209,23 @@ class BustBot(discord.Client):
         log.info("logged in as %s", self.user)
 
     async def on_message(self, msg: discord.Message):
-        if msg.author.bot or not self.user or self.user not in msg.mentions:
+        if msg.author.bot or not self.user:
+            return
+        direct = self.user in msg.mentions
+        # Discord's autocomplete often offers the bot's auto-created role ("@BustBot") as well as the bot.
+        my_role = msg.guild and msg.guild.me and msg.guild.me.top_role
+        via_role = bool(my_role and getattr(my_role, "managed", False) and my_role in msg.role_mentions)
+        if not (direct or via_role):
+            return
+        log.info("tagged by %s in #%s (%s)", msg.author, getattr(msg.channel, "name", "?"),
+                 "direct" if direct else "via role")
+        if via_role and not direct and not re.sub(r"<@&\d+>", "", msg.content).strip():
+            # Without the Message Content intent, role-tag messages arrive with empty text.
+            await msg.reply("You tagged my role, so I can't read the name. Tag me again and pick the "
+                            "BustBot entry marked **APP**/**BOT** from the list.", mention_author=False)
             return
         text = re.sub(rf"<@!?{self.user.id}>", " ", msg.content)
-        text = re.sub(r"<@[!&]?\d+>", " ", text)
+        text = re.sub(r"<@[!&]?\d+>", " ", text)  # any other user/role tags
         text = re.sub(r"\s+", " ", text).strip(" ?!.,")
         if not text or text.casefold() in {"help", "hi", "hello"}:
             await msg.reply("Tag me with an actor's name and I'll find the most recent photo I can, "
