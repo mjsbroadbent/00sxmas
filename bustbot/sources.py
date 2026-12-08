@@ -63,6 +63,7 @@ SAME_PERSON_SOLO = 0.18  # a lone face only has to not be clearly someone else
 # downloaded in the Dockerfile). Used only to rank a few recent candidates of one person by apparent age.
 AGE_MODEL = os.environ.get("AGE_MODEL", str(Path(__file__).with_name("age_dex.onnx")))
 AGE_CANDIDATES = int(os.environ.get("AGE_CANDIDATES", "3"))
+AGE_TOLERANCE = 14        # celebrities often look younger than they are; the model's own error is ~5 years
 _cv = {"lock": threading.Lock()}
 
 Face = tuple[float, float, float]     # (centre x, centre y, height) as fractions of the image
@@ -646,6 +647,9 @@ class Sources:
         if not self.brave_key:
             return None
         surname = member.name.split()[-1].casefold()
+        cands: list[Photo] = []
+        ages: list[float | None] = []
+        real_age = (min(dt.date.today().year, member.died or 9999) - member.born) if member.born else None
         for q, qyear in queries:
             async with self._brave_lock:              # free plan: 1 request/second
                 wait = 1.1 - (time.monotonic() - self._brave_last)
@@ -659,7 +663,7 @@ class Sources:
                     return None
                 finally:
                     self._brave_last = time.monotonic()
-            tried, cands = 0, []
+            tried, found = 0, 0
             for r in d.get("results") or []:
                 img = (r.get("properties") or {}).get("url") or ""
                 text = " ".join([r.get("title") or "", r.get("url") or "", img]).casefold()
@@ -703,28 +707,40 @@ class Sources:
                         if not pick_oldest or photo.year:   # a capture date beats any guess
                             return photo
                         cands.append(photo)
+                        found += 1
                         break
-                if pick_oldest and len(cands) >= pick_oldest:
+                if pick_oldest and found >= pick_oldest:
                     break
-            if cands:
-                return await self._oldest_looking(member, cands)
+            if not (pick_oldest and cands):
+                continue
+            # Estimate ages for the new candidates. Stop searching once one looks about their real age
+            # (or, with no birth year, once there are enough to compare); otherwise try the next query
+            # too, since every photo so far may be a throwback.
+            ages += await asyncio.gather(*(asyncio.to_thread(apparent_age, p.image, p.face)
+                                           for p in cands[len(ages):]))
+            log.info("brave apparent ages for %s (real age %s): %s", member.name, real_age or "?",
+                     ", ".join(f"{a:.0f}" if a is not None else "?" for a in ages))
+            if real_age is not None:
+                if any(a is not None and a >= real_age - AGE_TOLERANCE for a in ages):
+                    break
+            elif len(cands) >= pick_oldest:
+                break
+            if len(cands) >= 3 * pick_oldest:
+                break
+        if cands:
+            best = max(range(len(cands)), key=lambda i: -1 if ages[i] is None else ages[i])
+            if real_age is not None and (ages[best] or 0) < real_age - AGE_TOLERANCE:
+                log.info("no recent-looking photo for %s: best looks %s", member.name,
+                         f"{ages[best]:.0f}" if ages[best] else "?")
+            return cands[best]
         return None
-
-    async def _oldest_looking(self, member: CastMember, cands: list[Photo]) -> Photo:
-        """Of several undated recent candidates, the one where the person looks oldest: an old photo
-        reused in a new article shows a visibly younger face than the real recent ones."""
-        if len(cands) == 1:
-            return cands[0]
-        ages = await asyncio.gather(*(asyncio.to_thread(apparent_age, p.image, p.face) for p in cands))
-        log.info("brave apparent ages for %s: %s", member.name,
-                 ", ".join(f"{a:.0f}" if a is not None else "?" for a in ages))
-        best = max(range(len(cands)), key=lambda i: -1 if ages[i] is None else ages[i])
-        return cands[best]
 
     async def brave_photo(self, member: CastMember) -> Photo | None:
         # Walk back a year at a time from this year to the cutoff. "red carpet" gets event photos and
         # "spotted" gets candid/paparazzi ones; the order is shuffled per person for variety. A year in
         # the query only biases results, so it's shown as "likely", and only when the result mentions it.
+        if not member.born:          # Wikidata may have been throttled: the age check needs a birth year
+            await self._tmdb_life(member)
         this_year = dt.date.today().year
         top = min(this_year, member.died or this_year)       # no point searching past a death year
         bottom = min(self.min_year, top)
@@ -821,16 +837,20 @@ class Sources:
         if hit and time.time() - hit[0] < 12 * 3600:
             member.died, member.born = hit[2]
             return hit[1]
-        photo = None
+        photo, failed = None, False
         for fn in (self.commons_photo, self.tmdb_still_photo, self.brave_photo, self.tmdb_photo):
             try:
                 photo = await fn(member)
             except Exception as e:  # noqa: BLE001
                 log.warning("%s failed for %s: %s", fn.__name__, member.name, e)
+                failed = failed or fn == self.commons_photo
             if photo:
                 break
         log.info("photo for %s: %s %s", member.name, photo and photo.source, photo and photo.year)
-        self._photo_cache[key] = (time.time(), photo, (member.died, member.born))
+        if not failed or (photo and photo.source == "commons"):
+            # Not cached when Wikimedia was throttled: its dated photos are the best source, so the
+            # next lookup should try it again rather than reuse a web-search stand-in for 12 hours.
+            self._photo_cache[key] = (time.time(), photo, (member.died, member.born))
         return photo
 
     async def prime_photo(self, member: CastMember) -> Photo | None:
@@ -848,12 +868,13 @@ class Sources:
         hit = self._photo_cache.get(key)
         if hit and time.time() - hit[0] < 12 * 3600:
             return hit[1]
-        photo = None
+        photo, wm_failed = None, False
         try:
             try:
                 photo = await self.commons_photo(member, lo, hi, (lo + hi) // 2)
             except Exception as e:  # noqa: BLE001  # Commons down/throttled: carry on with TMDB and Brave
                 log.warning("commons failed for %s prime photo: %s", member.name, e)
+                wm_failed = True
             if not photo:
                 photo = await self.tmdb_still_photo(member, lo, hi, (lo + hi) // 2)
             if not photo:
@@ -881,7 +902,8 @@ class Sources:
             log.warning("prime photo failed for %s: %s", member.name, e)
         log.info("prime photo for %s (%ss, %s-%s): %s", member.name, decade, lo, hi,
                  photo and (photo.year or photo.likely_year or photo.era))
-        self._photo_cache[key] = (time.time(), photo, None)
+        if not wm_failed:
+            self._photo_cache[key] = (time.time(), photo, None)
         return photo
 
     async def _tmdb_life(self, member: CastMember) -> None:
