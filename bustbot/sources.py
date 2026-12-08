@@ -8,10 +8,12 @@ import datetime as dt
 import html
 import io
 import logging
+import os
 import random
 import re
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import aiohttp
 from PIL import Image, ImageDraw, ImageFont
@@ -42,6 +44,41 @@ BRAVE_STILL_RE = re.compile(
 SKIP_FILE_RE = re.compile(r"signature|autogra|\bstill\b|screenshot|screen ?cap|trailer|protagonists|\bgrave\b|\bstar on\b|walk of fame|poster|logo|\.svg$|\.pdf$|\.tif", re.I)
 
 
+FACE_MODEL = os.environ.get("FACE_MODEL", str(Path(__file__).with_name("face_yunet.onnx")))
+_face_det = None
+
+
+def find_face(jpg: bytes) -> tuple[float, float, float] | None:
+    """Largest clear face in the image as (centre x, centre y, height), all as fractions of the image.
+    Uses OpenCV's YuNet detector. Faces smaller than 7% of the image height are ignored (background
+    people, tiny faces on posters)."""
+    global _face_det
+    try:
+        import cv2
+        import numpy as np
+        img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
+        if img is None:
+            return None
+        h, w = img.shape[:2]
+        scale = 640 / max(h, w)
+        if scale < 1:
+            img = cv2.resize(img, (round(w * scale), round(h * scale)))
+            h, w = img.shape[:2]
+        if _face_det is None:
+            _face_det = cv2.FaceDetectorYN.create(FACE_MODEL, "", (w, h), 0.75)
+        _face_det.setInputSize((w, h))
+        _, faces = _face_det.detect(img)
+        if faces is None or not len(faces):
+            return None
+        x, y, fw, fh = max(faces, key=lambda f: f[2] * f[3])[:4]
+        if fh / h < 0.07:
+            return None
+        return float((x + fw / 2) / w), float((y + fh / 2) / h), float(fh / h)
+    except Exception as e:  # noqa: BLE001
+        log.warning("face detection unavailable: %s", e)
+        return None
+
+
 @dataclass
 class Photo:
     image: bytes                 # JPEG bytes, already resized
@@ -52,6 +89,7 @@ class Photo:
     likely_year: int | None = None  # Brave only: the searched year, when the result itself mentions it
     era: str = ""                # Brave only: a decade the result mentions, e.g. "1990s"
     from_title: str = ""         # TMDB still: the movie/show it's from
+    face: tuple[float, float, float] | None = None   # (cx, cy, height) as fractions, if a face was found
 
 
 @dataclass
@@ -328,7 +366,8 @@ class Sources:
             pool.sort(key=lambda c: (abs(c["year"] - target), -c["size"]))
         else:
             pool.sort(key=lambda c: (c["year"], c["size"]), reverse=True)
-        for c in pool[:4]:
+        fallback = None
+        for c in pool[:6]:
             ii = c["page"]["_ii"]
             raw = None
             for u in dict.fromkeys(x for x in (ii.get("thumburl"), ii.get("url")) if x):
@@ -342,14 +381,18 @@ class Sources:
             artist = _strip(em.get("Artist", {}).get("value", ""))[:80]
             lic = _strip(em.get("LicenseShortName", {}).get("value", ""))
             credit = " · ".join(x for x in (artist, lic) if x) + " · Wikimedia Commons"
-            return Photo(jpg, c["year"], "commons", credit, ii.get("descriptionurl", ""))
-        return None
+            photo = Photo(jpg, c["year"], "commons", credit, ii.get("descriptionurl", ""), face=find_face(jpg))
+            if photo.face:
+                return photo
+            fallback = fallback or photo      # dated Commons photo with no clear face: last resort
+        return fallback
 
     # ----------------------------------------------------------------- Brave
     async def _brave_search(self, member: CastMember, queries: list[tuple[str, int | None]],
                             check=None, allow_stills: bool = False) -> Photo | None:
         """Run queries in order and return the first result that passes the filters. `check(text)`, if
-        given, must return (likely_year, era) with at least one set, or the result is skipped."""
+        given, is called with (title, urls) and must return (likely_year, era) with at least one set, or
+        the result is skipped."""
         if not self.brave_key:
             return None
         surname = member.name.split()[-1].casefold()
@@ -376,7 +419,8 @@ class Sources:
                     continue
                 likely, era = None, ""
                 if check:
-                    likely, era = check(text)
+                    likely, era = check((r.get("title") or "").casefold(),
+                                        " ".join([r.get("url") or "", img]).casefold())
                     if not (likely or era):
                         continue
                 elif qyear:
@@ -389,10 +433,14 @@ class Sources:
                         continue
                     raw = await self._get_bytes(url)
                     jpg = raw and self._to_jpeg(raw)
+                    face = jpg and find_face(jpg)
+                    if jpg and not face:
+                        log.info("brave skip (no face): %s", (r.get("title") or "")[:80])
+                        break
                     if jpg:
                         src = r.get("source") or r.get("url") or ""
                         return Photo(jpg, None, "brave", f"via {src}" if src else "via Brave image search",
-                                     r.get("url", ""), likely, era)
+                                     r.get("url", ""), likely, era, face=face)
         return None
 
     async def brave_photo(self, member: CastMember) -> Photo | None:
@@ -451,12 +499,14 @@ class Sources:
             pool.sort(key=lambda c: (abs(c["year"] - target), c["type"] != "still", -c["votes"]))
         else:
             pool.sort(key=lambda c: (-c["year"], c["type"] != "still", -c["votes"]))
-        for c in pool[:3]:
+        for c in pool[:6]:
             raw = await self._get_bytes(TMDB_IMG + c["path"])
             jpg = raw and self._to_jpeg(raw)
-            if jpg:
+            face = jpg and find_face(jpg)     # skips title cards, logos and shots without a clear face
+            if face:
                 return Photo(jpg, c["year"], "tmdb_still", f"{c['title']} ({c['year']}) · TMDB",
-                             f"https://www.themoviedb.org/person/{member.tmdb_id}", from_title=c["title"])
+                             f"https://www.themoviedb.org/person/{member.tmdb_id}", from_title=c["title"],
+                             face=face)
         return None
 
     async def tmdb_photo(self, member: CastMember) -> Photo | None:
@@ -467,7 +517,8 @@ class Sources:
         if not jpg:
             return None
         return Photo(jpg, None, "tmdb", "TMDB headshot",
-                     f"https://www.themoviedb.org/person/{member.tmdb_id}" if member.tmdb_id else "")
+                     f"https://www.themoviedb.org/person/{member.tmdb_id}" if member.tmdb_id else "",
+                     face=find_face(jpg))
 
     # ------------------------------------------------------------- combined
     async def best_photo(self, member: CastMember) -> Photo | None:
@@ -515,10 +566,15 @@ class Sources:
             if not photo:
                 decade_ok = decade >= member.born + 18
 
-                def check(text: str):
-                    years = [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", text)]
-                    if any(y > hi + 2 for y in years):   # page also mentions a later year: ambiguous
+                def check(title: str, urls: str):
+                    # Upload/date folders in URLs (/2019/05/, /uploads/2023/) say when the page was made,
+                    # not when the photo was taken, so they don't count.
+                    urls = re.sub(r"/(?:19|20)\d\d/(?:\d\d/)?|uploads/(?:19|20)\d\d", "/", urls)
+                    text = f"{title} {urls}"
+                    title_years = [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", title)]
+                    if any(y > hi + 2 for y in title_years):   # e.g. "Charlie Sheen 1994 vs 2024"
                         return None, ""
+                    years = title_years + [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", urls)]
                     yr = next((y for y in years if lo <= y <= hi), None)
                     short = str(decade)[2:]
                     era = (f"{decade}s" if decade_ok and
@@ -568,10 +624,17 @@ def side_by_side(left: Photo, right: Photo, left_label: str, right_label: str, h
     ims = []
     for p in (left, right):
         im = Image.open(io.BytesIO(p.image)).convert("RGB")
-        # Crop to matching 4:5 portrait panels. Wide shots keep the middle; tall shots keep the top,
-        # where the face usually is.
+        # Crop to matching 4:5 portrait panels. With a detected face, frame it head-and-shoulders with
+        # the face a bit above centre. Without one, wide shots keep the middle and tall shots the top.
         want = 0.8
-        if im.width / im.height > want:
+        if p.face:
+            cx, cy, fh = p.face[0] * im.width, p.face[1] * im.height, p.face[2] * im.height
+            ch = min(im.height, im.width / want, max(fh * 3.2, im.height * 0.35))
+            cw = ch * want
+            x = min(max(cx - cw / 2, 0), im.width - cw)
+            y = min(max(cy - ch * 0.42, 0), im.height - ch)
+            im = im.crop((round(x), round(y), round(x + cw), round(y + ch)))
+        elif im.width / im.height > want:
             w = round(im.height * want)
             x = (im.width - w) // 2
             im = im.crop((x, 0, x + w, im.height))
