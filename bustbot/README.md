@@ -81,8 +81,7 @@ React to any of the bot's photo posts:
 |---|---|
 | 👎 | Bans both photos for that person and edits the post to show the next best ones. |
 | ◀️ / ▶️ | Swaps only the prime (left) or only the recent (right) photo. |
-| :BUSTED: | The server's custom BUSTED emoji. Once enough people use it on a single-person post (`BUSTED_VOTES`, default 1 for testing), a BUSTED stamp goes over the recent photo. |
-| 1️⃣ - 6️⃣ | On a movie post, swaps that cast member's photos (in the order listed). |
+| :BUSTED: | The server's custom BUSTED emoji. Once enough people use it on a person's post (`BUSTED_VOTES`, default 1 for testing), a BUSTED stamp goes over the recent photo. |
 
 The bot removes your reaction afterwards so you can use it again (that needs the Manage Messages
 permission in the channel; without it the reaction just stays).
