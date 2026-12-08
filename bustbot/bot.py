@@ -51,6 +51,26 @@ SKIP_TITLES = {t.strip().casefold() for t in (env("SKIP_TITLES", "") or "").spli
 
 
 # ---------------------------------------------------------------------------- formatting
+def photo_year(p: Photo | None) -> int | None:
+    return p and (p.year or p.likely_year)
+
+
+def age_at(c: CastMember, p: Photo | None, recent: bool) -> str:
+    """'age 29' from the photo's year; for an undated recent photo, their age now (or at death)."""
+    if not c.born or not p:
+        return ""
+    y = photo_year(p)
+    if y:
+        return f"age {y - c.born}"
+    if p.era:
+        return "in their 20s"
+    if recent:
+        if c.died:
+            return f"died at {c.died - c.born}"
+        return f"now {dt.date.today().year - c.born}"
+    return ""
+
+
 def year_label(c: CastMember) -> str:
     p = c.photo
     if not p:
@@ -65,7 +85,9 @@ def year_label(c: CastMember) -> str:
         label = "Recent photo (year unknown)"
     else:
         label = "Photo (year unknown)"
-    return label + (f" · died {c.died}" if c.died else "")
+    age = age_at(c, p, recent=True)
+    label += f", {age}" if age else ""
+    return label + (f" · died {c.died}" if c.died and "died at" not in label else "")
 
 
 def short_year(p: Photo) -> str:
@@ -78,6 +100,13 @@ def short_year(p: Photo) -> str:
     return "Now" if p.source == "brave" else "Headshot"
 
 
+def panel_label(c: CastMember, p: Photo, recent: bool) -> str:
+    age, yr = age_at(c, p, recent), short_year(p)
+    if yr == "Now" and age.startswith("now "):
+        age = "age " + age[4:]
+    return f"{yr} · {age}" if age else yr
+
+
 def person_embed(c: CastMember, fname: str | None) -> discord.Embed:
     desc = f"as {c.character}\n" if c.character else ""
     desc += f"**{year_label(c)}**"
@@ -86,8 +115,8 @@ def person_embed(c: CastMember, fname: str | None) -> discord.Embed:
         then_txt = (f"still from {t.from_title} ({t.year})" if t.source == "tmdb_still" else
                     f"photo from {t.year}" if t.year else f"photo likely from {t.likely_year}" if t.likely_year
                     else f"photo from the {t.era}")
-        age = (t.year or t.likely_year) and c.born and f", around age {(t.year or t.likely_year) - c.born}"
-        desc += f"\nPrime (left): {then_txt}{age or ''}"
+        age = age_at(c, t, recent=False)
+        desc += f"\nPrime (left): {then_txt}" + (f", {age}" if age else "")
     e = discord.Embed(title=c.name, description=desc, color=0xC8102E,
                       url=(c.photo.page or None) if c.photo else None)
     if fname:
@@ -104,7 +133,7 @@ def photo_file(c: CastMember, i: int) -> tuple[discord.File | None, str | None]:
     data = c.photo.image
     if c.then:
         try:
-            data = side_by_side(c.then, c.photo, short_year(c.then), short_year(c.photo))
+            data = side_by_side(c.then, c.photo, panel_label(c, c.then, False), panel_label(c, c.photo, True))
         except Exception:  # noqa: BLE001
             log.exception("couldn't build side-by-side for %s", c.name)
     fname = f"p{i}.jpg"
