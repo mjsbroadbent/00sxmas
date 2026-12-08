@@ -79,15 +79,13 @@ React to any of the bot's photo posts:
 
 | Reaction | What happens |
 |---|---|
-| 👍 | Keeps those photos: that person always gets them from now on. On a movie post it keeps all six. |
 | 👎 | Bans both photos for that person and replies with the next best ones. |
 | ◀️ / ▶️ | Swaps only the prime (left) or only the recent (right) photo. |
 | 1️⃣ - 6️⃣ | On a movie post, swaps that cast member's photos (in the order listed). |
 
-To undo: remove your 👍 to un-keep, or tag the bot with `reset Vince Vaughn` to clear everything kept and
-banned for that person. `reset all` clears every vote (server admins only, i.e. Manage Server permission).
+To undo: tag the bot with `reset Vince Vaughn` to clear the banned photos for that person. `reset all` clears every vote (server admins only, i.e. Manage Server permission).
 
-Bans and pins live in `data/feedback.json` (pinned images in `data/pins/`). Every vote is also logged to
+Bans live in `data/feedback.json`. Every vote (including 👍, which otherwise does nothing) is also logged to
 `data/feedback-log.jsonl` with the photo's source, year and link, to see which sources get voted down.
 The bot only remembers its last 400 posts, and forgets them on restart, so vote on recent posts.
 

@@ -279,20 +279,17 @@ class BustBot(discord.Client):
                 self.shown.pop(next(iter(self.shown)))
 
     async def on_raw_reaction_add(self, ev: discord.RawReactionActionEvent):
-        """Votes on the bot's own photo posts. 👍 pins the photos, 👎 swaps them for the next best,
+        """Votes on the bot's own photo posts. 👎 swaps the photos for the next best,
         ◀️/▶️ swap only the prime (left) or recent (right) photo, 1️⃣-6️⃣ pick a person in a movie post."""
         if not self.user or ev.user_id == self.user.id or ev.message_id not in self.shown:
             return
         people, emoji = self.shown[ev.message_id], str(ev.emoji)
         user = getattr(ev.member, "display_name", None) or str(ev.user_id)
         single = len(people) == 1
-        if emoji in UP:
+        if emoji in UP:          # no action, but logged: useful when reviewing which sources work
             for c in people:
                 for slot, p in (("recent", c.photo), ("prime", c.then)):
-                    if p:
-                        self.src.pin(c, p, slot)
-                        log_vote(user, "up", c, slot, p)
-            log.info("%s pinned photos for %s", user, ", ".join(c.name for c in people))
+                    log_vote(user, "up", c, slot, p)
             return
         if emoji in NUMBERS and NUMBERS.index(emoji) < len(people):
             targets, slots = [people[NUMBERS.index(emoji)]], ("recent", "prime")
@@ -324,18 +321,6 @@ class BustBot(discord.Client):
             finally:
                 self.redoing.discard(lock)
 
-    async def on_raw_reaction_remove(self, ev: discord.RawReactionActionEvent):
-        """Taking back a 👍 un-keeps the photos it kept."""
-        if not self.user or ev.user_id == self.user.id or ev.message_id not in self.shown:
-            return
-        if str(ev.emoji) not in UP:
-            return
-        for c in self.shown[ev.message_id]:
-            for slot, p in (("recent", c.photo), ("prime", c.then)):
-                if p and self.src.unpin(c, p, slot):
-                    log_vote(str(ev.user_id), "unpin", c, slot, p)
-                    log.info("unpinned %s photo for %s", slot, c.name)
-
     async def _reset_cmd(self, msg: discord.Message, who: str):
         if who.casefold() in {"", "all", "everyone", "everything"}:
             perms = getattr(msg.author, "guild_permissions", None)
@@ -343,15 +328,15 @@ class BustBot(discord.Client):
                 await msg.reply("Only server admins can reset everyone. To reset one person: "
                                 f"`@{self.user.display_name} reset Vince Vaughn`.", mention_author=False)
                 return
-            pins, bans = self.src.reset()
-            await msg.reply(f"Cleared all votes: {pins} kept and {bans} banned photos.", mention_author=False)
+            _, bans = self.src.reset()
+            await msg.reply(f"Cleared all votes: {bans} banned photos.", mention_author=False)
             return
         person = await self.src.find_person(who)
         if not person:
             await msg.reply(f"I couldn't find anyone called “{who}”.", mention_author=False)
             return
-        pins, bans = self.src.reset(person)
-        await msg.reply(f"Cleared votes for {person.name}: {pins} kept and {bans} banned photos. "
+        _, bans = self.src.reset(person)
+        await msg.reply(f"Cleared votes for {person.name}: {bans} banned photos. "
                         "They'll get fresh photos next time.", mention_author=False)
 
     async def _redo(self, channel, message_id: int, c: CastMember, slots: tuple[str, ...], user: str):
@@ -404,7 +389,7 @@ class BustBot(discord.Client):
             await msg.reply("Tag me with an actor's name and I'll find the most recent photo I can, "
                             f"e.g. `@{self.user.display_name} Vince Vaughn`.\n"
                             f"`@{self.user.display_name} Elf` (or `movie Elf 2003`) posts a movie's top-billed cast.\n"
-                            "On my photos: 👍 keeps them, 👎 swaps them, ◀️/▶️ swap just the prime or recent "
+                            "On my photos: 👎 swaps them, ◀️/▶️ swap just the prime or recent "
                             "one, and on movie posts 1️⃣-6️⃣ swaps that person's photos. "
                             f"`@{self.user.display_name} reset <name>` clears votes for someone.",
                             mention_author=False)
