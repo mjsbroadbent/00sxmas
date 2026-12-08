@@ -29,6 +29,7 @@ _contact = os.environ.get("WIKIMEDIA_CONTACT", "").strip()
 UA = "00sXmasBustBot/1.1 (private Discord bot" + (f"; {_contact}" if _contact else "") + ") aiohttp"
 TMDB = "https://api.themoviedb.org/3"
 TMDB_IMG = "https://image.tmdb.org/t/p/w780"
+TMDB_IMG_FULL = "https://image.tmdb.org/t/p/original"   # stills: w780 is too small once cropped to a face
 COMMONS = "https://commons.wikimedia.org/w/api.php"
 WIKIDATA = "https://www.wikidata.org/w/api.php"
 BRAVE_IMG = "https://api.search.brave.com/res/v1/images/search"
@@ -131,6 +132,14 @@ def ref_feature(jpg: bytes):
         return None
     faces = [f for f in faces if f[1] is not None]
     return max(faces, key=lambda f: f[0][2])[1] if faces else None
+
+
+MIN_CROP_PX = 420         # the side-by-side panel is 640px tall; allow at most ~1.5x upscaling
+
+
+def crop_height(w: int, h: int, face: Face) -> float:
+    """Height in source pixels of the head-and-shoulders crop side_by_side takes around a face."""
+    return min(h, w / 0.8, max(face[2] * h * 3.2, h * 0.35))
 
 
 def find_face(jpg: bytes) -> Face | None:
@@ -253,7 +262,7 @@ class Sources:
             return bytes(buf)
 
     @staticmethod
-    def _to_jpeg(data: bytes, max_side: int = 1000) -> bytes | None:
+    def _to_jpeg(data: bytes, max_side: int = 1800) -> bytes | None:
         try:
             im = Image.open(io.BytesIO(data))
             im = im.convert("RGB")
@@ -284,6 +293,11 @@ class Sources:
 
     async def _face(self, member: CastMember, jpg: bytes, what: str) -> Face | None:
         face, why = await asyncio.to_thread(pick_face, jpg, await self._ref(member))
+        if face:
+            w, h = Image.open(io.BytesIO(jpg)).size
+            px = crop_height(w, h, face)
+            if px < MIN_CROP_PX:     # the face panel would be upscaled into a blur
+                face, why = None, f"too low-res ({px:.0f}px crop, need {MIN_CROP_PX})"
         if not face:
             log.info("face check failed for %s (%s): %s", member.name, what, why)
         return face
@@ -394,7 +408,7 @@ class Sources:
 
     async def _commons_files(self, params: dict, year_hint: int | None = None) -> list[dict]:
         base = {"action": "query", "format": "json", "formatversion": "2", "prop": "imageinfo",
-                "iiprop": "url|extmetadata|mime|size", "iiurlwidth": "960",
+                "iiprop": "url|extmetadata|mime|size", "iiurlwidth": "1920",
                 "iiextmetadatafilter": "DateTimeOriginal|Artist|LicenseShortName"}
         base.update(params)
         try:
@@ -654,7 +668,7 @@ class Sources:
         else:
             pool.sort(key=lambda c: (-c["year"], c["type"] != "still", -c["votes"]))
         for c in pool[:6]:
-            raw = await self._get_bytes(TMDB_IMG + c["path"])
+            raw = await self._get_bytes(TMDB_IMG_FULL + c["path"])
             jpg = raw and self._to_jpeg(raw)
             face = jpg and await self._face(member, jpg, "still")   # skips title cards and other people
             if face:
@@ -781,8 +795,8 @@ def side_by_side(left: Photo, right: Photo, left_label: str, right_label: str, h
         # the face a bit above centre. Without one, wide shots keep the middle and tall shots the top.
         want = 0.8
         if p.face:
-            cx, cy, fh = p.face[0] * im.width, p.face[1] * im.height, p.face[2] * im.height
-            ch = min(im.height, im.width / want, max(fh * 3.2, im.height * 0.35))
+            cx, cy = p.face[0] * im.width, p.face[1] * im.height
+            ch = crop_height(im.width, im.height, p.face)
             cw = ch * want
             x = min(max(cx - cw / 2, 0), im.width - cw)
             y = min(max(cy - ch * 0.42, 0), im.height - ch)
