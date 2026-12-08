@@ -81,9 +81,16 @@ class Sources:
             async with self.s.get(url, headers={"User-Agent": UA},
                                   timeout=aiohttp.ClientTimeout(total=20)) as r:
                 if r.status != 200 or not r.headers.get("Content-Type", "").startswith("image/"):
+                    log.warning("image download %s -> HTTP %s %s", url[:120], r.status,
+                                r.headers.get("Content-Type", ""))
                     return None
-                data = await r.content.read(limit + 1)
-                return data if len(data) <= limit else None
+                # content.read(n) returns only what has arrived so far, so read until the end.
+                buf = bytearray()
+                async for chunk in r.content.iter_chunked(65536):
+                    buf += chunk
+                    if len(buf) > limit:
+                        return None
+                return bytes(buf)
         except Exception as e:  # noqa: BLE001
             log.info("image download failed %s: %s", url, e)
             return None
@@ -99,7 +106,8 @@ class Sources:
             out = io.BytesIO()
             im.save(out, "JPEG", quality=87)
             return out.getvalue()
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            log.warning("couldn't decode image (%d bytes): %s", len(data), e)
             return None
 
     # ------------------------------------------------------------------ TMDB
@@ -206,7 +214,7 @@ class Sources:
 
     async def _commons_files(self, params: dict, year_hint: int | None = None) -> list[dict]:
         base = {"action": "query", "format": "json", "formatversion": "2", "prop": "imageinfo",
-                "iiprop": "url|extmetadata|mime|size", "iiurlwidth": "1000",
+                "iiprop": "url|extmetadata|mime|size", "iiurlwidth": "960",
                 "iiextmetadatafilter": "DateTimeOriginal|Artist|LicenseShortName"}
         base.update(params)
         try:
@@ -284,7 +292,11 @@ class Sources:
         scored.sort(key=lambda x: x[0], reverse=True)
         for _, p, year in scored[:4]:
             ii = p["_ii"]
-            raw = await self._get_bytes(ii.get("thumburl") or ii["url"])
+            raw = None
+            for u in dict.fromkeys(x for x in (ii.get("thumburl"), ii.get("url")) if x):
+                raw = await self._get_bytes(u)
+                if raw:
+                    break
             jpg = raw and self._to_jpeg(raw)
             if not jpg:
                 continue
