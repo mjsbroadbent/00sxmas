@@ -12,6 +12,7 @@ import os
 import random
 import re
 import time
+from contextlib import nullcontext as _nullcontext
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -20,7 +21,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 log = logging.getLogger("bustbot.sources")
 
-UA = "00sXmasBustBot/1.0 (private Discord bot; aiohttp)"
+# Wikimedia throttles anonymous-looking clients hard. WIKIMEDIA_CONTACT (an email or URL) is added to the
+# User-Agent, as their policy asks, which earns more generous limits.
+_contact = os.environ.get("WIKIMEDIA_CONTACT", "").strip()
+UA = "00sXmasBustBot/1.1 (private Discord bot" + (f"; {_contact}" if _contact else "") + ") aiohttp"
 TMDB = "https://api.themoviedb.org/3"
 TMDB_IMG = "https://image.tmdb.org/t/p/w780"
 COMMONS = "https://commons.wikimedia.org/w/api.php"
@@ -120,6 +124,7 @@ class Sources:
         self.brave_key = (brave_key or "").strip() or None
         self.min_year = min_year
         self._brave_lock = asyncio.Lock()
+        self._wm_sem = asyncio.Semaphore(2)          # at most 2 Wikimedia requests at a time
         self._brave_last = 0.0
         self._photo_cache: dict[str, tuple] = {}
 
@@ -127,30 +132,51 @@ class Sources:
     async def _get_json(self, url: str, params: dict | None = None, headers: dict | None = None):
         h = {"User-Agent": UA, "Accept": "application/json"}
         h.update(headers or {})
-        async with self.s.get(url, params=params, headers=h, timeout=aiohttp.ClientTimeout(total=20)) as r:
-            if r.status != 200:
-                body = (await r.text())[:200]
-                raise RuntimeError(f"GET {url} -> {r.status}: {body}")
-            return await r.json(content_type=None)
+        wikimedia = "wikimedia.org" in url or "wikidata.org" in url
+        if wikimedia:
+            params = {**(params or {}), "maxlag": "5"}
+        for attempt in range(4):
+            async with (self._wm_sem if wikimedia else _nullcontext()):
+                async with self.s.get(url, params=params, headers=h,
+                                      timeout=aiohttp.ClientTimeout(total=20)) as r:
+                    if r.status == 200:
+                        data = await r.json(content_type=None)
+                        lag = isinstance(data, dict) and (data.get("error") or {}).get("code") == "maxlag"
+                        if not lag:
+                            return data
+                        wait = 5
+                    elif r.status in (429, 503) and attempt < 3:
+                        try:
+                            wait = min(float(r.headers.get("Retry-After", "")), 30)
+                        except ValueError:
+                            wait = 2 * 2 ** attempt
+                    else:
+                        body = (await r.text())[:200]
+                        raise RuntimeError(f"GET {url} -> {r.status}: {body}")
+            log.info("%s throttled us, retrying in %.0fs", url.split("/")[2], wait)
+            await asyncio.sleep(wait)
+        raise RuntimeError(f"GET {url}: still throttled after retries")
 
     async def _get_bytes(self, url: str, limit: int = 15_000_000) -> bytes | None:
         try:
-            async with self.s.get(url, headers={"User-Agent": UA},
-                                  timeout=aiohttp.ClientTimeout(total=20)) as r:
-                if r.status != 200 or not r.headers.get("Content-Type", "").startswith("image/"):
-                    log.warning("image download %s -> HTTP %s %s", url[:120], r.status,
-                                r.headers.get("Content-Type", ""))
-                    return None
-                # content.read(n) returns only what has arrived so far, so read until the end.
-                buf = bytearray()
-                async for chunk in r.content.iter_chunked(65536):
-                    buf += chunk
-                    if len(buf) > limit:
-                        return None
-                return bytes(buf)
+            async with self._wm_sem if "wikimedia.org" in url else _nullcontext():
+                return await self._download(url, limit)
         except Exception as e:  # noqa: BLE001
             log.info("image download failed %s: %s", url, e)
             return None
+
+    async def _download(self, url: str, limit: int) -> bytes | None:
+        async with self.s.get(url, headers={"User-Agent": UA}, timeout=aiohttp.ClientTimeout(total=20)) as r:
+            if r.status != 200 or not r.headers.get("Content-Type", "").startswith("image/"):
+                log.warning("image download %s -> HTTP %s %s", url[:120], r.status, r.headers.get("Content-Type", ""))
+                return None
+            # content.read(n) returns only what has arrived so far, so read until the end.
+            buf = bytearray()
+            async for chunk in r.content.iter_chunked(65536):
+                buf += chunk
+                if len(buf) > limit:
+                    return None
+            return bytes(buf)
 
     @staticmethod
     def _to_jpeg(data: bytes, max_side: int = 1000) -> bytes | None:
@@ -560,7 +586,10 @@ class Sources:
             return hit[1]
         photo = None
         try:
-            photo = await self.commons_photo(member, lo, hi, (lo + hi) // 2)
+            try:
+                photo = await self.commons_photo(member, lo, hi, (lo + hi) // 2)
+            except Exception as e:  # noqa: BLE001  # Commons down/throttled: carry on with TMDB and Brave
+                log.warning("commons failed for %s prime photo: %s", member.name, e)
             if not photo:
                 photo = await self.tmdb_still_photo(member, lo, hi, (lo + hi) // 2)
             if not photo:
