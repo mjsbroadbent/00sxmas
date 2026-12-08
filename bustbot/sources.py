@@ -17,7 +17,7 @@ import re
 import unicodedata
 import time
 from contextlib import nullcontext as _nullcontext
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import aiohttp
@@ -230,7 +230,7 @@ class Sources:
             self._disk = json.loads(self._disk_path.read_text())
         except (OSError, ValueError):
             self._disk = {}
-        # Reaction feedback: photos voted down never come back for that person; voted-up ones are pinned.
+        # Reaction feedback: photos voted down never come back for that person.
         self._fb_path = Path(os.environ.get("FEEDBACK_FILE", "/data/feedback.json"))
         try:
             self._fb = json.loads(self._fb_path.read_text())
@@ -270,38 +270,12 @@ class Sources:
         pid = self.photo_id(photo.image)
         if pid not in ids:
             ids.append(pid)
-        if self._fb["pinned"].get(k, {}).get(slot, {}).get("id") == pid:
-            del self._fb["pinned"][k][slot]
         self._save_fb()
         self.forget(member)
-
-    def pin(self, member: CastMember, photo: Photo, slot: str) -> None:
-        k = self.person_key(member)
-        pid = self.photo_id(photo.image)
-        img = self._fb_path.with_name("pins") / f"{pid}.jpg"
-        try:
-            img.parent.mkdir(parents=True, exist_ok=True)
-            img.write_bytes(photo.image)
-        except OSError as e:
-            log.warning("could not save pinned photo: %s", e)
-            return
-        meta = {f: v for f, v in asdict(photo).items() if f != "image"}
-        self._fb["pinned"].setdefault(k, {})[slot] = {"id": pid, "file": str(img), "meta": meta}
-        self._save_fb()
-
-    def unpin(self, member: CastMember, photo: Photo, slot: str) -> bool:
-        """Drop a pin if it is this photo. True when something was unpinned."""
-        k = self.person_key(member)
-        e = self._fb["pinned"].get(k, {}).get(slot)
-        if not e or e["id"] != self.photo_id(photo.image):
-            return False
-        del self._fb["pinned"][k][slot]
-        self._save_fb()
-        self.forget(member)
-        return True
 
     def reset(self, member: CastMember | None = None) -> tuple[int, int]:
-        """Clear kept (pinned) and banned photos for one person, or everyone. Returns (pins, bans) cleared."""
+        """Clear banned photos (and any kept ones from the old 👍 feature) for one person, or everyone.
+        Returns (kept, bans) cleared."""
         keys = [self.person_key(member)] if member else list(set(self._fb["pinned"]) | set(self._fb["banned"]))
         pins = bans = 0
         for k in keys:
@@ -312,20 +286,6 @@ class Sources:
         self._save_fb()
         return pins, bans
 
-    def pinned(self, member: CastMember, slot: str) -> Photo | None:
-        e = self._fb["pinned"].get(self.person_key(member), {}).get(slot)
-        if not e:
-            return None
-        try:
-            meta = dict(e["meta"])
-            if meta.get("face"):
-                meta["face"] = tuple(meta["face"])
-            return Photo(Path(e["file"]).read_bytes(), **meta)
-        except (OSError, TypeError, KeyError) as err:
-            log.warning("pinned photo for %s unreadable: %s", member.name, err)
-            return None
-
-    # ------------------------------------------------------------------ HTTP
     def _wm_blocked(self) -> bool:
         return time.monotonic() < self._wm_block_until
 
@@ -861,10 +821,6 @@ class Sources:
         if hit and time.time() - hit[0] < 12 * 3600:
             member.died, member.born = hit[2]
             return hit[1]
-        photo = self.pinned(member, "recent")
-        if photo:          # born/died then come from TMDB in fill()
-            self._photo_cache[key] = (time.time(), photo, (member.died, member.born))
-            return photo
         for fn in (self.commons_photo, self.tmdb_still_photo, self.brave_photo, self.tmdb_photo):
             try:
                 photo = await fn(member)
@@ -881,9 +837,6 @@ class Sources:
         decade). Only photos with evidence of an adult age are used: a Commons capture date in the decade
         (and at least age 19), or a Brave result whose own page names such a year, or names the decade
         itself when the whole decade is past their 18th birthday."""
-        pinned = self.pinned(member, "prime")
-        if pinned:
-            return pinned
         if not member.born:
             return None
         this_year = dt.date.today().year
