@@ -1,11 +1,8 @@
 # Past Xmas marathon reruns (80s + 90s) - sequential schedule for ErsatzTV
 # Items that were missing are pre-wired as the fake show "Xmas Reruns" Season 1 (rerunNN keys).
 # Drop a file in /mnt/media/Ephemera/Xmas Reruns/Season 01/ named "Xmas Reruns - S01Exx - Name.ext",
-# scan library 2 (no reset: days count from the reset). Until then that slot is skipped.
-# Day placement counts from the reset date (D):
-#   80s marathon starts D+4 at 8:00 PM, 90s marathon starts D+6 at 10:35 PM.
-#   Written for a reset on Wed Dec 9 -> 80s Sun Dec 13 8 PM, 90s Tue Dec 15 10:35 PM.
-#   Resetting on another day? Change the number of noon/23:59 pairs (one pair = one day).
+# scan library 2 (a playout reset restarts the loop at the 80s lineup). Until then that slot is skipped.
+# Loops forever: 80s lineup, then 90s lineup, then back to the start.
 content:
   - search:
     key: yulelog
@@ -310,53 +307,7 @@ content:
 
 playout:
   - pre_roll: false
-  # D 23:59 (reset any time on day D)
-  - pad_until: "23:59"
-    content: yulelog
-    trim: true
-    custom_title: 'WPIX Yule Log'
-  # D+1 noon, then D+1 23:59
-  - pad_until: "12:00"
-    content: yulelog
-    trim: true
-    tomorrow: "true"
-    custom_title: 'WPIX Yule Log'
-  - pad_until: "23:59"
-    content: yulelog
-    trim: true
-    custom_title: 'WPIX Yule Log'
-  # D+2 noon, then D+2 23:59
-  - pad_until: "12:00"
-    content: yulelog
-    trim: true
-    tomorrow: "true"
-    custom_title: 'WPIX Yule Log'
-  - pad_until: "23:59"
-    content: yulelog
-    trim: true
-    custom_title: 'WPIX Yule Log'
-  # D+3 noon, then D+3 23:59
-  - pad_until: "12:00"
-    content: yulelog
-    trim: true
-    tomorrow: "true"
-    custom_title: 'WPIX Yule Log'
-  - pad_until: "23:59"
-    content: yulelog
-    trim: true
-    custom_title: 'WPIX Yule Log'
-  # D+4 noon
-  - pad_until: "12:00"
-    content: yulelog
-    trim: true
-    tomorrow: "true"
-    custom_title: 'WPIX Yule Log'
-  # ===== 80s Christmas marathon: D+4 8:00 PM =====
-  - pad_until: "20:00"
-    content: yulelog
-    trim: true
-    tomorrow: "true"
-    custom_title: 'WPIX Yule Log'
+  # ===== 80s Christmas marathon =====
   - count: 1
     content: trancers
     custom_title: 'Trancers'
@@ -408,12 +359,7 @@ playout:
     custom_title: 'Silent Night, Deadly Night Part 2'
   - count: 1
     content: elves
-  # ===== 90s Christmas marathon: D+6 10:35 PM (after midnight end of 80s) =====
-  - pad_until: "22:35"
-    content: yulelog
-    trim: true
-    tomorrow: "true"
-    custom_title: 'WPIX Yule Log'
+  # ===== 90s Christmas marathon =====
   - count: 1
     content: ads90
     custom_title: '90s Xmas Ads'
@@ -551,8 +497,4 @@ playout:
   - count: 1
     content: feeders2
     custom_title: 'Feeders 2: Slay Bells'
-  # Yule Log after the 90s marathon ends
-  - pad_until: "23:59"
-    content: yulelog
-    trim: true
-    custom_title: 'WPIX Yule Log'
+  # the playout repeats from the top when it reaches the end
