@@ -1,8 +1,9 @@
 # Past Xmas marathon reruns (80s + 90s) - sequential schedule for ErsatzTV
 # Lines marked MISSING are not on the server yet; add a content entry + playout line when the file arrives.
 # Day placement counts from the reset date (D):
-#   80s marathon starts D+5 at 8:00 PM, 90s marathon starts D+7 at 10:35 PM.
-#   Reset on Tue Dec 8 -> 80s Sun Dec 13 8 PM, 90s Tue Dec 15 10:35 PM.
+#   80s marathon starts D+4 at 8:00 PM, 90s marathon starts D+6 at 10:35 PM.
+#   Written for a reset on Wed Dec 9 -> 80s Sun Dec 13 8 PM, 90s Tue Dec 15 10:35 PM.
+#   Resetting on another day? Change the number of noon/23:59 pairs (one pair = one day).
 content:
   - search:
     key: yulelog
@@ -254,23 +255,13 @@ playout:
     content: yulelog
     trim: true
     custom_title: 'WPIX Yule Log'
-  # D+4 noon, then D+4 23:59
+  # D+4 noon
   - pad_until: "12:00"
     content: yulelog
     trim: true
     tomorrow: "true"
     custom_title: 'WPIX Yule Log'
-  - pad_until: "23:59"
-    content: yulelog
-    trim: true
-    custom_title: 'WPIX Yule Log'
-  # D+5 noon
-  - pad_until: "12:00"
-    content: yulelog
-    trim: true
-    tomorrow: "true"
-    custom_title: 'WPIX Yule Log'
-  # ===== 80s Christmas marathon: D+5 8:00 PM =====
+  # ===== 80s Christmas marathon: D+4 8:00 PM =====
   - pad_until: "20:00"
     content: yulelog
     trim: true
@@ -323,7 +314,7 @@ playout:
     custom_title: 'Silent Night, Deadly Night Part 2'
   - count: 1
     content: elves
-  # ===== 90s Christmas marathon: D+7 10:35 PM (after midnight end of 80s) =====
+  # ===== 90s Christmas marathon: D+6 10:35 PM (after midnight end of 80s) =====
   - pad_until: "22:35"
     content: yulelog
     trim: true
