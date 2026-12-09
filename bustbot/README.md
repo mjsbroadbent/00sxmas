@@ -111,7 +111,7 @@ The bot only remembers its last 400 posts, and forgets them on restart, so vote 
 | `FRESH_EMOJI` / `BUSTED_EMOJI` | FRESH / BUSTED | Names of the custom emoji that count as votes. |
 | `MARATHON_CHANNEL_ID` | same as `DISCORD_CHANNEL_ID` | Channel (ID or link) for the automatic movie-start posts, if they should go somewhere other than tag replies. |
 | `OMDB_API_KEY` | blank | Free key from omdbapi.com for reliable IMDb scores in the movie fact sheet. Without it the bot reads IMDb's page, which sometimes refuses bots. |
-| | | Movie-start posts get a fact sheet (Wikipedia, IMDb and Letterboxd scores, credits, money, dates). Tag lookups don't. The bot gathers each sheet as soon as the movie shows up in the guide for the marathon window, retries a missing score hourly, and keeps sheets 3 days in `/data/wikimedia-cache.json`. |
+| | | Movie-start posts get a fact sheet (Wikipedia, IMDb and Letterboxd scores, credits, money, dates). Tag lookups only do when they start with `info` (`@BustBot info Elf`), which also works for people (breakout role, best-known parts, highest-grossing film, awards, relationships, from TMDB, Wikidata and Wikipedia; cached a week). The bot gathers each sheet as soon as the movie shows up in the guide for the marathon window, retries a missing score hourly, and keeps sheets 3 days in `/data/wikimedia-cache.json`. |
 | `AGE_CANDIDATES` | 3 | How many undated recent web photos to compare. The one where the person looks oldest (by an age-estimation model) is used, so a throwback photo in a new article loses. 0 or 1 turns this off. |
 | `SKIP_TITLES` | blank | Movie titles to never post for, separated by `|` |
 
