@@ -1,0 +1,24 @@
+# ErsatzTV channel stream selector: burn in English subtitles on foreign-language
+# films only. English films play with no subtitles.
+#
+# A film gets subtitles only when it has a sidecar file next to it named
+#   <movie file name without extension>.en.forced.srt   (or .eng.forced.srt)
+# Only forced SRT tracks qualify, so image subs (PGS/VobSub) never break the
+# stream, and "Extract Embedded (Text) Subtitles" can stay off.
+#
+# Install to ErsatzTV's scripts/channel-stream-selectors/ folder, then on the
+# channel set Stream Selector Mode = Custom and pick this file.
+items:
+  # Japanese audio (Tokyo Godfathers) over its English dub, with the English sidecar.
+  - audio_language: [jpn, ja]
+    subtitle_language: [eng, en]
+    subtitle_condition: "forced == true && codec == 'subrip'"
+
+  # Any other film with a forced English sidecar: original audio + those subtitles.
+  - audio_language: ["*"]
+    subtitle_language: [eng, en]
+    subtitle_condition: "forced == true && codec == 'subrip'"
+
+  # Everything else: English audio when there is one, no subtitles.
+  - audio_language: [eng, en, "*"]
+    disable_subtitles: true
