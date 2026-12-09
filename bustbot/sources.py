@@ -211,6 +211,12 @@ class Movie:
     year: int | None
     tmdb_id: int
     cast: list[CastMember] = field(default_factory=list)
+    info: dict = field(default_factory=dict)     # see Sources.movie_info
+
+
+BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+              "Chrome/131.0 Safari/537.36")
+OMDB_KEY = os.environ.get("OMDB_API_KEY", "").strip()
 
 
 class Sources:
@@ -977,8 +983,96 @@ class Sources:
             return None
         mid, mtitle, myear = found
         cast = await self.movie_cast(mid, top)
-        await asyncio.gather(*(self.fill(c) for c in cast))
-        return Movie(mtitle, myear, mid, cast)
+        info, _ = await asyncio.gather(self.movie_info(mid), asyncio.gather(*(self.fill(c) for c in cast)))
+        return Movie(mtitle, myear, mid, cast, info)
+
+    # ------------------------------------------------------------- movie facts
+    async def movie_info(self, tmdb_id: int) -> dict:
+        """Facts for the movie header: TMDB for credits, money, dates and companies; IMDb and Letterboxd
+        for their scores (best effort: either site may refuse a bot); Wikipedia via Wikidata."""
+        try:
+            d = await self.tmdb(f"/movie/{tmdb_id}", append_to_response="credits,external_ids")
+        except Exception as e:  # noqa: BLE001
+            log.warning("tmdb movie details failed for %s: %s", tmdb_id, e)
+            return {}
+        crew = (d.get("credits") or {}).get("crew") or []
+        person = lambda c: {"name": c["name"], "url": f"https://www.themoviedb.org/person/{c['id']}"}
+        directors = [person(c) for c in crew if c.get("job") == "Director"]
+        writers, seen = [], set()
+        for c in crew:
+            if c.get("department") == "Writing" and c["id"] not in seen:
+                seen.add(c["id"])
+                writers.append(person(c))
+        cast = sorted((d.get("credits") or {}).get("cast") or [], key=lambda c: c.get("order", 999))[:20]
+        ext = d.get("external_ids") or {}
+        imdb_id = d.get("imdb_id") or ext.get("imdb_id")
+        title, year = d.get("title") or "", _year(d.get("release_date"))
+        info = {
+            "title": title, "year": year,
+            "directors": directors, "writers": writers[:6],
+            "cast": [person(c) for c in cast],
+            "companies": [c["name"] for c in d.get("production_companies") or []][:4],
+            "budget": d.get("budget") or None, "revenue": d.get("revenue") or None,
+            "release_date": d.get("release_date") or None,
+            "countries": [c["name"] for c in d.get("production_countries") or []],
+            "imdb_url": f"https://www.imdb.com/title/{imdb_id}/" if imdb_id else None,
+            "letterboxd_url": f"https://letterboxd.com/tmdb/{tmdb_id}/",
+            "tmdb_url": f"https://www.themoviedb.org/movie/{tmdb_id}",
+        }
+        wiki, imdb_score, lb_score = await asyncio.gather(
+            self._wikipedia_url(ext.get("wikidata_id"), title, year),
+            self._imdb_score(imdb_id), self._letterboxd_score(tmdb_id))
+        info.update(wiki_url=wiki, imdb_score=imdb_score, letterboxd_score=lb_score)
+        log.info("movie info for %s: imdb %s, letterboxd %s, wiki %s", title, imdb_score, lb_score, bool(wiki))
+        return info
+
+    async def _wikipedia_url(self, qid: str | None, title: str, year: int | None) -> str:
+        if qid:
+            try:
+                d = await self._get_json(WIKIDATA, {"action": "wbgetentities", "ids": qid, "props": "sitelinks",
+                                                    "sitefilter": "enwiki", "format": "json"})
+                t = ((d.get("entities") or {}).get(qid, {}).get("sitelinks") or {}).get("enwiki", {}).get("title")
+                if t:
+                    # Parentheses (e.g. "Elf_(film)") would end a Discord markdown link early.
+                    return ("https://en.wikipedia.org/wiki/" + t.replace(" ", "_")
+                            .replace("(", "%28").replace(")", "%29"))
+            except Exception as e:  # noqa: BLE001
+                log.info("wikipedia link lookup failed for %s: %s", title, e)
+        from urllib.parse import quote_plus
+        return f"https://en.wikipedia.org/w/index.php?search={quote_plus(f'{title} {year or ''} film')}"
+
+    async def _page(self, url: str) -> str | None:
+        try:
+            async with self.s.get(url, headers={"User-Agent": BROWSER_UA, "Accept-Language": "en-US,en;q=0.9"},
+                                  timeout=aiohttp.ClientTimeout(total=10)) as r:
+                if r.status != 200:
+                    log.info("%s -> HTTP %s", url, r.status)
+                    return None
+                return await r.text()
+        except Exception as e:  # noqa: BLE001
+            log.info("%s failed: %s", url, e)
+            return None
+
+    async def _imdb_score(self, imdb_id: str | None) -> str | None:
+        """IMDb rating out of 10: OMDb when OMDB_API_KEY is set, else IMDb's own page data."""
+        if not imdb_id:
+            return None
+        if OMDB_KEY:
+            try:
+                d = await self._get_json("https://www.omdbapi.com/", {"i": imdb_id, "apikey": OMDB_KEY})
+                if d.get("imdbRating") not in (None, "N/A"):
+                    return d["imdbRating"]
+            except Exception as e:  # noqa: BLE001
+                log.info("omdb failed for %s: %s", imdb_id, e)
+        html_text = await self._page(f"https://www.imdb.com/title/{imdb_id}/")
+        m = html_text and re.search(r'"aggregateRating"\s*:\s*\{[^}]*?"ratingValue"\s*:\s*"?([\d.]+)', html_text)
+        return m.group(1) if m else None
+
+    async def _letterboxd_score(self, tmdb_id: int) -> str | None:
+        """Letterboxd average out of 5, from the film page's meta tags (letterboxd.com/tmdb/<id> redirects)."""
+        html_text = await self._page(f"https://letterboxd.com/tmdb/{tmdb_id}/")
+        m = html_text and re.search(r'name="twitter:data2" content="([\d.]+) out of 5"', html_text)
+        return f"{float(m.group(1)):.1f}" if m else None
 
 
 STAMPS = {"busted": os.environ.get("BUSTED_STAMP", str(Path(__file__).with_name("busted.png"))),
