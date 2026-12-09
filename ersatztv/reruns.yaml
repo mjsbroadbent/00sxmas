@@ -1,0 +1,429 @@
+# Past Xmas marathon reruns (80s + 90s) - sequential schedule for ErsatzTV
+# Lines marked MISSING are not on the server yet; add a content entry + playout line when the file arrives.
+# Day placement counts from the reset date (D):
+#   80s marathon starts D+5 at 8:00 PM, 90s marathon starts D+7 at 10:35 PM.
+#   Reset on Tue Dec 8 -> 80s Sun Dec 13 8 PM, 90s Tue Dec 15 10:35 PM.
+content:
+  - search:
+    key: yulelog
+    query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:0 AND episode_number:1'
+    order: chronological
+  - search:
+    key: trancers
+    query: 'type:movie AND title:"Trancers" AND release_date:1984*'
+    order: chronological
+  - search:
+    key: gameover
+    query: 'type:movie AND title:"Game Over" AND release_date:1984*'
+    order: chronological
+  - search:
+    key: lethal
+    query: 'type:movie AND title:"Lethal Weapon" AND release_date:1987*'
+    order: chronological
+  - search:
+    key: diehard
+    query: 'type:movie AND title:"Die Hard" AND release_date:1988*'
+    order: chronological
+  - search:
+    key: invasion
+    query: 'type:movie AND title:"Invasion U.S.A." AND release_date:1985*'
+    order: chronological
+  - search:
+    key: ernest
+    query: 'type:movie AND title:"Ernest Saves Christmas" AND release_date:1988*'
+    order: chronological
+  - search:
+    key: garfield
+    query: 'type:movie AND title:"A Garfield Christmas" AND release_date:1987*'
+    order: chronological
+  - search:
+    key: heman
+    query: 'type:movie AND title:"He-Man and She-Ra A Christmas Special" AND release_date:1985*'
+    order: chronological
+  - search:
+    key: xmasstory
+    query: 'type:movie AND title:"A Christmas Story" AND release_date:1983*'
+    order: chronological
+  - search:
+    key: xmasvac
+    query: 'type:movie AND title:"National Lampoon''s Christmas Vacation" AND release_date:1989*'
+    order: chronological
+  - search:
+    key: trading
+    query: 'type:movie AND title:"Trading Places" AND release_date:1983*'
+    order: chronological
+  - search:
+    key: surething
+    query: 'type:movie AND title:"The Sure Thing" AND release_date:1985*'
+    order: chronological
+  - search:
+    key: scrooged
+    query: 'type:movie AND title:"Scrooged" AND release_date:1988*'
+    order: chronological
+  - search:
+    key: gremlins
+    query: 'type:movie AND title:"Gremlins" AND release_date:1984*'
+    order: chronological
+  - search:
+    key: crypt
+    query: 'type:episode AND show_title:"Tales from the Crypt" AND season_number:1 AND episode_number:2'
+    order: chronological
+  - search:
+    key: xmasevil
+    query: 'type:movie AND title:"Christmas Evil" AND release_date:1980*'
+    order: chronological
+  - search:
+    key: sndn1
+    query: 'type:movie AND title:"Silent Night Deadly Night" AND release_date:1984*'
+    order: chronological
+  - search:
+    key: sndn2
+    query: 'type:movie AND title:"Silent Night Deadly Night Part 2" AND release_date:1987*'
+    order: chronological
+  - search:
+    key: elves
+    query: 'type:movie AND title:"Elves" AND release_date:1989*'
+    order: chronological
+  - search:
+    key: ads90
+    query: 'type:movie AND title:"90sxmasads"'
+    order: chronological
+  - search:
+    key: xmaslight
+    query: 'type:movie AND title:"The Christmas Light" AND release_date:1995*'
+    order: chronological
+  - search:
+    key: xmastree
+    query: 'type:movie AND title:"The Christmas Tree" AND release_date:1991*'
+    order: chronological
+  - search:
+    key: christy
+    query: 'type:movie AND title:"Christy Santa''s First Female Reindeer" AND release_date:1996*'
+    order: chronological
+  - search:
+    key: brigade
+    query: 'type:movie AND title:"The Christmas Brigade" AND release_date:1997*'
+    order: chronological
+  - search:
+    key: lookwho
+    query: 'type:movie AND title:"Look Who''s Talking Now" AND release_date:1993*'
+    order: chronological
+  - search:
+    key: munsters
+    query: 'type:movie AND title:"The Munsters'' Scary Little Christmas" AND release_date:1996*'
+    order: chronological
+  - search:
+    key: jackfrost98
+    query: 'type:movie AND title:"Jack Frost" AND release_date:1998*'
+    order: chronological
+  - search:
+    key: ref
+    query: 'type:movie AND title:"The Ref" AND release_date:1994*'
+    order: chronological
+  - search:
+    key: mixednuts
+    query: 'type:movie AND title:"Mixed Nuts" AND release_date:1994*'
+    order: chronological
+  - search:
+    key: muppet
+    query: 'type:movie AND title:"The Muppet Christmas Carol" AND release_date:1992*'
+    order: chronological
+  - search:
+    key: edward
+    query: 'type:movie AND title:"Edward Scissorhands" AND release_date:1990*'
+    order: chronological
+  - search:
+    key: diehard2
+    query: 'type:movie AND title:"Die Hard 2" AND release_date:1990*'
+    order: chronological
+  - search:
+    key: batmanreturns
+    query: 'type:movie AND title:"Batman Returns" AND release_date:1992*'
+    order: chronological
+  - search:
+    key: darkangel
+    query: 'type:movie AND title:"Dark Angel" AND release_date:1990*'
+    order: chronological
+  - search:
+    key: abraxas
+    query: 'type:movie AND title:"Abraxas Guardian of the Universe" AND release_date:1990*'
+    order: chronological
+  - search:
+    key: muscles
+    query: 'type:movie AND title:"Santa with Muscles" AND release_date:1996*'
+    order: chronological
+  - search:
+    key: skipatrol
+    query: 'type:movie AND title:"Ski Patrol" AND release_date:1990*'
+    order: chronological
+  - search:
+    key: beast
+    query: 'type:movie AND title:"The Day of the Beast" AND release_date:1995*'
+    order: chronological
+  - search:
+    key: homexmas
+    query: 'type:movie AND title:"I''ll Be Home for Christmas" AND release_date:1998*'
+    order: chronological
+  - search:
+    key: santaclause
+    query: 'type:movie AND title:"The Santa Clause" AND release_date:1994*'
+    order: chronological
+  - search:
+    key: jingle
+    query: 'type:movie AND title:"Jingle All the Way" AND release_date:1996*'
+    order: chronological
+  - search:
+    key: goof
+    query: 'type:movie AND title:"Have Yourself a Goofy Little Christmas With Darkwing Duck" AND release_date:1998*'
+    order: chronological
+  - search:
+    key: nightmare
+    query: 'type:movie AND title:"The Nightmare Before Christmas" AND release_date:1993*'
+    order: chronological
+  - search:
+    key: homealone
+    query: 'type:movie AND title:"Home Alone" AND release_date:1990*'
+    order: chronological
+  - search:
+    key: homealone2
+    query: 'type:movie AND title:"Home Alone 2 Lost in New York" AND release_date:1992*'
+    order: chronological
+  - search:
+    key: homealone3
+    query: 'type:movie AND title:"Home Alone 3" AND release_date:1997*'
+    order: chronological
+  - search:
+    key: bundy
+    query: 'type:movie AND title:"Married with Children" AND release_date:2018*'
+    order: chronological
+  - search:
+    key: jackfrost97
+    query: 'type:movie AND title:"Jack Frost" AND release_date:1997*'
+    order: chronological
+  - search:
+    key: santaclaws
+    query: 'type:movie AND title:"Santa Claws" AND release_date:1996*'
+    order: chronological
+  - search:
+    key: sndn4
+    query: 'type:movie AND title:"Silent Night Deadly Night 4" AND release_date:1990*'
+    order: chronological
+  - search:
+    key: sndn5
+    query: 'type:movie AND title:"Silent Night Deadly Night 5" AND release_date:1991*'
+    order: chronological
+  - search:
+    key: feeders2
+    query: 'type:movie AND title:"Feeders 2 Slay Bells" AND release_date:1998*'
+    order: chronological
+
+playout:
+  - pre_roll: false
+  # D 23:59 (reset any time on day D)
+  - pad_until: "23:59"
+    content: yulelog
+    trim: true
+    custom_title: 'WPIX Yule Log'
+  # D+1 noon, then D+1 23:59
+  - pad_until: "12:00"
+    content: yulelog
+    trim: true
+    tomorrow: "true"
+    custom_title: 'WPIX Yule Log'
+  - pad_until: "23:59"
+    content: yulelog
+    trim: true
+    custom_title: 'WPIX Yule Log'
+  # D+2 noon, then D+2 23:59
+  - pad_until: "12:00"
+    content: yulelog
+    trim: true
+    tomorrow: "true"
+    custom_title: 'WPIX Yule Log'
+  - pad_until: "23:59"
+    content: yulelog
+    trim: true
+    custom_title: 'WPIX Yule Log'
+  # D+3 noon, then D+3 23:59
+  - pad_until: "12:00"
+    content: yulelog
+    trim: true
+    tomorrow: "true"
+    custom_title: 'WPIX Yule Log'
+  - pad_until: "23:59"
+    content: yulelog
+    trim: true
+    custom_title: 'WPIX Yule Log'
+  # D+4 noon, then D+4 23:59
+  - pad_until: "12:00"
+    content: yulelog
+    trim: true
+    tomorrow: "true"
+    custom_title: 'WPIX Yule Log'
+  - pad_until: "23:59"
+    content: yulelog
+    trim: true
+    custom_title: 'WPIX Yule Log'
+  # D+5 noon
+  - pad_until: "12:00"
+    content: yulelog
+    trim: true
+    tomorrow: "true"
+    custom_title: 'WPIX Yule Log'
+  # ===== 80s Christmas marathon: D+5 8:00 PM =====
+  - pad_until: "20:00"
+    content: yulelog
+    trim: true
+    tomorrow: "true"
+    custom_title: 'WPIX Yule Log'
+  - count: 1
+    content: trancers
+  - count: 1
+    content: gameover
+    custom_title: 'Game Over'
+  - count: 1
+    content: lethal
+  - count: 1
+    content: diehard
+  - count: 1
+    content: invasion
+  - count: 1
+    content: ernest
+  - count: 1
+    content: garfield
+    custom_title: 'A Garfield Christmas Special'
+  - count: 1
+    content: heman
+  # MISSING: Christmas at Pee-wee's Playhouse
+  # MISSING: The Simpsons – Simpsons Roasting on an Open Fire
+  - count: 1
+    content: xmasstory
+  - count: 1
+    content: xmasvac
+  - count: 1
+    content: trading
+  - count: 1
+    content: surething
+  - count: 1
+    content: scrooged
+  - count: 1
+    content: gremlins
+  - count: 1
+    content: crypt
+    custom_title: 'Tales from the Crypt – And All Through the House'
+  - count: 1
+    content: xmasevil
+  - count: 1
+    content: sndn1
+    custom_title: 'Silent Night, Deadly Night'
+  - count: 1
+    content: sndn2
+    custom_title: 'Silent Night, Deadly Night Part 2'
+  - count: 1
+    content: elves
+  # ===== 90s Christmas marathon: D+7 10:35 PM (after midnight end of 80s) =====
+  - pad_until: "22:35"
+    content: yulelog
+    trim: true
+    tomorrow: "true"
+    custom_title: 'WPIX Yule Log'
+  - count: 1
+    content: ads90
+    custom_title: '90s Xmas Ads'
+  - count: 1
+    content: xmaslight
+  - count: 1
+    content: xmastree
+  - count: 1
+    content: christy
+    custom_title: 'Christy: Santa''s First Female Reindeer'
+  - count: 1
+    content: brigade
+  - count: 1
+    content: lookwho
+  # MISSING: Power Rangers – Alpha's Magical Christmas
+  # MISSING: Waiting for Santa
+  - count: 1
+    content: munsters
+  - count: 1
+    content: jackfrost98
+  - count: 1
+    content: ref
+  - count: 1
+    content: mixednuts
+  - count: 1
+    content: muppet
+  - count: 1
+    content: edward
+  - count: 1
+    content: diehard2
+  - count: 1
+    content: batmanreturns
+  # MISSING: The Simpsons – Marge Be Not Proud
+  # MISSING: Beavis and Butt-Head – Season's Greetings I
+  # MISSING: Dinosaurs – Refrigerator Day
+  # MISSING: Beavis and Butt-Head – Season's Greetings II
+  # MISSING: We Wish You a Turtle Christmas
+  - count: 1
+    content: darkangel
+  - count: 1
+    content: abraxas
+    custom_title: 'Abraxas, Guardian of the Universe'
+  - count: 1
+    content: muscles
+  - count: 1
+    content: skipatrol
+  # MISSING: EuroTrash – 1997 Christmas Special
+  - count: 1
+    content: beast
+  - count: 1
+    content: homexmas
+  - count: 1
+    content: santaclause
+  # MISSING: Merry Christmas, Mr. Bean
+  - count: 1
+    content: jingle
+  - count: 1
+    content: goof
+    custom_title: 'Goof Troop Christmas'
+  # MISSING: Animaniacs – 'Twas the Day Before Christmas
+  # MISSING: Super Mario – The Night Before Cave Christmas
+  # MISSING: TaleSpin – Jolly Molly Christmas
+  # MISSING: Darkwing Duck – It's a Wonderful Leaf
+  # MISSING: X-Men – Have Yourself a Morlock Little X-Mas
+  # MISSING: Batman – Christmas with the Joker
+  - count: 1
+    content: nightmare
+  - count: 1
+    content: homealone
+  - count: 1
+    content: homealone2
+    custom_title: 'Home Alone 2: Lost in New York'
+  - count: 1
+    content: homealone3
+  # MISSING: South Park – Mr. Hankey's Christmas Classics
+  # MISSING: Beavis and Butt-Head – Letters to Santa Butthead
+  # MISSING: EuroTrash – Jingle Bells, Jingle Balls
+  # MISSING: Beavis and Butt-Head – Letters to Santa Butthead 2
+  - count: 1
+    content: bundy
+    custom_title: 'Married with Children – It''s a Bundyful Life'
+  # MISSING: Beavis and Butt-Head Do Christmas
+  - count: 1
+    content: jackfrost97
+  - count: 1
+    content: santaclaws
+  - count: 1
+    content: sndn4
+    custom_title: 'Silent Night, Deadly Night 4: Initiation'
+  - count: 1
+    content: sndn5
+    custom_title: 'Silent Night, Deadly Night 5: The Toy Maker'
+  - count: 1
+    content: feeders2
+    custom_title: 'Feeders 2: Slay Bells'
+  # Yule Log after the 90s marathon ends
+  - pad_until: "23:59"
+    content: yulelog
+    trim: true
+    custom_title: 'WPIX Yule Log'
