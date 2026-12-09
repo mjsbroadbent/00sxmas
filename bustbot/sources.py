@@ -211,6 +211,12 @@ class Movie:
     year: int | None
     tmdb_id: int
     cast: list[CastMember] = field(default_factory=list)
+    info: dict = field(default_factory=dict)     # see Sources.movie_info
+
+
+BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+              "Chrome/131.0 Safari/537.36")
+OMDB_KEY = os.environ.get("OMDB_API_KEY", "").strip()
 
 
 class Sources:
@@ -305,7 +311,7 @@ class Sources:
     async def _get_json(self, url: str, params: dict | None = None, headers: dict | None = None):
         h = {"User-Agent": UA, "Accept": "application/json"}
         h.update(headers or {})
-        wikimedia = "wikimedia.org" in url or "wikidata.org" in url
+        wikimedia = "wikimedia.org" in url or "wikidata.org" in url or "wikipedia.org" in url
         if wikimedia:
             # When Wikimedia throttles, waiting it out stacked up into minutes across 6 people. Instead,
             # skip it for a while and let TMDB stills / Brave fill in.
@@ -971,14 +977,319 @@ class Sources:
             member.then = await self.prime_photo(member)
 
     async def movie_with_photos(self, title: str, year: int | None = None,
-                                guids: list[str] | None = None, top: int = 6) -> Movie | None:
+                                guids: list[str] | None = None, top: int = 6,
+                                with_info: bool = False) -> Movie | None:
+        """with_info adds the fact sheet (marathon posts only; tag lookups skip it)."""
         found = await self.find_movie(title, year, guids)
         if not found:
             return None
         mid, mtitle, myear = found
         cast = await self.movie_cast(mid, top)
-        await asyncio.gather(*(self.fill(c) for c in cast))
-        return Movie(mtitle, myear, mid, cast)
+        info, _ = await asyncio.gather(self.movie_info(mid) if with_info else asyncio.sleep(0, {}),
+                                       asyncio.gather(*(self.fill(c) for c in cast)))
+        return Movie(mtitle, myear, mid, cast, info)
+
+    async def prefetch_info(self, title: str, year: int | None = None, guids: list[str] | None = None) -> dict:
+        """Collect a marathon movie's fact sheet ahead of time so its post doesn't wait on (or miss) the
+        IMDb/Letterboxd scrapes."""
+        found = await self.find_movie(title, year, guids)
+        return await self.movie_info(found[0]) if found else {}
+
+    # ------------------------------------------------------------- movie facts
+    async def movie_info(self, tmdb_id: int) -> dict:
+        """The fact sheet, from the disk cache when it was collected in the last 3 days. A fresh fetch that
+        misses a score keeps the score from the last good fetch."""
+        key = f"movieinfo:{tmdb_id}"
+        hit = self._disk.get(key)
+        if hit and time.time() - hit[0] < 3 * 86400 and hit[1].get("imdb_score") and hit[1].get("letterboxd_score"):
+            return hit[1]
+        info = await self._movie_info(tmdb_id)
+        if not info:
+            return hit[1] if hit else {}
+        if hit:
+            for k in ("imdb_score", "letterboxd_score"):
+                info[k] = info.get(k) or hit[1].get(k)
+        self._disk[key] = (time.time(), info)
+        self._save_disk()
+        return info
+
+    async def _movie_info(self, tmdb_id: int) -> dict:
+        """Facts for the movie header: TMDB for credits, money, dates and companies; IMDb and Letterboxd
+        for their scores (best effort: either site may refuse a bot); Wikipedia via Wikidata."""
+        try:
+            d = await self.tmdb(f"/movie/{tmdb_id}", append_to_response="credits,external_ids")
+        except Exception as e:  # noqa: BLE001
+            log.warning("tmdb movie details failed for %s: %s", tmdb_id, e)
+            return {}
+        crew = (d.get("credits") or {}).get("crew") or []
+        person = lambda c: {"name": c["name"], "url": f"https://www.themoviedb.org/person/{c['id']}"}
+        directors = [person(c) for c in crew if c.get("job") == "Director"]
+        writers, seen = [], set()
+        for c in crew:
+            if c.get("department") == "Writing" and c["id"] not in seen:
+                seen.add(c["id"])
+                writers.append(person(c))
+        cast = sorted((d.get("credits") or {}).get("cast") or [], key=lambda c: c.get("order", 999))[:20]
+        ext = d.get("external_ids") or {}
+        imdb_id = d.get("imdb_id") or ext.get("imdb_id")
+        title, year = d.get("title") or "", _year(d.get("release_date"))
+        info = {
+            "title": title, "year": year,
+            "directors": directors, "writers": writers[:6],
+            "cast": [person(c) for c in cast],
+            "companies": [c["name"] for c in d.get("production_companies") or []][:4],
+            "budget": d.get("budget") or None, "revenue": d.get("revenue") or None,
+            "release_date": d.get("release_date") or None,
+            "countries": [c["name"] for c in d.get("production_countries") or []],
+            "imdb_url": f"https://www.imdb.com/title/{imdb_id}/" if imdb_id else None,
+            "letterboxd_url": f"https://letterboxd.com/tmdb/{tmdb_id}/",
+            "tmdb_url": f"https://www.themoviedb.org/movie/{tmdb_id}",
+        }
+        wiki, imdb_score, lb_score = await asyncio.gather(
+            self._wikipedia_url(ext.get("wikidata_id"), title, year),
+            self._imdb_score(imdb_id), self._letterboxd_score(tmdb_id))
+        info.update(wiki_url=wiki, imdb_score=imdb_score, letterboxd_score=lb_score)
+        log.info("movie info for %s: imdb %s, letterboxd %s, wiki %s", title, imdb_score, lb_score, bool(wiki))
+        return info
+
+    async def _wikipedia_url(self, qid: str | None, title: str, year: int | None) -> str:
+        if qid:
+            try:
+                d = await self._get_json(WIKIDATA, {"action": "wbgetentities", "ids": qid, "props": "sitelinks",
+                                                    "sitefilter": "enwiki", "format": "json"})
+                t = ((d.get("entities") or {}).get(qid, {}).get("sitelinks") or {}).get("enwiki", {}).get("title")
+                if t:
+                    # Parentheses (e.g. "Elf_(film)") would end a Discord markdown link early.
+                    return ("https://en.wikipedia.org/wiki/" + t.replace(" ", "_")
+                            .replace("(", "%28").replace(")", "%29"))
+            except Exception as e:  # noqa: BLE001
+                log.info("wikipedia link lookup failed for %s: %s", title, e)
+        from urllib.parse import quote_plus
+        return f"https://en.wikipedia.org/w/index.php?search={quote_plus(f'{title} {year or ''} film')}"
+
+    async def _page(self, url: str) -> str | None:
+        try:
+            async with self.s.get(url, headers={"User-Agent": BROWSER_UA, "Accept-Language": "en-US,en;q=0.9"},
+                                  timeout=aiohttp.ClientTimeout(total=10)) as r:
+                if r.status != 200:
+                    log.info("%s -> HTTP %s", url, r.status)
+                    return None
+                return await r.text()
+        except Exception as e:  # noqa: BLE001
+            log.info("%s failed: %s", url, e)
+            return None
+
+    async def _imdb_score(self, imdb_id: str | None) -> str | None:
+        """IMDb rating out of 10: OMDb when OMDB_API_KEY is set, else IMDb's own page data."""
+        if not imdb_id:
+            return None
+        if OMDB_KEY:
+            try:
+                d = await self._get_json("https://www.omdbapi.com/", {"i": imdb_id, "apikey": OMDB_KEY})
+                if d.get("imdbRating") not in (None, "N/A"):
+                    return d["imdbRating"]
+            except Exception as e:  # noqa: BLE001
+                log.info("omdb failed for %s: %s", imdb_id, e)
+        html_text = await self._page(f"https://www.imdb.com/title/{imdb_id}/")
+        m = html_text and re.search(r'"aggregateRating"\s*:\s*\{[^}]*?"ratingValue"\s*:\s*"?([\d.]+)', html_text)
+        return m.group(1) if m else None
+
+    async def _letterboxd_score(self, tmdb_id: int) -> str | None:
+        """Letterboxd average out of 5, from the film page's meta tags (letterboxd.com/tmdb/<id> redirects)."""
+        html_text = await self._page(f"https://letterboxd.com/tmdb/{tmdb_id}/")
+        m = html_text and re.search(r'name="twitter:data2" content="([\d.]+) out of 5"', html_text)
+        return f"{float(m.group(1)):.1f}" if m else None
+
+
+    # ------------------------------------------------------------ person facts
+    async def person_info(self, member: CastMember) -> dict:
+        """Fact sheet for "@bot info <person>": TMDB for life, credits and box office; Wikidata for awards,
+        partners and jobs; Wikipedia for the one-paragraph intro. Cached on disk for a week."""
+        key = f"personinfo:{member.tmdb_id}"
+        hit = self._disk.get(key)
+        if hit and time.time() - hit[0] < 7 * 86400:
+            return hit[1]
+        info = await self._person_info(member)
+        if info and info.get("wiki_ok"):          # don't keep a sheet Wikimedia was too busy to finish
+            self._disk[key] = (time.time(), info)
+            self._save_disk()
+        return info
+
+    async def _person_info(self, member: CastMember) -> dict:
+        try:
+            d = await self.tmdb(f"/person/{member.tmdb_id}", append_to_response="combined_credits,external_ids")
+        except Exception as e:  # noqa: BLE001
+            log.warning("tmdb person details failed for %s: %s", member.name, e)
+            return {}
+        ext = d.get("external_ids") or {}
+        info = {"name": d.get("name") or member.name, "birthday": d.get("birthday"), "deathday": d.get("deathday"),
+                "birthplace": d.get("place_of_birth"),
+                "tmdb_url": f"https://www.themoviedb.org/person/{member.tmdb_id}",
+                "imdb_url": f"https://www.imdb.com/name/{ext['imdb_id']}/" if ext.get("imdb_id") else None}
+        roles = _acting_roles((d.get("combined_credits") or {}).get("cast") or [])
+        info["films"] = len({r["id"] for r in roles if r["media"] == "movie"})
+        info["shows"] = len({r["id"] for r in roles if r["media"] == "tv"})
+        info["known_for"] = [_role(r) for r in sorted(roles, key=lambda r: -r["votes"])[:4]]
+        info["breakout"] = _role(b) if (b := _breakout(roles)) else None
+        info["top_grossing"], info["wiki_ok"] = None, False
+        qid = ext.get("wikidata_id")
+        grossing, wiki = await asyncio.gather(self._top_grossing(roles), self._person_wiki(qid, d),
+                                              return_exceptions=True)
+        if isinstance(grossing, dict):
+            info["top_grossing"] = grossing
+        if isinstance(wiki, dict):
+            info.update(wiki)
+        elif isinstance(wiki, Exception):
+            log.info("wikidata facts failed for %s: %s", member.name, wiki)
+        if not info.get("summary") and d.get("biography"):
+            info["summary"] = _sentences(d["biography"], 2)
+        log.info("person info for %s: %d films, awards %s, wiki %s", info["name"], info["films"],
+                 len(info.get("wins") or []), info["wiki_ok"])
+        return info
+
+    async def _top_grossing(self, roles: list[dict]) -> dict | None:
+        """Their biggest box office among real (billed top 15) film roles. TMDB only has revenue on the movie
+        itself, so check their 15 best-known films."""
+        films = [r for r in roles if r["media"] == "movie" and (r["order"] is None or r["order"] <= 15)]
+        films = sorted(films, key=lambda r: -r["votes"])[:15]
+        async def revenue(r):
+            try:
+                return (await self.tmdb(f"/movie/{r['id']}")).get("revenue") or 0
+            except Exception:  # noqa: BLE001
+                return 0
+        money = await asyncio.gather(*(revenue(r) for r in films))
+        best = max(zip(money, range(len(films))), default=(0, 0))
+        return {**_role(films[best[1]]), "revenue": best[0]} if best[0] else None
+
+    async def _person_wiki(self, qid: str | None, tmdb: dict) -> dict:
+        if not qid:
+            return {}
+        d = await self._get_json(WIKIDATA, {"action": "wbgetentities", "ids": qid, "props": "claims|sitelinks",
+                                            "sitefilter": "enwiki", "format": "json"})
+        ent = d["entities"].get(qid, {})
+        claims = ent.get("claims", {})
+        def items(prop):
+            out = []
+            for c in claims.get(prop, []):
+                v = (c["mainsnak"].get("datavalue") or {}).get("value")
+                if isinstance(v, dict) and v.get("id"):
+                    q = c.get("qualifiers") or {}
+                    out.append({"id": v["id"], "start": _qual_year(q, "P580"), "end": _qual_year(q, "P582"),
+                                "year": _qual_year(q, "P585"), "for": _qual_item(q, "P1686")})
+            return out
+        wins, noms = items("P166"), items("P1411")
+        partners = [dict(p, kind="spouse") for p in items("P26")] + [dict(p, kind="partner") for p in items("P451")]
+        jobs = items("P106")
+        kids = len(claims.get("P40", []))
+        for c in claims.get("P1971", []):
+            amt = ((c["mainsnak"].get("datavalue") or {}).get("value") or {}).get("amount")
+            if amt:
+                kids = max(kids, int(float(amt)))
+        ids = {x["id"] for x in wins + noms + partners + jobs} | {x["for"] for x in wins + noms if x["for"]}
+        labels = await self._labels(sorted(ids))
+        lab = lambda q: labels.get(q, "")
+        def award(x):
+            return {"award": lab(x["id"]), "year": x["year"], "for": lab(x["for"]) if x["for"] else ""}
+        wins = [award(x) for x in wins if lab(x["id"])]
+        noms = [award(x) for x in noms if lab(x["id"])]
+        out = {"wiki_ok": True,
+               "jobs": [lab(j["id"]) for j in jobs if lab(j["id"])][:5],
+               "wins": sorted(wins, key=lambda a: (not _major(a["award"]), a["year"] or 9999)),
+               "major_noms": sum(1 for a in noms if _major(a["award"])),
+               "top_noms": sorted((a for a in noms if _major(a["award"])), key=lambda a: a["year"] or 9999)[:4],
+               "noms": len(noms),
+               "partners": [{"name": lab(p["id"]), "kind": p["kind"], "start": p["start"], "end": p["end"]}
+                            for p in sorted(partners, key=lambda p: p["start"] or 9999) if lab(p["id"])],
+               "children": kids}
+        title = (ent.get("sitelinks") or {}).get("enwiki", {}).get("title")
+        if title:
+            out["wiki_url"] = ("https://en.wikipedia.org/wiki/" + title.replace(" ", "_")
+                               .replace("(", "%28").replace(")", "%29"))
+            try:
+                from urllib.parse import quote
+                summ = await self._get_json("https://en.wikipedia.org/api/rest_v1/page/summary/"
+                                            + quote(title.replace(" ", "_"), safe=""))
+                if summ.get("extract"):
+                    out["summary"] = _sentences(summ["extract"], 3)
+            except Exception as e:  # noqa: BLE001
+                log.info("wikipedia summary failed for %s: %s", title, e)
+        return out
+
+    async def _labels(self, qids: list[str]) -> dict[str, str]:
+        out = {}
+        for i in range(0, len(qids), 50):
+            d = await self._get_json(WIKIDATA, {"action": "wbgetentities", "ids": "|".join(qids[i:i + 50]),
+                                                "props": "labels", "languages": "en", "format": "json"})
+            for q, e in (d.get("entities") or {}).items():
+                v = ((e.get("labels") or {}).get("en") or {}).get("value")
+                if v:
+                    out[q] = v
+        return out
+
+
+MAJOR_AWARDS = re.compile(r"Academy Award|Golden Globe|Primetime Emmy|Emmy Award|BAFTA|British Academy|"
+                          r"Screen Actors Guild|Tony Award|Grammy|Critics' Choice|Cannes|Golden Lion|Silver Bear|"
+                          r"Independent Spirit|Saturn Award", re.I)
+NOT_ACTING = re.compile(r"\b(self|himself|herself|themselves|narrator \(voice\)|host|presenter|guest)\b|"
+                        r"^\s*$", re.I)
+NOT_ACTING_GENRES = {10763, 10764, 10767}   # TMDB TV: news, reality, talk
+
+
+def _major(award: str) -> bool:
+    return bool(MAJOR_AWARDS.search(award))
+
+
+def _acting_roles(cast: list[dict]) -> list[dict]:
+    """TMDB combined credits trimmed to real acting parts (no talk shows, award shows or playing themselves)."""
+    out, seen = [], set()
+    for c in cast:
+        if NOT_ACTING.search(c.get("character") or "") or NOT_ACTING_GENRES & set(c.get("genre_ids") or []):
+            continue
+        media = c.get("media_type")
+        if (media, c["id"]) in seen:
+            continue
+        seen.add((media, c["id"]))
+        out.append({"id": c["id"], "media": media, "title": c.get("title") or c.get("name") or "",
+                    "year": _year(c.get("release_date") or c.get("first_air_date")),
+                    "character": (c.get("character") or "").strip(), "votes": c.get("vote_count") or 0,
+                    "order": c.get("order"), "episodes": c.get("episode_count")})
+    return out
+
+
+def _breakout(roles: list[dict]) -> dict | None:
+    """First big part: the earliest well-known title (a quarter of their best-known one's votes, at least 300)
+    where they were billed in the top 4 of a film or a regular on a show."""
+    top = max((r["votes"] for r in roles), default=0)
+    big = [r for r in roles if r["year"] and r["votes"] >= max(300, top / 4)
+           and ((r["media"] == "movie" and r["order"] is not None and r["order"] <= 3)
+                or (r["media"] == "tv" and (r["episodes"] or 0) >= 10))]
+    return min(big, key=lambda r: r["year"]) if big else None
+
+
+def _role(r: dict) -> dict:
+    return {"title": r["title"], "year": r["year"], "character": r["character"], "media": r["media"],
+            "url": f"https://www.themoviedb.org/{r['media']}/{r['id']}"}
+
+
+def _qual_year(q: dict, prop: str) -> int | None:
+    for c in q.get(prop, []):
+        m = re.match(r"\+(\d{4})", ((c.get("datavalue") or {}).get("value") or {}).get("time", ""))
+        if m:
+            return int(m.group(1))
+    return None
+
+
+def _qual_item(q: dict, prop: str) -> str | None:
+    for c in q.get(prop, []):
+        v = (c.get("datavalue") or {}).get("value")
+        if isinstance(v, dict) and v.get("id"):
+            return v["id"]
+    return None
+
+
+def _sentences(text: str, n: int) -> str:
+    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z])", text.strip().split("\n")[0])
+    return " ".join(parts[:n])[:700]
 
 
 STAMPS = {"busted": os.environ.get("BUSTED_STAMP", str(Path(__file__).with_name("busted.png"))),
