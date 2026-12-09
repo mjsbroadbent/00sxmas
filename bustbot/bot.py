@@ -219,6 +219,86 @@ def movie_embed(movie: Movie) -> discord.Embed:
     return e
 
 
+def _when(date: str | None) -> str:
+    try:
+        return dt.date.fromisoformat(date).strftime("%B %-d, %Y")
+    except (TypeError, ValueError):
+        return date or ""
+
+
+def _role_txt(r: dict, link: bool = True) -> str:
+    t = f"[{r['title']}]({r['url']})" if link else r["title"]
+    t += f" ({r['year']})" if r.get("year") else ""
+    return t + (f" as {r['character']}" if r.get("character") else "")
+
+
+def _span(p: dict) -> str:
+    if p.get("start") and p.get("end"):
+        return f" ({p['start']}–{p['end']})"
+    if p.get("start"):
+        return f" (since {p['start']})"
+    return f" (until {p['end']})" if p.get("end") else ""
+
+
+def person_info_embed(i: dict) -> discord.Embed:
+    """A person's fact sheet, for "@bot info <name>"."""
+    links = [f"[{n}]({u})" for n, u in (("Wikipedia", i.get("wiki_url")), ("IMDb", i.get("imdb_url")),
+                                         ("TMDB", i.get("tmdb_url"))) if u]
+    desc = (i.get("summary") or "") + ("\n\n" if i.get("summary") else "") + " · ".join(links)
+    e = discord.Embed(title=i["name"], url=i.get("wiki_url") or i.get("tmdb_url"), description=desc[:4000],
+                      color=0x1E7B34)
+    if i.get("birthday"):
+        born = dt.date.fromisoformat(i["birthday"]) if re.match(r"\d{4}-\d\d-\d\d$", i["birthday"]) else None
+        end = (dt.date.fromisoformat(i["deathday"]) if i.get("deathday") else dt.date.today())
+        age = (end.year - born.year - ((end.month, end.day) < (born.month, born.day))) if born else None
+        txt = _when(i["birthday"]) + (f" in {i['birthplace']}" if i.get("birthplace") else "")
+        if not i.get("deathday") and age:
+            txt += f" (age {age})"
+        e.add_field(name="Born", value=txt[:1024], inline=False)
+        if i.get("deathday"):
+            e.add_field(name="Died", value=_when(i["deathday"]) + (f" (aged {age})" if age else ""), inline=False)
+    if i.get("jobs"):
+        e.add_field(name="Known as", value=", ".join(j.capitalize() if k == 0 else j
+                                                    for k, j in enumerate(i["jobs"])), inline=False)
+    if i.get("breakout"):
+        e.add_field(name="Breakout role", value=_role_txt(i["breakout"])[:1024], inline=False)
+    if i.get("known_for"):
+        e.add_field(name="Best known for", value="\n".join(_role_txt(r) for r in i["known_for"])[:1024],
+                    inline=False)
+    if i.get("top_grossing"):
+        g = i["top_grossing"]
+        e.add_field(name="Highest-grossing film", value=f"{_role_txt(g)}: {_money(g['revenue'])}"[:1024],
+                    inline=False)
+    wins = i.get("wins") or []
+    if wins or i.get("noms"):
+        major = [w for w in wins if re.search(r"Academy Award|Golden Globe|Emmy|BAFTA|British Academy|"
+                                              r"Screen Actors Guild|Tony Award|Grammy", w["award"])]
+        lines = [w["award"] + (f" ({w['year']})" if w.get("year") else "") + (f", for {w['for']}" if w.get("for")
+                 else "") for w in (major or wins)[:6]]
+        more = len(wins) - len(lines)
+        if len(lines) < 3:
+            lines += ["Nominated: " + n["award"] + (f" ({n['year']})" if n.get("year") else "")
+                      + (f", for {n['for']}" if n.get("for") else "") for n in (i.get("top_noms") or [])[:3 - len(lines)]]
+        tail = []
+        if more > 0:
+            tail.append(f"{more} more win{'s' if more != 1 else ''}")
+        if i.get("noms"):
+            tail.append(f"{i['noms']} nomination{'s' if i['noms'] != 1 else ''}"
+                        + (f" ({i['major_noms']} major)" if i.get("major_noms") else ""))
+        e.add_field(name="Awards", value=("\n".join(lines) + ("\n" if lines and tail else "")
+                                          + " · ".join(tail))[:1024] or "None listed", inline=False)
+    rel = [p["name"] + (" (partner)" if p["kind"] == "partner" else "") + _span(p) for p in i.get("partners") or []]
+    if i.get("children"):
+        rel.append(f"{i['children']} child{'ren' if i['children'] != 1 else ''}")
+    if rel:
+        e.add_field(name="Relationships", value="\n".join(rel)[:1024], inline=False)
+    if i.get("films") or i.get("shows"):
+        e.add_field(name="Credits", value=f"{i['films']} film{'s' if i['films'] != 1 else ''}, "
+                                                   f"{i['shows']} TV show{'s' if i['shows'] != 1 else ''}", inline=False)
+    e.set_footer(text="Facts: TMDB, Wikidata, Wikipedia")
+    return e
+
+
 async def send_movie(dest: discord.abc.Messageable, movie: Movie,
                      intro: str) -> list[tuple[discord.Message, list[CastMember]]]:
     """A header line, then one post per cast member, so reactions (swaps, stamps) apply to one person."""
@@ -299,9 +379,10 @@ class BustBot(discord.Client):
         o = self.overrides.get(prog["title"].casefold())
         return [f"tmdb://{o}"] if o else prog["guids"]
 
-    async def _build(self, prog: dict) -> Movie | None:
+    async def _build(self, prog: dict, with_info: bool = False) -> Movie | None:
+        """with_info: the fact sheet, for marathon posts and "info" tags only."""
         return await self.src.movie_with_photos(prog["title"], prog["year"], self._guids_for(prog), TOP_N,
-                                                with_info=True)
+                                                with_info=with_info)
 
     async def _prefetch(self, progs: list[dict]):
         """Collect fact sheets (scores, credits, links) for every marathon movie in the guide, one at a time,
@@ -355,7 +436,7 @@ class BustBot(discord.Client):
                     # Warm the cache for the next movie so its post goes out right on time.
                     if 0 < until <= 600 and key not in self.warm:
                         self.warm.add(key)
-                        self.loop.create_task(self._build(prog))
+                        self.loop.create_task(self._build(prog, with_info=True))
                     if not (ACTIVE_FROM <= now <= ACTIVE_UNTIL):
                         continue
                     if prog["start"] <= now < prog["stop"] and key not in self.posted:
@@ -364,7 +445,7 @@ class BustBot(discord.Client):
                         if (now - prog["start"]).total_seconds() > LATE_LIMIT_MIN * 60:
                             log.info("skipping %s, started too long ago", prog["title"])
                             continue
-                        movie = await self._build(prog)
+                        movie = await self._build(prog, with_info=True)
                         if movie:
                             self._remember_all(await send_movie(channel, movie, "🎬 Now playing:"))
                         else:
@@ -574,11 +655,15 @@ class BustBot(discord.Client):
                 if r:
                     await self._reset_cmd(msg, (r.group(1) or "").strip())
                     return
+                im = re.match(r"(?i)info(?:rmation)?[: ]+(.+)$", text)
+                want_info = bool(im)
+                if im:
+                    text = im.group(1).strip()
                 m = re.match(r"(?i)movie[: ]+(.+?)(?:\s*\(?((?:19|20)\d\d)\)?)?$", text)
                 if m:
                     prog = {"title": m.group(1).strip(), "year": int(m.group(2)) if m.group(2) else None,
                             "guids": []}
-                    movie = await self._build(prog)
+                    movie = await self._build(prog, want_info)
                     if not movie:
                         await msg.reply(f"I couldn't find a movie called “{prog['title']}”.", mention_author=False)
                     else:
@@ -594,15 +679,20 @@ class BustBot(discord.Client):
                     if found and (not person or year or title_key(found[1]) == title_key(title)):
                         log.info("“%s” looks like a movie: %s (%s)", text, found[1], found[2])
                         movie = await self._build({"title": found[1], "year": found[2],
-                                                   "guids": [f"tmdb://{found[0]}"]})
-                        if movie and movie.cast:
+                                                   "guids": [f"tmdb://{found[0]}"]}, want_info)
+                        if movie and (movie.cast or want_info):
                             self._remember_all(await send_movie(msg.channel, movie, "🎬"), msg.author.id)
                             return
                 if not person:
                     await msg.reply(f"I couldn't find anyone or any movie called “{text}”.",
                                     mention_author=False)
                     return
-                await self.src.fill(person)
+                if want_info:
+                    info, _ = await asyncio.gather(self.src.person_info(person), self.src.fill(person))
+                    if info:
+                        await msg.reply(embed=person_info_embed(info), mention_author=False)
+                else:
+                    await self.src.fill(person)
                 f, fname = photo_file(person, 0)
                 self._remember(await msg.reply(embed=person_embed(person, fname), files=[f] if f else [],
                                                mention_author=False), [person], msg.author.id)
@@ -624,7 +714,11 @@ def help_text(me: str) -> str:
         f"> @{me} Elf\n"
         f"> @{me} Home Alone 2\n"
         "If it finds a person instead, put `movie` first:\n"
-        f"> @{me} movie Ray 2004\n\n"
+        f"> @{me} movie Ray 2004\n"
+        "**Want the facts too?** Put `info` first for a fact sheet: a movie's scores, crew and box office, "
+        "or a person's breakout role, best-known parts, biggest hit, awards and relationships:\n"
+        f"> @{me} info Elf\n"
+        f"> @{me} info Zooey Deschanel\n\n"
         "**Bad photo? React to fix it:**\n"
         "👎 swap both photos\n"
         "◀️ swap just the prime (left) photo\n"
