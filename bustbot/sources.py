@@ -977,17 +977,43 @@ class Sources:
             member.then = await self.prime_photo(member)
 
     async def movie_with_photos(self, title: str, year: int | None = None,
-                                guids: list[str] | None = None, top: int = 6) -> Movie | None:
+                                guids: list[str] | None = None, top: int = 6,
+                                with_info: bool = False) -> Movie | None:
+        """with_info adds the fact sheet (marathon posts only; tag lookups skip it)."""
         found = await self.find_movie(title, year, guids)
         if not found:
             return None
         mid, mtitle, myear = found
         cast = await self.movie_cast(mid, top)
-        info, _ = await asyncio.gather(self.movie_info(mid), asyncio.gather(*(self.fill(c) for c in cast)))
+        info, _ = await asyncio.gather(self.movie_info(mid) if with_info else asyncio.sleep(0, {}),
+                                       asyncio.gather(*(self.fill(c) for c in cast)))
         return Movie(mtitle, myear, mid, cast, info)
+
+    async def prefetch_info(self, title: str, year: int | None = None, guids: list[str] | None = None) -> dict:
+        """Collect a marathon movie's fact sheet ahead of time so its post doesn't wait on (or miss) the
+        IMDb/Letterboxd scrapes."""
+        found = await self.find_movie(title, year, guids)
+        return await self.movie_info(found[0]) if found else {}
 
     # ------------------------------------------------------------- movie facts
     async def movie_info(self, tmdb_id: int) -> dict:
+        """The fact sheet, from the disk cache when it was collected in the last 3 days. A fresh fetch that
+        misses a score keeps the score from the last good fetch."""
+        key = f"movieinfo:{tmdb_id}"
+        hit = self._disk.get(key)
+        if hit and time.time() - hit[0] < 3 * 86400 and hit[1].get("imdb_score") and hit[1].get("letterboxd_score"):
+            return hit[1]
+        info = await self._movie_info(tmdb_id)
+        if not info:
+            return hit[1] if hit else {}
+        if hit:
+            for k in ("imdb_score", "letterboxd_score"):
+                info[k] = info.get(k) or hit[1].get(k)
+        self._disk[key] = (time.time(), info)
+        self._save_disk()
+        return info
+
+    async def _movie_info(self, tmdb_id: int) -> dict:
         """Facts for the movie header: TMDB for credits, money, dates and companies; IMDb and Letterboxd
         for their scores (best effort: either site may refuse a bot); Wikipedia via Wikidata."""
         try:
