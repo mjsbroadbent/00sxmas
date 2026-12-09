@@ -249,6 +249,9 @@ playout:
   # pre-show (47.6 min) so it ends right before 9:00 PM
   - pre_roll: false
   - pad_until: "20:12"
+    # if built after 8:12 PM (or when the schedule loops after midnight),
+    # wait for tomorrow's 8:12 PM. Without this ErsatzTV fails to build.
+    tomorrow: 'true'
     content: yulelog
     trim: true
     custom_title: 'WPIX Yule Log'
@@ -281,6 +284,7 @@ playout:
     custom_title: 'Pre-show'
   # marathon starts exactly at 9:00 PM
   - pad_until: "21:00"
+    tomorrow: 'false'
     content: yulelog
     trim: true
     custom_title: 'WPIX Yule Log'
@@ -410,6 +414,7 @@ playout:
   # after Elf, the Yule log runs until midnight
   - pre_roll: false
   - pad_until: "23:59"
+    tomorrow: 'false'
     content: yulelog
     trim: true
     custom_title: 'WPIX Yule Log'
