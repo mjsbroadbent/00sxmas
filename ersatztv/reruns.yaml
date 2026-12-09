@@ -2,9 +2,13 @@
 # Items that were missing are pre-wired as the fake show "Xmas Reruns" Season 1 (rerunNN keys).
 # Drop a file in /mnt/media/Ephemera/Xmas Reruns/Season 01/ named "Xmas Reruns - S01Exx - Name.ext",
 # scan library 2 (a playout reset restarts the loop at the 80s lineup). Until then that slot is skipped.
-# 90s bumpers: "Xmas Reruns - S00E0N - Name.mp4" in /mnt/media/Ephemera/Xmas Reruns/Season 00/ (scan library 2).
+# bumpers: 80s = S00E11-E18, 90s = S00E01-E08, "Xmas Reruns - S00Exx - Name.mp4" in /mnt/media/Ephemera/Xmas Reruns/Season 00/ (scan library 2).
 # Loops forever: 80s lineup, then 90s lineup, then back to the start.
 content:
+  - search:
+    key: bumper80
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:0 AND (episode_number:11 OR episode_number:12 OR episode_number:13 OR episode_number:14 OR episode_number:15 OR episode_number:16 OR episode_number:17 OR episode_number:18)'
+    order: chronological
   - search:
     key: bumper90
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:0 AND (episode_number:1 OR episode_number:2 OR episode_number:3 OR episode_number:4 OR episode_number:5 OR episode_number:6 OR episode_number:7 OR episode_number:8)'
@@ -391,6 +395,11 @@ content:
     order: chronological
 
 sequence:
+  - key: feature_bumper80
+    items:
+      - count: 1
+        content: bumper80
+        custom_title: 'Feature Presentation'
   - key: feature_bumper90
     items:
       - count: 1
@@ -400,6 +409,9 @@ sequence:
 playout:
   - pre_roll: false
   # ===== 80s Christmas marathon =====
+  # 80s features get a rotating Feature Presentation bumper (Xmas Reruns S00E11-E18) as pre-roll
+  - pre_roll: true
+    sequence: feature_bumper80
   - count: 1
     content: trancers
   - count: 1
@@ -416,6 +428,7 @@ playout:
     content: santamovie
   - count: 1
     content: prancer
+  - pre_roll: false
   - count: 1
     content: garfield
   - count: 1
@@ -430,6 +443,8 @@ playout:
   - count: 1
     content: rerun02
     custom_title: 'The Simpsons – Simpsons Roasting on an Open Fire'
+  - pre_roll: true
+    sequence: feature_bumper80
   - count: 1
     content: xmasstory
   - count: 1
@@ -448,9 +463,12 @@ playout:
     content: scrooged
   - count: 1
     content: gremlins
+  - pre_roll: false
   - count: 1
     content: crypt
     custom_title: 'Tales from the Crypt – And All Through the House'
+  - pre_roll: true
+    sequence: feature_bumper80
   - count: 1
     content: xmasevil
   - count: 1
@@ -465,6 +483,7 @@ playout:
     content: sndn3
   - count: 1
     content: elves
+  - pre_roll: false
   # ===== 90s Christmas marathon =====
   # 90s features get a rotating Feature Presentation bumper (Xmas Reruns S00E01-E08) as pre-roll
   - count: 1
@@ -573,9 +592,9 @@ playout:
     sequence: feature_bumper90
   - count: 1
     content: enchanted
+  - pre_roll: false
   - count: 1
     content: olive
-  - pre_roll: false
   - count: 1
     content: rerun12
     custom_title: 'Animaniacs – ''Twas the Day Before Christmas'
