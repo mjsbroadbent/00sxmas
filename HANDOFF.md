@@ -7,7 +7,7 @@ _Written Sun Dec 6, 2026, ~1 AM Vancouver time. Covers everything from the origi
 ## 1. The event
 
 - **What:** The annual Christmas movie marathon, one decade per year. The 80s and 90s are done; **2026 is the 2000s (2000–2009 releases only).**
-- **When:** Starts **Friday Dec 18, 2026 at 9:00 PM Vancouver time** (moved from 10 PM on Dec 7) and runs straight through to **Elf, which ends Sunday Dec 20 at 10:25 PM**. That's about 49.5 hours with no breaks. Before that there's a pre-show of ads and clips (from about 8:12 PM) that doesn't count toward the runtime.
+- **When:** Starts **Friday Dec 18, 2026 at 9:00 PM Vancouver time** (moved from 10 PM on Dec 7) and runs straight through to **Elf, which ends Sunday Dec 20 at 10:24 PM**. That's about 49.5 hours with no breaks. Before that there's a pre-show of ads and clips (from about 8:12 PM) that doesn't count toward the runtime.
 - **Audience:** Men around 40 who like horror and so-bad-it's-good movies (RedLetterMedia *Best of the Worst* fans). Boring films get cut unless they're absolute classics. Night 1 leans toward the worst of the worst, night 2 toward horror. **Prime time (about 9 PM–2 AM) should be funny trash.** Viewers keep different sleep schedules, so don't plan around sleep. The host usually stays up until morning and then sleeps until the afternoon.
 - **Who watches where:** Some people are in the room and some are remote. **Discord is the chat.** The Discord computer in the room has to be the host's laptop.
 
@@ -65,7 +65,7 @@ _Written Sun Dec 6, 2026, ~1 AM Vancouver time. Covers everything from the origi
 | Sun 4:34 PM | Friends – The One with the Holiday Armadillo | 22 |
 | Sun 4:56 PM | Bridget Jones's Diary | 97 |
 | Sun 6:33 PM | Love Actually | 135 |
-| Sun 8:48 PM | Elf → ends **10:25 PM** | 97 |
+| Sun 8:47 PM | Elf → ends **10:24 PM** | 97 |
 
 **Swaps already made:**
 - Elf Bowling replaced The Ice Harvest.
@@ -86,7 +86,7 @@ _Written Sun Dec 6, 2026, ~1 AM Vancouver time. Covers everything from the origi
 
 ## 4. Website — repo `mjsbroadbent/00sxmas`
 
-- A single `index.html` (GitHub Pages) with a countdown to `2026-12-18T21:00:00-07:00`, a kicker that reads "49 hours", an end line ("Elf ends Sunday, December 20 at 10:25 PM") and lineup cards.
+- A single `index.html` (GitHub Pages) with a countdown to `2026-12-18T21:00:00-07:00`, a kicker that reads "49 hours", an end line ("Elf ends Sunday, December 20 at 10:24 PM") and lineup cards.
 - **Time zone:** B.C. has been **permanently UTC-7 since 2026**, so always use `-07:00`.
 - Cards are `<a class="film">` for titles, plus TV-episode cards. Interludes are `<div class="film interlude" data-dur="11.86">` (and `17.46`).
 - **Tools (in `tools/`):**
