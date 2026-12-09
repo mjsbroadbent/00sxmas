@@ -109,6 +109,8 @@ The bot only remembers its last 400 posts, and forgets them on restart, so vote 
 | `WIKIMEDIA_CONTACT` | blank | An email or web page added to the bot's User-Agent for Wikimedia. Their policy asks for one, and they throttle anonymous clients harder. Optional. |
 | `STAMP_VOTES` | 3 | Votes needed for a FRESH or BUSTED stamp (`BUSTED_VOTES` also works). |
 | `FRESH_EMOJI` / `BUSTED_EMOJI` | FRESH / BUSTED | Names of the custom emoji that count as votes. |
+| `MARATHON_CHANNEL_ID` | same as `DISCORD_CHANNEL_ID` | Channel (ID or link) for the automatic movie-start posts, if they should go somewhere other than tag replies. |
+| `OMDB_API_KEY` | blank | Free key from omdbapi.com for reliable IMDb scores in the movie fact sheet. Without it the bot reads IMDb's page, which sometimes refuses bots. |
 | `AGE_CANDIDATES` | 3 | How many undated recent web photos to compare. The one where the person looks oldest (by an age-estimation model) is used, so a throwback photo in a new article loses. 0 or 1 turns this off. |
 | `SKIP_TITLES` | blank | Movie titles to never post for, separated by `|` |
 

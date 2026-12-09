@@ -39,6 +39,9 @@ BRAVE_KEY = env("BRAVE_API_KEY")
 # Accepts a bare ID or a pasted channel link (https://discord.com/channels/<server>/<channel>).
 _chan = re.findall(r"\d{15,}", env("DISCORD_CHANNEL_ID", "") or "")
 CHANNEL_ID = int(_chan[-1]) if _chan else 0
+# Movie-start posts can go to their own channel; defaults to DISCORD_CHANNEL_ID.
+_mchan = re.findall(r"\d{15,}", env("MARATHON_CHANNEL_ID", "") or "")
+MARATHON_CHANNEL_ID = int(_mchan[-1]) if _mchan else CHANNEL_ID
 XMLTV_URL = env("XMLTV_URL", "http://localhost:8409/iptv/xmltv.xml")
 GUIDE_CHANNEL = env("GUIDE_CHANNEL", "")          # XMLTV channel id; blank = any channel
 POLL_SECONDS = int(env("POLL_SECONDS", "20"))
@@ -155,13 +158,73 @@ def render(people: list[CastMember]) -> tuple[list[discord.File], list[discord.E
     return files[:10], embeds[:10]
 
 
+def _money(n: int | None) -> str | None:
+    if not n:
+        return None
+    return f"${n / 1e9:.2f}B" if n >= 1e9 else f"${n / 1e6:.0f}M" if n >= 1e6 else f"${n:,}"
+
+
+def _links(people: list[dict], limit: int = 1024) -> str:
+    """'[Name](url), …' trimmed to fit an embed field."""
+    out = ""
+    for p in people:
+        piece = f"[{p['name']}]({p['url']})"
+        if len(out) + len(piece) + 2 > limit - 6:
+            return out + ", …"
+        out += (", " if out else "") + piece
+    return out
+
+
+def movie_embed(movie: Movie) -> discord.Embed:
+    """The movie's fact sheet: linked sources and people first, then plain facts."""
+    i = movie.info
+    links = []
+    if i.get("wiki_url"):
+        links.append(f"[Wikipedia]({i['wiki_url']})")
+    lb = f"[Letterboxd]({i['letterboxd_url']})"
+    links.append(lb + (f" ★ {i['letterboxd_score']}/5" if i.get("letterboxd_score") else ""))
+    if i.get("imdb_url"):
+        links.append(f"[IMDb]({i['imdb_url']})" + (f" ★ {i['imdb_score']}/10" if i.get("imdb_score") else ""))
+    e = discord.Embed(title=f"{movie.title}" + (f" ({movie.year})" if movie.year else ""),
+                      url=i.get("wiki_url") or i.get("tmdb_url"), description=" · ".join(links), color=0x1E7B34)
+    if i.get("directors"):
+        e.add_field(name="Director" + ("s" if len(i["directors"]) > 1 else ""), value=_links(i["directors"]),
+                    inline=True)
+    if i.get("writers"):
+        e.add_field(name="Writer" + ("s" if len(i["writers"]) > 1 else ""), value=_links(i["writers"]), inline=True)
+    cast = i.get("cast") or []
+    if cast:
+        half = (len(cast) + 1) // 2 if len(_links(cast, 10_000)) > 1000 else len(cast)
+        e.add_field(name="Cast", value=_links(cast[:half]), inline=False)
+        if cast[half:]:
+            e.add_field(name="\u200b", value=_links(cast[half:]), inline=False)
+    facts = []
+    if i.get("companies"):
+        facts.append(("Production", ", ".join(i["companies"])))
+    if _money(i.get("budget")):
+        facts.append(("Budget", _money(i["budget"])))
+    if _money(i.get("revenue")):
+        facts.append(("Box office", _money(i["revenue"])))
+    if i.get("release_date"):
+        try:
+            facts.append(("Released", dt.date.fromisoformat(i["release_date"]).strftime("%B %-d, %Y")))
+        except ValueError:
+            facts.append(("Released", i["release_date"]))
+    if i.get("countries"):
+        facts.append(("Country", ", ".join(i["countries"])))
+    for name, value in facts:
+        e.add_field(name=name, value=value[:1024], inline=True)
+    e.set_footer(text="Facts: TMDB · Scores: IMDb, Letterboxd")
+    return e
+
+
 async def send_movie(dest: discord.abc.Messageable, movie: Movie,
                      intro: str) -> list[tuple[discord.Message, list[CastMember]]]:
     """A header line, then one post per cast member, so reactions (swaps, stamps) apply to one person."""
     head = f"{intro} **{movie.title}**" + (f" ({movie.year})" if movie.year else "")
     head += ("\nThe top-billed cast, in their prime and now:" if movie.cast
              else "\nTMDB doesn't list a cast for this one, so no photos.")
-    await dest.send(content=head)
+    await dest.send(content=head, embed=movie_embed(movie) if movie.info else None)
     sent = []
     for c in movie.cast:
         files, embeds = render([c])
@@ -212,7 +275,7 @@ class BustBot(discord.Client):
         if OVERRIDES_FILE.exists():
             self.overrides = {k.casefold(): v for k, v in json.loads(OVERRIDES_FILE.read_text()).items()
                               if not k.startswith("_")}
-        if CHANNEL_ID:
+        if MARATHON_CHANNEL_ID:
             self.loop.create_task(self.guide_loop())
         else:
             log.warning("DISCORD_CHANNEL_ID not set: movie-start posts are off, @mentions still work")
@@ -240,13 +303,14 @@ class BustBot(discord.Client):
         await self.wait_until_ready()
         while True:
             try:
-                channel = self.get_channel(CHANNEL_ID) or await self.fetch_channel(CHANNEL_ID)
+                channel = (self.get_channel(MARATHON_CHANNEL_ID)
+                           or await self.fetch_channel(MARATHON_CHANNEL_ID))
                 break
             except (discord.Forbidden, discord.NotFound) as e:
                 log.error("can't see channel %s (%s). Invite the bot to the server and give it View Channel, "
-                          "Send Messages, Embed Links and Attach Files there. Retrying in 60 s.", CHANNEL_ID, e.text)
+                          "Send Messages, Embed Links and Attach Files there. Retrying in 60 s.", MARATHON_CHANNEL_ID, e.text)
                 await asyncio.sleep(60)
-        log.info("watching %s, posting to #%s between %s and %s", XMLTV_URL, getattr(channel, "name", CHANNEL_ID),
+        log.info("watching %s, posting to #%s between %s and %s", XMLTV_URL, getattr(channel, "name", MARATHON_CHANNEL_ID),
                  ACTIVE_FROM.isoformat(), ACTIVE_UNTIL.isoformat())
         while not self.is_closed():
             try:
