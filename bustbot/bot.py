@@ -15,6 +15,7 @@ import json
 import logging
 import os
 import re
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -261,6 +262,8 @@ class BustBot(discord.Client):
         self.src: Sources | None = None
         self.posted: set[str] = set()
         self.warm: set[str] = set()
+        self.prefetched: dict[str, float] = {}    # title -> when tried; inf once both scores are in
+        self.prefetch_task: asyncio.Task | None = None
         self.overrides: dict = {}
         self.blank_warned = False
         self.shown: dict[int, list[CastMember]] = {}   # bot message id -> people in it, for reaction votes
@@ -297,7 +300,22 @@ class BustBot(discord.Client):
         return [f"tmdb://{o}"] if o else prog["guids"]
 
     async def _build(self, prog: dict) -> Movie | None:
-        return await self.src.movie_with_photos(prog["title"], prog["year"], self._guids_for(prog), TOP_N)
+        return await self.src.movie_with_photos(prog["title"], prog["year"], self._guids_for(prog), TOP_N,
+                                                with_info=True)
+
+    async def _prefetch(self, progs: list[dict]):
+        """Collect fact sheets (scores, credits, links) for every marathon movie in the guide, one at a time,
+        well before each one starts. Cached on disk for 3 days."""
+        for prog in progs:
+            key = prog["title"].casefold()
+            self.prefetched[key] = time.monotonic()   # a miss is retried in an hour
+            try:
+                info = await self.src.prefetch_info(prog["title"], prog["year"], self._guids_for(prog))
+                if info.get("imdb_score") and info.get("letterboxd_score"):
+                    self.prefetched[key] = float("inf")
+            except Exception as e:  # noqa: BLE001
+                log.info("fact sheet prefetch failed for %s: %s", prog["title"], e)
+            await asyncio.sleep(5)
 
     async def guide_loop(self):
         await self.wait_until_ready()
@@ -317,6 +335,12 @@ class BustBot(discord.Client):
                 async with self.http_session.get(XMLTV_URL, timeout=aiohttp.ClientTimeout(total=20)) as r:
                     progs = parse_guide(await r.text())
                 now = dt.datetime.now(dt.timezone.utc)
+                # Fact sheets for movies that air during the marathon, gathered ahead of time.
+                ahead = [p for p in progs if p["is_movie"] and p["title"]
+                         and p["title"].casefold() not in SKIP_TITLES and time.monotonic() - self.prefetched.get(p["title"].casefold(), -1e9) > 3600
+                         and ACTIVE_FROM <= p["start"] <= ACTIVE_UNTIL and p["stop"] > now]
+                if ahead and (self.prefetch_task is None or self.prefetch_task.done()):
+                    self.prefetch_task = self.loop.create_task(self._prefetch(ahead))
                 for prog in progs:
                     if not prog["is_movie"] or prog["title"].casefold() in SKIP_TITLES:
                         continue
