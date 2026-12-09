@@ -33,12 +33,28 @@ content:
     query: 'type:movie AND title:"Ernest Saves Christmas" AND release_date:1988*'
     order: chronological
   - search:
+    key: santamovie
+    query: 'type:movie AND title:Santa AND title:Claus AND release_date:1985*'
+    order: chronological
+  - search:
+    key: prancer
+    query: 'type:movie AND title:Prancer AND release_date:1989*'
+    order: chronological
+  - search:
     key: garfield
     query: 'type:movie AND title:"A Garfield Christmas" AND release_date:1987*'
     order: chronological
   - search:
+    key: mickeycarol
+    query: 'type:movie AND title:mickey* AND title:Carol AND release_date:1983*'
+    order: chronological
+  - search:
     key: heman
     query: 'type:movie AND title:"He-Man"'
+    order: chronological
+  - search:
+    key: muppetfamily
+    query: 'type:movie AND title:Muppet AND title:Family'
     order: chronological
   - search:
     key: rerun01
@@ -53,8 +69,16 @@ content:
     query: 'type:movie AND title:"A Christmas Story" AND release_date:1983*'
     order: chronological
   - search:
+    key: carol84
+    query: 'type:movie AND title:Christmas AND title:Carol AND release_date:1984*'
+    order: chronological
+  - search:
     key: xmasvac
     query: 'type:movie AND title:"National Lampoon''s Christmas Vacation" AND release_date:1989*'
+    order: chronological
+  - search:
+    key: onemagic
+    query: 'type:movie AND title:Magic AND title:Christmas AND release_date:1985*'
     order: chronological
   - search:
     key: trading
@@ -63,6 +87,10 @@ content:
   - search:
     key: surething
     query: 'type:movie AND title:"The Sure Thing" AND release_date:1985*'
+    order: chronological
+  - search:
+    key: lessthanzero
+    query: 'type:movie AND title:Less AND title:Zero'
     order: chronological
   - search:
     key: scrooged
@@ -81,12 +109,24 @@ content:
     query: 'type:movie AND title:"Christmas Evil" AND release_date:1980*'
     order: chronological
   - search:
+    key: toalla
+    query: 'type:movie AND title:"To All a" AND release_date:1980*'
+    order: chronological
+  - search:
+    key: dontopen
+    query: 'type:movie AND title:Open AND title:Till AND release_date:1984*'
+    order: chronological
+  - search:
     key: sndn1
     query: 'type:movie AND title:Silent AND title:Deadly AND release_date:1984*'
     order: chronological
   - search:
     key: sndn2
     query: 'type:movie AND title:Silent AND title:Deadly AND title:Part'
+    order: chronological
+  - search:
+    key: sndn3
+    query: 'type:movie AND title:Silent AND title:Deadly AND title:better'
     order: chronological
   - search:
     key: elves
@@ -117,6 +157,10 @@ content:
     query: 'type:movie AND title:Look AND title:Talking AND release_date:1993*'
     order: chronological
   - search:
+    key: allwant
+    query: 'type:movie AND title:Want AND title:Christmas AND release_date:1991*'
+    order: chronological
+  - search:
     key: rerun03
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:3'
     order: chronological
@@ -141,8 +185,16 @@ content:
     query: 'type:movie AND title:"Mixed Nuts" AND release_date:1994*'
     order: chronological
   - search:
+    key: trapped
+    query: 'type:movie AND title:Trapped AND title:Paradise'
+    order: chronological
+  - search:
     key: muppet
     query: 'type:movie AND title:"The Muppet Christmas Carol" AND release_date:1992*'
+    order: chronological
+  - search:
+    key: carol99
+    query: 'type:movie AND title:Christmas AND title:Carol AND release_date:1999*'
     order: chronological
   - search:
     key: edward
@@ -151,6 +203,10 @@ content:
   - search:
     key: diehard2
     query: 'type:movie AND title:"Die Hard 2" AND release_date:1990*'
+    order: chronological
+  - search:
+    key: longkiss
+    query: 'type:movie AND title:Long AND title:Kiss'
     order: chronological
   - search:
     key: batmanreturns
@@ -185,6 +241,10 @@ content:
     query: 'type:movie AND title:abraxas*'
     order: chronological
   - search:
+    key: hardware
+    query: 'type:movie AND title:Hardware AND release_date:1990*'
+    order: chronological
+  - search:
     key: muscles
     query: 'type:movie AND title:"Santa with Muscles" AND release_date:1996*'
     order: chronological
@@ -205,8 +265,16 @@ content:
     query: 'type:movie AND title:"I''ll Be Home for Christmas" AND release_date:1998*'
     order: chronological
   - search:
+    key: preacher
+    query: 'type:movie AND title:preacher* AND title:Wife'
+    order: chronological
+  - search:
     key: santaclause
     query: 'type:movie AND title:"The Santa Clause" AND release_date:1994*'
+    order: chronological
+  - search:
+    key: miracle34
+    query: 'type:movie AND title:Miracle AND title:34th AND release_date:1994*'
     order: chronological
   - search:
     key: rerun11
@@ -219,6 +287,14 @@ content:
   - search:
     key: goof
     query: 'type:movie AND title:"Have Yourself a Goofy Little Christmas With Darkwing Duck" AND release_date:1998*'
+    order: chronological
+  - search:
+    key: enchanted
+    query: 'type:movie AND title:Enchanted AND title:Beauty'
+    order: chronological
+  - search:
+    key: olive
+    query: 'type:movie AND title:olive* AND title:Reindeer'
     order: chronological
   - search:
     key: rerun12
@@ -281,6 +357,10 @@ content:
     query: 'type:movie AND title:"Married with Children" AND release_date:2018*'
     order: chronological
   - search:
+    key: friendsmonkey
+    query: 'type:episode AND show_title:"Friends" AND season_number:1 AND episode_number:10'
+    order: chronological
+  - search:
     key: rerun22
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:22'
     order: chronological
@@ -321,9 +401,17 @@ playout:
   - count: 1
     content: ernest
   - count: 1
+    content: santamovie
+  - count: 1
+    content: prancer
+  - count: 1
     content: garfield
   - count: 1
+    content: mickeycarol
+  - count: 1
     content: heman
+  - count: 1
+    content: muppetfamily
   - count: 1
     content: rerun01
     custom_title: 'Christmas at Pee-wee''s Playhouse'
@@ -333,11 +421,17 @@ playout:
   - count: 1
     content: xmasstory
   - count: 1
+    content: carol84
+  - count: 1
     content: xmasvac
+  - count: 1
+    content: onemagic
   - count: 1
     content: trading
   - count: 1
     content: surething
+  - count: 1
+    content: lessthanzero
   - count: 1
     content: scrooged
   - count: 1
@@ -348,9 +442,15 @@ playout:
   - count: 1
     content: xmasevil
   - count: 1
+    content: toalla
+  - count: 1
+    content: dontopen
+  - count: 1
     content: sndn1
   - count: 1
     content: sndn2
+  - count: 1
+    content: sndn3
   - count: 1
     content: elves
   # ===== 90s Christmas marathon =====
@@ -367,6 +467,8 @@ playout:
   - count: 1
     content: lookwho
   - count: 1
+    content: allwant
+  - count: 1
     content: rerun03
     custom_title: 'Power Rangers – Alpha''s Magical Christmas'
   - count: 1
@@ -381,11 +483,17 @@ playout:
   - count: 1
     content: mixednuts
   - count: 1
+    content: trapped
+  - count: 1
     content: muppet
+  - count: 1
+    content: carol99
   - count: 1
     content: edward
   - count: 1
     content: diehard2
+  - count: 1
+    content: longkiss
   - count: 1
     content: batmanreturns
   - count: 1
@@ -408,6 +516,8 @@ playout:
   - count: 1
     content: abraxas
   - count: 1
+    content: hardware
+  - count: 1
     content: muscles
   - count: 1
     content: skipatrol
@@ -419,7 +529,11 @@ playout:
   - count: 1
     content: homexmas
   - count: 1
+    content: preacher
+  - count: 1
     content: santaclause
+  - count: 1
+    content: miracle34
   - count: 1
     content: rerun11
     custom_title: 'Merry Christmas, Mr. Bean'
@@ -427,6 +541,10 @@ playout:
     content: jingle
   - count: 1
     content: goof
+  - count: 1
+    content: enchanted
+  - count: 1
+    content: olive
   - count: 1
     content: rerun12
     custom_title: 'Animaniacs – ''Twas the Day Before Christmas'
@@ -467,6 +585,9 @@ playout:
     custom_title: 'Beavis and Butt-Head – Letters to Santa Butthead 2'
   - count: 1
     content: bundy
+  - count: 1
+    content: friendsmonkey
+    custom_title: 'Friends – The One with the Monkey'
   - count: 1
     content: rerun22
     custom_title: 'Beavis and Butt-Head Do Christmas'
