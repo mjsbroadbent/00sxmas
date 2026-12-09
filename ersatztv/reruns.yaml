@@ -1,7 +1,7 @@
 # Past Xmas marathon reruns (80s + 90s) - sequential schedule for ErsatzTV
 # Items that were missing are pre-wired as the fake show "Xmas Reruns" Season 1 (rerunNN keys).
 # Drop a file in /mnt/media/Ephemera/Xmas Reruns/Season 01/ named "Xmas Reruns - S01Exx - Name.ext",
-# scan library 2, reset. Until then that slot is skipped.
+# scan library 2 (no reset: days count from the reset). Until then that slot is skipped.
 # Day placement counts from the reset date (D):
 #   80s marathon starts D+4 at 8:00 PM, 90s marathon starts D+6 at 10:35 PM.
 #   Written for a reset on Wed Dec 9 -> 80s Sun Dec 13 8 PM, 90s Tue Dec 15 10:35 PM.
