@@ -310,10 +310,8 @@ playout:
   # ===== 80s Christmas marathon =====
   - count: 1
     content: trancers
-    custom_title: 'Trancers'
   - count: 1
     content: gameover
-    custom_title: 'Game Over'
   - count: 1
     content: lethal
   - count: 1
@@ -324,10 +322,8 @@ playout:
     content: ernest
   - count: 1
     content: garfield
-    custom_title: 'A Garfield Christmas Special'
   - count: 1
     content: heman
-    custom_title: 'He-Man and She-Ra: A Christmas Special'
   - count: 1
     content: rerun01
     custom_title: 'Christmas at Pee-wee''s Playhouse'
@@ -353,28 +349,23 @@ playout:
     content: xmasevil
   - count: 1
     content: sndn1
-    custom_title: 'Silent Night, Deadly Night'
   - count: 1
     content: sndn2
-    custom_title: 'Silent Night, Deadly Night Part 2'
   - count: 1
     content: elves
   # ===== 90s Christmas marathon =====
   - count: 1
     content: ads90
-    custom_title: '90s Xmas Ads'
   - count: 1
     content: xmaslight
   - count: 1
     content: xmastree
   - count: 1
     content: christy
-    custom_title: 'Christy: Santa''s First Female Reindeer'
   - count: 1
     content: brigade
   - count: 1
     content: lookwho
-    custom_title: 'Look Who''s Talking Now'
   - count: 1
     content: rerun03
     custom_title: 'Power Rangers – Alpha''s Magical Christmas'
@@ -416,7 +407,6 @@ playout:
     content: darkangel
   - count: 1
     content: abraxas
-    custom_title: 'Abraxas, Guardian of the Universe'
   - count: 1
     content: muscles
   - count: 1
@@ -426,7 +416,6 @@ playout:
     custom_title: 'EuroTrash – 1997 Christmas Special'
   - count: 1
     content: beast
-    custom_title: 'The Day of the Beast'
   - count: 1
     content: homexmas
   - count: 1
@@ -438,7 +427,6 @@ playout:
     content: jingle
   - count: 1
     content: goof
-    custom_title: 'Goof Troop Christmas'
   - count: 1
     content: rerun12
     custom_title: 'Animaniacs – ''Twas the Day Before Christmas'
@@ -463,7 +451,6 @@ playout:
     content: homealone
   - count: 1
     content: homealone2
-    custom_title: 'Home Alone 2: Lost in New York'
   - count: 1
     content: homealone3
   - count: 1
@@ -480,7 +467,6 @@ playout:
     custom_title: 'Beavis and Butt-Head – Letters to Santa Butthead 2'
   - count: 1
     content: bundy
-    custom_title: 'Married with Children – It''s a Bundyful Life'
   - count: 1
     content: rerun22
     custom_title: 'Beavis and Butt-Head Do Christmas'
@@ -490,11 +476,8 @@ playout:
     content: santaclaws
   - count: 1
     content: sndn4
-    custom_title: 'Silent Night, Deadly Night 4: Initiation'
   - count: 1
     content: sndn5
-    custom_title: 'Silent Night, Deadly Night 5: The Toy Maker'
   - count: 1
     content: feeders2
-    custom_title: 'Feeders 2: Slay Bells'
   # the playout repeats from the top when it reaches the end
