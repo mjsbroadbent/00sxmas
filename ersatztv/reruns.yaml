@@ -1,5 +1,7 @@
 # Past Xmas marathon reruns (80s + 90s) - sequential schedule for ErsatzTV
-# Lines marked MISSING are not on the server yet; add a content entry + playout line when the file arrives.
+# Items that were missing are pre-wired as the fake show "Xmas Reruns" Season 1 (rerunNN keys).
+# Drop a file in /mnt/media/Ephemera/Xmas Reruns/Season 01/ named "Xmas Reruns - S01Exx - Name.ext",
+# scan library 2, reset. Until then that slot is skipped.
 # Day placement counts from the reset date (D):
 #   80s marathon starts D+4 at 8:00 PM, 90s marathon starts D+6 at 10:35 PM.
 #   Written for a reset on Wed Dec 9 -> 80s Sun Dec 13 8 PM, 90s Tue Dec 15 10:35 PM.
@@ -40,6 +42,14 @@ content:
   - search:
     key: heman
     query: 'type:movie AND title:"He-Man"'
+    order: chronological
+  - search:
+    key: rerun01
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:1'
+    order: chronological
+  - search:
+    key: rerun02
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:2'
     order: chronological
   - search:
     key: xmasstory
@@ -110,6 +120,14 @@ content:
     query: 'type:movie AND title:Look AND title:Talking AND release_date:1993*'
     order: chronological
   - search:
+    key: rerun03
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:3'
+    order: chronological
+  - search:
+    key: rerun04
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:4'
+    order: chronological
+  - search:
     key: munsters
     query: 'type:movie AND title:"The Munsters'' Scary Little Christmas" AND release_date:1996*'
     order: chronological
@@ -142,6 +160,26 @@ content:
     query: 'type:movie AND title:"Batman Returns" AND release_date:1992*'
     order: chronological
   - search:
+    key: rerun05
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:5'
+    order: chronological
+  - search:
+    key: rerun06
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:6'
+    order: chronological
+  - search:
+    key: rerun07
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:7'
+    order: chronological
+  - search:
+    key: rerun08
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:8'
+    order: chronological
+  - search:
+    key: rerun09
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:9'
+    order: chronological
+  - search:
     key: darkangel
     query: 'type:movie AND title:"Dark Angel" AND release_date:1990*'
     order: chronological
@@ -158,6 +196,10 @@ content:
     query: 'type:movie AND title:"Ski Patrol" AND release_date:1990*'
     order: chronological
   - search:
+    key: rerun10
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:10'
+    order: chronological
+  - search:
     key: beast
     query: 'type:movie AND title:"Day of the Beast"'
     order: chronological
@@ -170,12 +212,40 @@ content:
     query: 'type:movie AND title:"The Santa Clause" AND release_date:1994*'
     order: chronological
   - search:
+    key: rerun11
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:11'
+    order: chronological
+  - search:
     key: jingle
     query: 'type:movie AND title:"Jingle All the Way" AND release_date:1996*'
     order: chronological
   - search:
     key: goof
     query: 'type:movie AND title:"Have Yourself a Goofy Little Christmas With Darkwing Duck" AND release_date:1998*'
+    order: chronological
+  - search:
+    key: rerun12
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:12'
+    order: chronological
+  - search:
+    key: rerun13
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:13'
+    order: chronological
+  - search:
+    key: rerun14
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:14'
+    order: chronological
+  - search:
+    key: rerun15
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:15'
+    order: chronological
+  - search:
+    key: rerun16
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:16'
+    order: chronological
+  - search:
+    key: rerun17
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:17'
     order: chronological
   - search:
     key: nightmare
@@ -194,8 +264,28 @@ content:
     query: 'type:movie AND title:"Home Alone 3" AND release_date:1997*'
     order: chronological
   - search:
+    key: rerun18
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:18'
+    order: chronological
+  - search:
+    key: rerun19
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:19'
+    order: chronological
+  - search:
+    key: rerun20
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:20'
+    order: chronological
+  - search:
+    key: rerun21
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:21'
+    order: chronological
+  - search:
     key: bundy
     query: 'type:movie AND title:"Married with Children" AND release_date:2018*'
+    order: chronological
+  - search:
+    key: rerun22
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:22'
     order: chronological
   - search:
     key: jackfrost97
@@ -287,8 +377,12 @@ playout:
   - count: 1
     content: heman
     custom_title: 'He-Man and She-Ra: A Christmas Special'
-  # MISSING: Christmas at Pee-wee's Playhouse
-  # MISSING: The Simpsons – Simpsons Roasting on an Open Fire
+  - count: 1
+    content: rerun01
+    custom_title: 'Christmas at Pee-wee''s Playhouse'
+  - count: 1
+    content: rerun02
+    custom_title: 'The Simpsons – Simpsons Roasting on an Open Fire'
   - count: 1
     content: xmasstory
   - count: 1
@@ -335,8 +429,12 @@ playout:
   - count: 1
     content: lookwho
     custom_title: 'Look Who''s Talking Now'
-  # MISSING: Power Rangers – Alpha's Magical Christmas
-  # MISSING: Waiting for Santa
+  - count: 1
+    content: rerun03
+    custom_title: 'Power Rangers – Alpha''s Magical Christmas'
+  - count: 1
+    content: rerun04
+    custom_title: 'Waiting for Santa'
   - count: 1
     content: munsters
   - count: 1
@@ -353,11 +451,21 @@ playout:
     content: diehard2
   - count: 1
     content: batmanreturns
-  # MISSING: The Simpsons – Marge Be Not Proud
-  # MISSING: Beavis and Butt-Head – Season's Greetings I
-  # MISSING: Dinosaurs – Refrigerator Day
-  # MISSING: Beavis and Butt-Head – Season's Greetings II
-  # MISSING: We Wish You a Turtle Christmas
+  - count: 1
+    content: rerun05
+    custom_title: 'The Simpsons – Marge Be Not Proud'
+  - count: 1
+    content: rerun06
+    custom_title: 'Beavis and Butt-Head – Season''s Greetings I'
+  - count: 1
+    content: rerun07
+    custom_title: 'Dinosaurs – Refrigerator Day'
+  - count: 1
+    content: rerun08
+    custom_title: 'Beavis and Butt-Head – Season''s Greetings II'
+  - count: 1
+    content: rerun09
+    custom_title: 'We Wish You a Turtle Christmas'
   - count: 1
     content: darkangel
   - count: 1
@@ -367,7 +475,9 @@ playout:
     content: muscles
   - count: 1
     content: skipatrol
-  # MISSING: EuroTrash – 1997 Christmas Special
+  - count: 1
+    content: rerun10
+    custom_title: 'EuroTrash – 1997 Christmas Special'
   - count: 1
     content: beast
     custom_title: 'The Day of the Beast'
@@ -375,18 +485,32 @@ playout:
     content: homexmas
   - count: 1
     content: santaclause
-  # MISSING: Merry Christmas, Mr. Bean
+  - count: 1
+    content: rerun11
+    custom_title: 'Merry Christmas, Mr. Bean'
   - count: 1
     content: jingle
   - count: 1
     content: goof
     custom_title: 'Goof Troop Christmas'
-  # MISSING: Animaniacs – 'Twas the Day Before Christmas
-  # MISSING: Super Mario – The Night Before Cave Christmas
-  # MISSING: TaleSpin – Jolly Molly Christmas
-  # MISSING: Darkwing Duck – It's a Wonderful Leaf
-  # MISSING: X-Men – Have Yourself a Morlock Little X-Mas
-  # MISSING: Batman – Christmas with the Joker
+  - count: 1
+    content: rerun12
+    custom_title: 'Animaniacs – ''Twas the Day Before Christmas'
+  - count: 1
+    content: rerun13
+    custom_title: 'Super Mario – The Night Before Cave Christmas'
+  - count: 1
+    content: rerun14
+    custom_title: 'TaleSpin – Jolly Molly Christmas'
+  - count: 1
+    content: rerun15
+    custom_title: 'Darkwing Duck – It''s a Wonderful Leaf'
+  - count: 1
+    content: rerun16
+    custom_title: 'X-Men – Have Yourself a Morlock Little X-Mas'
+  - count: 1
+    content: rerun17
+    custom_title: 'Batman – Christmas with the Joker'
   - count: 1
     content: nightmare
   - count: 1
@@ -396,14 +520,24 @@ playout:
     custom_title: 'Home Alone 2: Lost in New York'
   - count: 1
     content: homealone3
-  # MISSING: South Park – Mr. Hankey's Christmas Classics
-  # MISSING: Beavis and Butt-Head – Letters to Santa Butthead
-  # MISSING: EuroTrash – Jingle Bells, Jingle Balls
-  # MISSING: Beavis and Butt-Head – Letters to Santa Butthead 2
+  - count: 1
+    content: rerun18
+    custom_title: 'South Park – Mr. Hankey''s Christmas Classics'
+  - count: 1
+    content: rerun19
+    custom_title: 'Beavis and Butt-Head – Letters to Santa Butthead'
+  - count: 1
+    content: rerun20
+    custom_title: 'EuroTrash – Jingle Bells, Jingle Balls'
+  - count: 1
+    content: rerun21
+    custom_title: 'Beavis and Butt-Head – Letters to Santa Butthead 2'
   - count: 1
     content: bundy
     custom_title: 'Married with Children – It''s a Bundyful Life'
-  # MISSING: Beavis and Butt-Head Do Christmas
+  - count: 1
+    content: rerun22
+    custom_title: 'Beavis and Butt-Head Do Christmas'
   - count: 1
     content: jackfrost97
   - count: 1
