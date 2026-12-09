@@ -2,8 +2,13 @@
 # Items that were missing are pre-wired as the fake show "Xmas Reruns" Season 1 (rerunNN keys).
 # Drop a file in /mnt/media/Ephemera/Xmas Reruns/Season 01/ named "Xmas Reruns - S01Exx - Name.ext",
 # scan library 2 (a playout reset restarts the loop at the 80s lineup). Until then that slot is skipped.
+# 90s bumpers: "Xmas Reruns - S00E0N - Name.mp4" in /mnt/media/Ephemera/Xmas Reruns/Season 00/ (scan library 2).
 # Loops forever: 80s lineup, then 90s lineup, then back to the start.
 content:
+  - search:
+    key: bumper90
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:0 AND (episode_number:1 OR episode_number:2 OR episode_number:3 OR episode_number:4 OR episode_number:5 OR episode_number:6 OR episode_number:7 OR episode_number:8)'
+    order: chronological
   - search:
     key: yulelog
     query: 'type:episode AND show_title:"Xmas Ephemera" AND season_number:0 AND episode_number:1'
@@ -385,6 +390,13 @@ content:
     query: 'type:movie AND title:Feeders AND title:Slay'
     order: chronological
 
+sequence:
+  - key: feature_bumper90
+    items:
+      - count: 1
+        content: bumper90
+        custom_title: 'Feature Presentation'
+
 playout:
   - pre_roll: false
   # ===== 80s Christmas marathon =====
@@ -454,12 +466,15 @@ playout:
   - count: 1
     content: elves
   # ===== 90s Christmas marathon =====
+  # 90s features get a rotating Feature Presentation bumper (Xmas Reruns S00E01-E08) as pre-roll
   - count: 1
     content: ads90
   - count: 1
     content: xmaslight
   - count: 1
     content: xmastree
+  - pre_roll: true
+    sequence: feature_bumper90
   - count: 1
     content: christy
   - count: 1
@@ -468,12 +483,15 @@ playout:
     content: lookwho
   - count: 1
     content: allwant
+  - pre_roll: false
   - count: 1
     content: rerun03
     custom_title: 'Power Rangers – Alpha''s Magical Christmas'
   - count: 1
     content: rerun04
     custom_title: 'Waiting for Santa'
+  - pre_roll: true
+    sequence: feature_bumper90
   - count: 1
     content: munsters
   - count: 1
@@ -496,6 +514,7 @@ playout:
     content: longkiss
   - count: 1
     content: batmanreturns
+  - pre_roll: false
   - count: 1
     content: rerun05
     custom_title: 'The Simpsons – Marge Be Not Proud'
@@ -511,6 +530,8 @@ playout:
   - count: 1
     content: rerun09
     custom_title: 'We Wish You a Turtle Christmas'
+  - pre_roll: true
+    sequence: feature_bumper90
   - count: 1
     content: darkangel
   - count: 1
@@ -521,9 +542,12 @@ playout:
     content: muscles
   - count: 1
     content: skipatrol
+  - pre_roll: false
   - count: 1
     content: rerun10
     custom_title: 'EuroTrash – 1997 Christmas Special'
+  - pre_roll: true
+    sequence: feature_bumper90
   - count: 1
     content: beast
   - count: 1
@@ -534,17 +558,24 @@ playout:
     content: santaclause
   - count: 1
     content: miracle34
+  - pre_roll: false
   - count: 1
     content: rerun11
     custom_title: 'Merry Christmas, Mr. Bean'
+  - pre_roll: true
+    sequence: feature_bumper90
   - count: 1
     content: jingle
+  - pre_roll: false
   - count: 1
     content: goof
+  - pre_roll: true
+    sequence: feature_bumper90
   - count: 1
     content: enchanted
   - count: 1
     content: olive
+  - pre_roll: false
   - count: 1
     content: rerun12
     custom_title: 'Animaniacs – ''Twas the Day Before Christmas'
@@ -563,6 +594,8 @@ playout:
   - count: 1
     content: rerun17
     custom_title: 'Batman – Christmas with the Joker'
+  - pre_roll: true
+    sequence: feature_bumper90
   - count: 1
     content: nightmare
   - count: 1
@@ -571,6 +604,7 @@ playout:
     content: homealone2
   - count: 1
     content: homealone3
+  - pre_roll: false
   - count: 1
     content: rerun18
     custom_title: 'South Park – Mr. Hankey''s Christmas Classics'
@@ -591,6 +625,8 @@ playout:
   - count: 1
     content: rerun22
     custom_title: 'Beavis and Butt-Head Do Christmas'
+  - pre_roll: true
+    sequence: feature_bumper90
   - count: 1
     content: jackfrost97
   - count: 1
@@ -601,4 +637,5 @@ playout:
     content: sndn5
   - count: 1
     content: feeders2
+  - pre_roll: false
   # the playout repeats from the top when it reaches the end
