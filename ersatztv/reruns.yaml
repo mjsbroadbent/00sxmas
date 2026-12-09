@@ -10,7 +10,7 @@ content:
     order: chronological
   - search:
     key: trancers
-    query: 'type:movie AND title:"Trancers" AND release_date:1984*'
+    query: 'type:movie AND title:Trancers'
     order: chronological
   - search:
     key: gameover
@@ -38,7 +38,7 @@ content:
     order: chronological
   - search:
     key: heman
-    query: 'type:movie AND title:"He-Man and She-Ra A Christmas Special" AND release_date:1985*'
+    query: 'type:movie AND title:"He-Man"'
     order: chronological
   - search:
     key: xmasstory
@@ -74,11 +74,11 @@ content:
     order: chronological
   - search:
     key: sndn1
-    query: 'type:movie AND title:"Silent Night Deadly Night" AND release_date:1984*'
+    query: 'type:movie AND title:Silent AND title:Deadly AND release_date:1984*'
     order: chronological
   - search:
     key: sndn2
-    query: 'type:movie AND title:"Silent Night Deadly Night Part 2" AND release_date:1987*'
+    query: 'type:movie AND title:Silent AND title:Deadly AND title:Part'
     order: chronological
   - search:
     key: elves
@@ -98,7 +98,7 @@ content:
     order: chronological
   - search:
     key: christy
-    query: 'type:movie AND title:"Christy Santa''s First Female Reindeer" AND release_date:1996*'
+    query: 'type:movie AND title:christy*'
     order: chronological
   - search:
     key: brigade
@@ -106,7 +106,7 @@ content:
     order: chronological
   - search:
     key: lookwho
-    query: 'type:movie AND title:"Look Who''s Talking Now" AND release_date:1993*'
+    query: 'type:movie AND title:Look AND title:Talking AND release_date:1993*'
     order: chronological
   - search:
     key: munsters
@@ -146,7 +146,7 @@ content:
     order: chronological
   - search:
     key: abraxas
-    query: 'type:movie AND title:"Abraxas Guardian of the Universe" AND release_date:1990*'
+    query: 'type:movie AND title:abraxas*'
     order: chronological
   - search:
     key: muscles
@@ -158,7 +158,7 @@ content:
     order: chronological
   - search:
     key: beast
-    query: 'type:movie AND title:"The Day of the Beast" AND release_date:1995*'
+    query: 'type:movie AND title:"Day of the Beast"'
     order: chronological
   - search:
     key: homexmas
@@ -186,7 +186,7 @@ content:
     order: chronological
   - search:
     key: homealone2
-    query: 'type:movie AND title:"Home Alone 2 Lost in New York" AND release_date:1992*'
+    query: 'type:movie AND title:Home AND title:Alone AND title:Lost'
     order: chronological
   - search:
     key: homealone3
@@ -206,15 +206,15 @@ content:
     order: chronological
   - search:
     key: sndn4
-    query: 'type:movie AND title:"Silent Night Deadly Night 4" AND release_date:1990*'
+    query: 'type:movie AND title:Silent AND title:Deadly AND title:4*'
     order: chronological
   - search:
     key: sndn5
-    query: 'type:movie AND title:"Silent Night Deadly Night 5" AND release_date:1991*'
+    query: 'type:movie AND title:Silent AND title:Deadly AND title:5*'
     order: chronological
   - search:
     key: feeders2
-    query: 'type:movie AND title:"Feeders 2 Slay Bells" AND release_date:1998*'
+    query: 'type:movie AND title:Feeders AND title:Slay'
     order: chronological
 
 playout:
@@ -278,6 +278,7 @@ playout:
     custom_title: 'WPIX Yule Log'
   - count: 1
     content: trancers
+    custom_title: 'Trancers'
   - count: 1
     content: gameover
     custom_title: 'Game Over'
@@ -294,6 +295,7 @@ playout:
     custom_title: 'A Garfield Christmas Special'
   - count: 1
     content: heman
+    custom_title: 'He-Man and She-Ra: A Christmas Special'
   # MISSING: Christmas at Pee-wee's Playhouse
   # MISSING: The Simpsons – Simpsons Roasting on an Open Fire
   - count: 1
@@ -341,6 +343,7 @@ playout:
     content: brigade
   - count: 1
     content: lookwho
+    custom_title: 'Look Who''s Talking Now'
   # MISSING: Power Rangers – Alpha's Magical Christmas
   # MISSING: Waiting for Santa
   - count: 1
@@ -376,6 +379,7 @@ playout:
   # MISSING: EuroTrash – 1997 Christmas Special
   - count: 1
     content: beast
+    custom_title: 'The Day of the Beast'
   - count: 1
     content: homexmas
   - count: 1
