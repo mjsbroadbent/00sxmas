@@ -108,6 +108,18 @@ ol.run .decade{grid-template-columns:1fr;padding:18px 16px 12px;background:linea
 ol.run .decade .t{font-family:"Mountains of Christmas",cursive;font-size:1.9rem;line-height:1.1;color:var(--gold);font-weight:700}
 ol.run .decade .m{font-family:Inter,system-ui,sans-serif;font-size:.85rem;color:#f3dca0}
 ol.run .tag{display:none}
+ol.run .row[class*="tod-"]{border-left:5px solid var(--tod)}
+.tod-morning{--tod:#f6c453;--todbg:rgba(246,196,83,.10)}
+.tod-afternoon{--tod:#7cc7ff;--todbg:rgba(124,199,255,.08)}
+.tod-evening{--tod:#ff8a4c;--todbg:rgba(255,138,76,.10)}
+.tod-night{--tod:#7a6cff;--todbg:rgba(60,45,160,.22)}
+ol.run .row[class*="tod-"]{background:var(--todbg)}
+ol.run .at{color:var(--tod,var(--gold));display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+ol.run .at .ic{font-size:1rem}
+ol.run .day{grid-template-columns:1fr;padding:8px 16px;background:rgba(255,255,255,.06);border-top:1px solid rgba(255,255,255,.18)}
+ol.run .day .t{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--snow);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+.legend .lg{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--snow);background:var(--todbg);border:1px solid var(--tod);border-radius:999px;padding:3px 12px}
 @media (max-width:640px){ol.run .row{padding:9px 10px;gap:8px}}
 '''
 snow = idx[idx.index('<script>'):]
@@ -140,5 +152,29 @@ page = f'''{head}{style}</style>
 </main>
 
 {snow}'''
+# ---- time of day: colour band + icon per row, and a divider at each new day ----
+import datetime as _dt
+PERIODS = [(6, 'morning', '🌅', 'Morning'), (12, 'afternoon', '☀️', 'Afternoon'), (17, 'evening', '🌆', 'Evening'), (21, 'night', '🌙', 'Night')]
+def period(h):
+    if h < 6: return PERIODS[3]
+    return [p for p in PERIODS if p[0] <= h][-1]
+FULL = {'Mon': 'Monday', 'Tue': 'Tuesday', 'Wed': 'Wednesday', 'Thu': 'Thursday', 'Fri': 'Friday', 'Sat': 'Saturday', 'Sun': 'Sunday'}
+last_day = [None]
+def tod(m):
+    li, cls, rest, at = m.group(0), m.group(1), m.group(2), m.group(3)
+    mm = re.match(r'(\w{3}) Dec (\d+), (\d+):(\d\d) (AM|PM)', at)
+    if not mm: return li
+    d, day, h, mi, ap = mm.groups(); h = int(h) % 12 + (12 if ap == 'PM' else 0)
+    _, key, icon, name = period(h)
+    out = ''
+    if day != last_day[0]:
+        last_day[0] = day
+        out = f'<li class="row day"><span class="t">{FULL[d]}, December {day}</span></li>\n'
+    hh = int(mm.group(3))
+    return out + (f'<li class="row {cls} tod-{key}">{rest}<span class="at"><span class="ic" title="{name}">{icon}</span>'
+                  f'{hh}:{mi} {ap}</span></li>')
+page = re.sub(r'<li class="row ?([^"]*)">(.*?)<span class="at">([^<]*)</span></li>', tod, page)
+legend = ''.join(f'<span class="lg tod-{k}"><span class="ic">{i}</span>{n}</span>' for _, k, i, n in PERIODS)
+page = page.replace('<a class="back" href="./">', f'<div class="legend">{legend}</div>\n    <a class="back" href="./">')
 open(os.path.join(ROOT, 'run.html'), 'w').write(page)
 print(n80, hm(m80), n90, hm(m90), len(marathon))
