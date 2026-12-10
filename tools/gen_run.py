@@ -108,18 +108,17 @@ ol.run .decade{grid-template-columns:1fr;padding:18px 16px 12px;background:linea
 ol.run .decade .t{font-family:"Mountains of Christmas",cursive;font-size:1.9rem;line-height:1.1;color:var(--gold);font-weight:700}
 ol.run .decade .m{font-family:Inter,system-ui,sans-serif;font-size:.85rem;color:#f3dca0}
 ol.run .tag{display:none}
-ol.run .row[class*="tod-"]{border-left:5px solid var(--tod)}
-.tod-morning{--tod:#f6c453;--todbg:rgba(246,196,83,.10)}
-.tod-afternoon{--tod:#7cc7ff;--todbg:rgba(124,199,255,.08)}
-.tod-evening{--tod:#ff8a4c;--todbg:rgba(255,138,76,.10)}
-.tod-night{--tod:#7a6cff;--todbg:rgba(60,45,160,.22)}
-ol.run .row[class*="tod-"]{background:var(--todbg)}
-ol.run .at{color:var(--tod,var(--gold));display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
-ol.run .at .ic{font-size:1rem}
+.tod-morning{--tod:#c98a12}
+.tod-afternoon{--tod:#2f86c9}
+.tod-evening{--tod:#d4572a}
+.tod-night{--tod:#5848d8}
+ol.run .at{display:inline-flex;align-items:center;gap:7px;justify-content:flex-end;min-width:112px;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;background:var(--tod,transparent);border-radius:999px;padding:4px 12px 4px 9px}
+.ic{display:inline-flex}
+.ic svg{width:16px;height:16px;display:block}
 ol.run .day{grid-template-columns:1fr;padding:8px 16px;background:rgba(255,255,255,.06);border-top:1px solid rgba(255,255,255,.18)}
 ol.run .day .t{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--snow);font-weight:700}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
-.legend .lg{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--snow);background:var(--todbg);border:1px solid var(--tod);border-radius:999px;padding:3px 12px}
+.legend .lg{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;font-weight:600;color:#fff;background:var(--tod);border-radius:999px;padding:4px 12px 4px 9px}
 @media (max-width:640px){ol.run .row{padding:9px 10px;gap:8px}}
 '''
 snow = idx[idx.index('<script>'):]
@@ -154,7 +153,8 @@ page = f'''{head}{style}</style>
 {snow}'''
 # ---- time of day: colour band + icon per row, and a divider at each new day ----
 import datetime as _dt
-PERIODS = [(6, 'morning', '🌅', 'Morning'), (12, 'afternoon', '☀️', 'Afternoon'), (17, 'evening', '🌆', 'Evening'), (21, 'night', '🌙', 'Night')]
+ICONS = {'morning': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17a7 7 0 0 1 14 0z" fill="#fff"/><g stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v3M5.6 7.6l1.9 1.9M18.4 7.6l-1.9 1.9M2.5 13.5h2.5M19 13.5h2.5M2 20h20M5 23h14"/></g></svg>', 'afternoon': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#fff"/><g stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g></svg>', 'evening': '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="sd"><circle cx="12" cy="12" r="9.5"/></clipPath></defs><g clip-path="url(#sd)"><rect x="0" y="0" width="24" height="12.5" fill="#fff"/><g fill="#fff"><rect x="0" y="14" width="24" height="1.6"/><rect x="0" y="17" width="24" height="1.6"/><rect x="0" y="20" width="24" height="1.6"/></g></g></svg>', 'night': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 2.5A9.5 9.5 0 1 0 21.5 17 8 8 0 0 1 15.5 2.5z" fill="#fff"/></svg>'}
+PERIODS = [(6, 'morning', ICONS['morning'], 'Morning'), (12, 'afternoon', ICONS['afternoon'], 'Afternoon'), (17, 'evening', ICONS['evening'], 'Evening'), (21, 'night', ICONS['night'], 'Night')]
 def period(h):
     if h < 6: return PERIODS[3]
     return [p for p in PERIODS if p[0] <= h][-1]
