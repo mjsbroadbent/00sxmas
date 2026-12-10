@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Full Run · The 00s Christmas Marathon</title>
+<meta name="description" content="Everything on the channel: the 80s and 90s Christmas marathon reruns, then the 00s marathon.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mjsbroadbent.github.io/00sxmas/">
+<meta property="og:title" content="The 00s Christmas Marathon">
+<meta property="og:description" content="2000s Christmas films and TV episodes, 49 hours back to back. Starts Friday, December 18 at 9 PM.">
+<meta property="og:image" content="https://mjsbroadbent.github.io/00sxmas/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The 00s Christmas Marathon: a string of Christmas lights over the title and a fan of movie posters including Bad Santa, Elf, The Gingerdead Man and Inside.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The 00s Christmas Marathon">
+<meta name="twitter:description" content="2000s Christmas films and TV episodes, 49 hours back to back. Starts Friday, December 18 at 9 PM.">
+<meta name="twitter:image" content="https://mjsbroadbent.github.io/00sxmas/og.jpg">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--night:#07111f;--night2:#0d1f35;--card:rgba(16,32,54,.8);--line:rgba(255,255,255,.09);--snow:#f4f8ff;--muted:#9fb3c8;--red:#d7263d;--green:#2f9e62;--gold:#f2c14e;--ice:#9ad0ff}
+*{box-sizing:border-box}
+html{background:var(--night)}
+body{margin:0;background:radial-gradient(ellipse at top,#16365c 0%,var(--night2) 35%,var(--night) 75%) fixed;color:var(--snow);font-family:Inter,system-ui,sans-serif;line-height:1.5;min-height:100vh}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:50}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 18px 80px}
+
+.hero{text-align:center;padding:64px 10px 20px}
+.hero .kicker{letter-spacing:.35em;text-transform:uppercase;font-size:.8rem;color:var(--ice)}
+.hero h1{font-family:"Mountains of Christmas",cursive;font-size:clamp(3rem,10vw,6.5rem);line-height:1;margin:.15em 0 .1em;background:linear-gradient(180deg,#fff 0%,#ffe9a8 55%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:1.15rem;color:var(--muted);max-width:620px;margin:0 auto}
+
+h2.sec{font-family:"Mountains of Christmas",cursive;font-size:2.5rem;margin:0;text-align:center;line-height:1.1}
+p.secsub{text-align:center;color:var(--muted);margin:4px 0 20px}
+
+#levels{margin:46px 10px 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
+.lvl{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.lvl h3{margin:0;font-size:1.08rem}
+.lvl h3 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);font-size:.9rem;margin-right:8px}
+.lvl:last-child h3 .n{background:var(--gold);color:#1a1200}
+.lvl p{margin:2px 0 0;color:#dbe6f2}
+.flakes{font-size:1.1rem;letter-spacing:1px;white-space:nowrap}
+.flakes .on{color:#fff;text-shadow:0 0 8px var(--ice)}
+.flakes .off{color:rgba(255,255,255,.15)}
+.flakes.big{font-size:1.5rem;text-align:center}
+
+#lineup{margin-top:60px}
+.runlink{display:inline-block;margin-top:22px;color:var(--ice);text-decoration:none;font-weight:600;border:1px solid rgba(154,208,255,.35);border-radius:999px;padding:8px 18px}
+.runlink:hover{color:var(--gold);border-color:rgba(242,193,78,.6)}
+.film{position:relative;display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;color:inherit;text-decoration:none;backdrop-filter:blur(3px);transition:transform .15s,border-color .15s,box-shadow .15s}
+a.film:hover{transform:translateY(-2px);border-color:rgba(242,193,78,.6);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+a.film:hover h3{color:var(--gold)}
+a.film::after{content:"Letterboxd ↗";position:absolute;top:14px;right:16px;font-size:.72rem;font-weight:600;color:#00e054;opacity:0;transition:opacity .15s}
+a.film:hover::after{opacity:1}
+.poster{width:96px;height:144px;object-fit:cover;border-radius:10px;background:#1b2c44;box-shadow:0 4px 14px rgba(0,0,0,.45);display:block}
+.film h3{margin:2px 0 0;font-size:1.2rem;line-height:1.25;padding-right:90px;transition:color .15s}
+.botw{display:inline-block;vertical-align:middle;font-size:.68rem;font-weight:800;letter-spacing:.05em;background:var(--gold);color:#1a1200;border-radius:6px;padding:2px 6px;margin-left:6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem;color:var(--muted);margin:4px 0 6px}
+.meta .lb{color:#00e054}
+.meta .imdb{color:#f5c518}
+.why{margin:0 0 10px;font-size:.96rem;color:#dbe6f2}
+.level{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.lvnum{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ice);font-weight:600;white-space:nowrap}
+.lvname{font-size:.84rem;color:var(--muted);font-style:italic}
+
+.film.interlude{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-style:dashed}
+.film.interlude h3{margin:0;padding:0;font-size:1rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.film.interlude .when{position:static;width:auto;text-align:right}
+.film.interlude .when b{display:inline}
+.when{position:absolute;top:14px;right:16px;font-size:.8rem;color:var(--gold);font-weight:600;white-space:nowrap;transition:opacity .15s}
+.when b{color:var(--ice);text-transform:uppercase;letter-spacing:.1em;font-size:.72rem;margin-right:2px}
+a.film:hover .when{opacity:0}
+.trivia{margin:-4px 0 10px;font-size:.88rem;color:var(--muted)}
+.trivia b{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-right:6px}
+#levels{position:relative}
+#levelLights{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:2}
+#levelLights .bulb{transition:opacity .12s}
+#levelLights .bulb .glass{opacity:.35}
+#levelLights.odd .bulb:nth-of-type(odd) .glass,#levelLights.even .bulb:nth-of-type(even) .glass{opacity:1;filter:url(#glow)}
+body{overflow-x:hidden}
+#countdown{margin:26px auto 0;max-width:520px;text-align:center}
+#countdown .cd-label{font-size:.78rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+#countdown .cd-units{display:flex;justify-content:center;gap:10px}
+#countdown .cd-units div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 0;width:96px}
+#countdown b{display:block;font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+#countdown span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+#countdown .cd-msg{font-size:1.4rem;font-weight:800}
+@media (max-width:640px){#countdown .cd-units{gap:6px}#countdown .cd-units div{width:72px}#countdown b{font-size:1.5rem}}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:50px}
+
+@media (max-width:640px){
+  .film{grid-template-columns:78px 1fr;gap:12px}
+  .poster{width:78px;height:117px}
+  .film h3{padding-right:0;font-size:1.08rem}
+  a.film::after{display:none}
+  .when{top:135px;right:auto;left:14px;width:78px;text-align:center;font-size:.7rem;line-height:1.3}
+  .when b{display:block}
+  .when b{font-size:.62rem}
+  .lvl{grid-template-columns:1fr;gap:4px}
+  .flakes.big{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){#snow{display:none}}
+
+.back{display:inline-block;margin-top:18px;color:var(--ice);text-decoration:none;font-weight:600}
+.back:hover{color:var(--gold)}
+.part{margin-top:56px}
+.part .when-note{text-align:center;color:var(--gold);font-weight:600;margin:-12px 0 18px}
+ol.run{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+ol.run .row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:9px 16px;border-top:1px solid var(--line)}
+ol.run .row:first-child{border-top:0}
+ol.run .n{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem;text-align:right}
+ol.run .t{font-weight:600}
+ol.run .t a{color:inherit;text-decoration:none}
+ol.run .t a:hover{color:var(--gold)}
+ol.run .m{display:block;font-weight:400;font-size:.82rem;color:var(--muted)}
+ol.run .tag{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ice);border:1px solid rgba(154,208,255,.35);border-radius:6px;padding:2px 7px;white-space:nowrap}
+ol.run .k-film .tag{color:var(--gold);border-color:rgba(242,193,78,.4)}
+ol.run .k-ads .tag,ol.run .k-promo .tag{color:var(--muted);border-color:var(--line)}
+ol.run .gap{grid-template-columns:1fr;padding:7px 16px;background:rgba(255,255,255,.03)}
+ol.run .gap .t{font-weight:400;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center}
+ol.run .at{font-size:.82rem;color:var(--gold);font-weight:600;white-space:nowrap}
+.handoff{text-align:center;margin:40px 0 0;color:var(--muted)}
+.handoff b{display:block;font-family:"Mountains of Christmas",cursive;font-size:1.8rem;color:var(--snow)}
+@media (max-width:640px){ol.run .row{grid-template-columns:30px 1fr auto;padding:9px 10px;gap:8px}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+  <section class="hero">
+    <div class="kicker">Channel 1 · December 8 – 20</div>
+    <h1>The Full Run</h1>
+    <p class="sub">Everything on the channel, start to finish. The 80s and 90s marathons rerun on a loop until Friday, December 18. At 8:12 PM the loop stops for the pre-show, and the 00s marathon starts at 9 PM.</p>
+    <a class="back" href="./">← Back to the 00s marathon</a>
+  </section>
+
+  <section class="part" id="reruns80">
+    <h2 class="sec">Part 1: The 80s Reruns</h2>
+    <p class="secsub">The 80s marathon from 2022, plus a few new finds. 56 entries, about 53 hours 22 min. Every feature gets a vintage ad break and a Feature Presentation bumper first.</p>
+    <ol class="run">
+<li class="row k-film"><span class="n">1</span><span class="t"><a href="https://letterboxd.com/film/trancers/" target="_blank" rel="noopener">Trancers</a><span class="m">1984 · 77 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">2</span><span class="t"><a href="https://letterboxd.com/film/dial-code-santa-claus/" target="_blank" rel="noopener">Game Over (Dial Code Santa Claus)</a><span class="m">1990 · 91 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">3</span><span class="t"><a href="https://letterboxd.com/tmdb/18462/" target="_blank" rel="noopener">Night of the Comet</a><span class="m">1984 · 95 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">4</span><span class="t"><a href="https://letterboxd.com/film/lethal-weapon/" target="_blank" rel="noopener">Lethal Weapon</a><span class="m">1987 · 110 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">5</span><span class="t"><a href="https://letterboxd.com/film/die-hard/" target="_blank" rel="noopener">Die Hard</a><span class="m">1988 · 132 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">6</span><span class="t"><a href="https://letterboxd.com/film/invasion-usa-1985/" target="_blank" rel="noopener">Invasion U.S.A.</a><span class="m">1985 · 108 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">7</span><span class="t"><a href="https://letterboxd.com/film/ernest-saves-christmas/" target="_blank" rel="noopener">Ernest Saves Christmas</a><span class="m">1988 · 91 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">8</span><span class="t"><a href="https://letterboxd.com/tmdb/13764/" target="_blank" rel="noopener">Santa Claus: The Movie</a><span class="m">1985 · 109 min</span></span><span class="tag">Film</span></li>
+<li class="row k-special"><span class="n">9</span><span class="t"><a href="https://letterboxd.com/film/a-garfield-christmas/" target="_blank" rel="noopener">A Garfield Christmas Special</a><span class="m">1987 · 24 min</span></span><span class="tag">Special</span></li>
+<li class="row k-special"><span class="n">10</span><span class="t"><a href="https://letterboxd.com/tmdb/13396/" target="_blank" rel="noopener">The Snowman</a><span class="m">1982 · 26 min</span></span><span class="tag">Special</span></li>
+<li class="row k-special"><span class="n">11</span><span class="t"><a href="https://letterboxd.com/tmdb/14813/" target="_blank" rel="noopener">Mickey&#x27;s Christmas Carol</a><span class="m">1983 · 33 min</span></span><span class="tag">Special</span></li>
+<li class="row k-special"><span class="n">12</span><span class="t"><a href="https://letterboxd.com/film/he-man-and-she-ra-a-christmas-special/" target="_blank" rel="noopener">He-Man and She-Ra: A Christmas Special</a><span class="m">1985 · 46 min</span></span><span class="tag">Special</span></li>
+<li class="row k-special"><span class="n">13</span><span class="t">Christmas Comes to Pac-Land<span class="m">1982</span></span><span class="tag">Special</span></li>
+<li class="row k-special"><span class="n">14</span><span class="t">A Chipmunk Christmas<span class="m">1981</span></span><span class="tag">Special</span></li>
+<li class="row k-special"><span class="n">15</span><span class="t">Ziggy&#x27;s Gift<span class="m">1982</span></span><span class="tag">Special</span></li>
+<li class="row k-special"><span class="n">16</span><span class="t">Deck the Halls with Wacky Walls<span class="m">1983</span></span><span class="tag">Special</span></li>
+<li class="row k-special"><span class="n">17</span><span class="t">The Glo Friends Save Christmas<span class="m">1985</span></span><span class="tag">Special</span></li>
+<li class="row k-special"><span class="n">18</span><span class="t">The Cabbage Patch Kids First Christmas<span class="m">1984</span></span><span class="tag">Special</span></li>
+<li class="row k-special"><span class="n">19</span><span class="t"><a href="https://letterboxd.com/tmdb/13247/" target="_blank" rel="noopener">A Muppet Family Christmas</a><span class="m">1987 · 42 min</span></span><span class="tag">Special</span></li>
+<li class="row k-tv"><span class="n">20</span><span class="t">Amazing Stories – Santa &#x27;85<span class="m">1985 · 25 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">21</span><span class="t">The Real Ghostbusters – Xmas Marks the Spot<span class="m">1986 · 24 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">22</span><span class="t">Max Headroom&#x27;s Giant Christmas Turkey<span class="m">1986 · 39 min</span></span><span class="tag">TV</span></li>
+<li class="row k-special"><span class="n">23</span><span class="t">Christmas at Pee-wee&#x27;s Playhouse<span class="m">1988 · 48 min</span></span><span class="tag">Special</span></li>
+<li class="row k-tv"><span class="n">24</span><span class="t">The Simpsons – Simpsons Roasting on an Open Fire<span class="m">1989 · 23 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">25</span><span class="t">Cheers – Christmas Cheers<span class="m">1987 · 23 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">26</span><span class="t">The Wonder Years – Christmas<span class="m">1988 · 23 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">27</span><span class="t">Moonlighting – &#x27;Twas the Episode Before Christmas<span class="m">1985 · 39 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">28</span><span class="t">Night Court – Santa Goes Downtown<span class="m">1984 · 21 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">29</span><span class="t">ALF – ALF&#x27;s Special Christmas<span class="m">1987 · 48 min</span></span><span class="tag">TV</span></li>
+<li class="row gap"><span class="t">Christmas moments and music videos</span></li>
+<li class="row k-special"><span class="n">30</span><span class="t">The Bells of Fraggle Rock<span class="m">1984</span></span><span class="tag">Special</span></li>
+<li class="row k-special"><span class="n">31</span><span class="t">Care Bears Nutcracker Suite<span class="m">1988</span></span><span class="tag">Special</span></li>
+<li class="row k-tv"><span class="n">32</span><span class="t">G.I. Joe – Cobra Claws Are Coming to Town<span class="m">1985</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">33</span><span class="t">Rambo – When Savage Stole Santa<span class="m">1986</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">34</span><span class="t">Super Mario Bros. Super Show – Koopa Klaus<span class="m">1989</span></span><span class="tag">TV</span></li>
+<li class="row k-special"><span class="n">35</span><span class="t">A Claymation Christmas Celebration<span class="m">1987</span></span><span class="tag">Special</span></li>
+<li class="row k-film"><span class="n">36</span><span class="t"><a href="https://letterboxd.com/film/a-christmas-story-1983/" target="_blank" rel="noopener">A Christmas Story</a><span class="m">1983 · 93 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">37</span><span class="t"><a href="https://letterboxd.com/tmdb/14645/" target="_blank" rel="noopener">Santa Claus Is a Stinker</a><span class="m">1982 · 91 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">38</span><span class="t"><a href="https://letterboxd.com/tmdb/13189/" target="_blank" rel="noopener">A Christmas Carol (1984)</a><span class="m">1984 · 101 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">39</span><span class="t"><a href="https://letterboxd.com/film/national-lampoons-christmas-vacation/" target="_blank" rel="noopener">National Lampoon&#x27;s Christmas Vacation</a><span class="m">1989 · 97 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">40</span><span class="t"><a href="https://letterboxd.com/film/trading-places/" target="_blank" rel="noopener">Trading Places</a><span class="m">1983 · 116 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">41</span><span class="t"><a href="https://letterboxd.com/tmdb/30278/" target="_blank" rel="noopener">Comfort and Joy</a><span class="m">1984 · 104 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">42</span><span class="t"><a href="https://letterboxd.com/film/the-sure-thing/" target="_blank" rel="noopener">The Sure Thing</a><span class="m">1985 · 95 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">43</span><span class="t"><a href="https://letterboxd.com/tmdb/13667/" target="_blank" rel="noopener">Better Off Dead...</a><span class="m">1985 · 97 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">44</span><span class="t"><a href="https://letterboxd.com/film/less-than-zero/" target="_blank" rel="noopener">Less Than Zero</a><span class="m">1987 · 94 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">45</span><span class="t"><a href="https://letterboxd.com/film/scrooged/" target="_blank" rel="noopener">Scrooged</a><span class="m">1988 · 101 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">46</span><span class="t"><a href="https://letterboxd.com/tmdb/68/" target="_blank" rel="noopener">Brazil</a><span class="m">1985 · 143 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">47</span><span class="t"><a href="https://letterboxd.com/film/gremlins/" target="_blank" rel="noopener">Gremlins</a><span class="m">1984 · 106 min</span></span><span class="tag">Film</span></li>
+<li class="row k-tv"><span class="n">48</span><span class="t">Tales from the Crypt – And All Through the House<span class="m">1989 · 23 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">49</span><span class="t">Tales from the Darkside – Seasons of Belief<span class="m">1986 · 22 min</span></span><span class="tag">TV</span></li>
+<li class="row gap"><span class="t">Christmas moments and music videos</span></li>
+<li class="row k-film"><span class="n">50</span><span class="t"><a href="https://letterboxd.com/film/christmas-evil/" target="_blank" rel="noopener">Christmas Evil</a><span class="m">1980 · 94 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">51</span><span class="t"><a href="https://letterboxd.com/tmdb/85181/" target="_blank" rel="noopener">To All a Good Night</a><span class="m">1980 · 87 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">52</span><span class="t"><a href="https://letterboxd.com/tmdb/84422/" target="_blank" rel="noopener">Don&#x27;t Open Till Christmas</a><span class="m">1984 · 87 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">53</span><span class="t"><a href="https://letterboxd.com/film/silent-night-deadly-night/" target="_blank" rel="noopener">Silent Night, Deadly Night</a><span class="m">1984 · 85 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">54</span><span class="t"><a href="https://letterboxd.com/film/silent-night-deadly-night-part-2/" target="_blank" rel="noopener">Silent Night, Deadly Night Part 2</a><span class="m">1987 · 88 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">55</span><span class="t"><a href="https://letterboxd.com/film/silent-night-deadly-night-iii-better-watch/" target="_blank" rel="noopener">Silent Night, Deadly Night III: Better Watch Out!</a><span class="m">1989 · 90 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">56</span><span class="t"><a href="https://letterboxd.com/film/elves/" target="_blank" rel="noopener">Elves</a><span class="m">1989 · 91 min</span></span><span class="tag">Film</span></li>
+<li class="row gap"><span class="t">Christmas moments and music videos</span></li>
+    </ol>
+  </section>
+
+  <section class="part" id="reruns90">
+    <h2 class="sec">Part 2: The 90s Reruns</h2>
+    <p class="secsub">The 90s marathon follows straight on. 74 entries, about 74 hours 53 min. When it ends, the loop goes back to the 80s.</p>
+    <ol class="run">
+<li class="row k-ads"><span class="n">1</span><span class="t">90s Xmas Ads<span class="m">25 min</span></span><span class="tag">Ads</span></li>
+<li class="row k-special"><span class="n">2</span><span class="t"><a href="https://letterboxd.com/film/the-christmas-light/" target="_blank" rel="noopener">The Christmas Light</a><span class="m">1995 · 23 min</span></span><span class="tag">Special</span></li>
+<li class="row k-special"><span class="n">3</span><span class="t"><a href="https://letterboxd.com/film/the-christmas-tree-1991/" target="_blank" rel="noopener">The Christmas Tree</a><span class="m">1991 · 43 min</span></span><span class="tag">Special</span></li>
+<li class="row k-film"><span class="n">4</span><span class="t"><a href="https://letterboxd.com/film/christy-santas-first-female-reindeer/" target="_blank" rel="noopener">Christy: Santa&#x27;s First Female Reindeer</a><span class="m">1996 · 80 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">5</span><span class="t"><a href="https://letterboxd.com/film/the-christmas-brigade/" target="_blank" rel="noopener">The Christmas Brigade</a><span class="m">1997 · 73 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">6</span><span class="t"><a href="https://letterboxd.com/film/look-whos-talking-now/" target="_blank" rel="noopener">Look Who&#x27;s Talking Now</a><span class="m">1993 · 95 min</span></span><span class="tag">Film</span></li>
+<li class="row k-special"><span class="n">7</span><span class="t">Power Rangers – Alpha&#x27;s Magical Christmas<span class="m">1994 · 23 min</span></span><span class="tag">Special</span></li>
+<li class="row k-special"><span class="n">8</span><span class="t">Waiting for Santa<span class="m">1990 · 41 min</span></span><span class="tag">Special</span></li>
+<li class="row k-tv"><span class="n">9</span><span class="t">Saved by the Bell – Home for Christmas (1)<span class="m">1991 · 23 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">10</span><span class="t">Saved by the Bell – Home for Christmas (2)<span class="m">1991 · 23 min</span></span><span class="tag">TV</span></li>
+<li class="row gap"><span class="t">Christmas moments and music videos</span></li>
+<li class="row k-film"><span class="n">11</span><span class="t"><a href="https://letterboxd.com/film/the-munsters-scary-little-christmas/" target="_blank" rel="noopener">The Munsters&#x27; Scary Little Christmas</a><span class="m">1996 · 90 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">12</span><span class="t"><a href="https://letterboxd.com/film/jack-frost/" target="_blank" rel="noopener">Jack Frost</a><span class="m">1998 · 101 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">13</span><span class="t"><a href="https://letterboxd.com/film/the-ref/" target="_blank" rel="noopener">The Ref</a><span class="m">1994 · 97 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">14</span><span class="t"><a href="https://letterboxd.com/film/mixed-nuts/" target="_blank" rel="noopener">Mixed Nuts</a><span class="m">1994 · 97 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">15</span><span class="t"><a href="https://letterboxd.com/tmdb/55596/" target="_blank" rel="noopener">Christmas in Connecticut (1992)</a><span class="m">1992 · 94 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">16</span><span class="t"><a href="https://letterboxd.com/tmdb/23719/" target="_blank" rel="noopener">Trapped in Paradise</a><span class="m">1994 · 111 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">17</span><span class="t"><a href="https://letterboxd.com/film/the-muppet-christmas-carol/" target="_blank" rel="noopener">The Muppet Christmas Carol</a><span class="m">1992 · 86 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">18</span><span class="t"><a href="https://letterboxd.com/tmdb/16716/" target="_blank" rel="noopener">A Christmas Carol (1999)</a><span class="m">1999 · 94 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">19</span><span class="t"><a href="https://letterboxd.com/film/edward-scissorhands/" target="_blank" rel="noopener">Edward Scissorhands</a><span class="m">1990 · 105 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">20</span><span class="t"><a href="https://letterboxd.com/film/die-hard-2/" target="_blank" rel="noopener">Die Hard 2</a><span class="m">1990 · 123 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">21</span><span class="t"><a href="https://letterboxd.com/tmdb/23908/" target="_blank" rel="noopener">A Midnight Clear</a><span class="m">1992 · 108 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">22</span><span class="t"><a href="https://letterboxd.com/film/the-long-kiss-goodnight/" target="_blank" rel="noopener">The Long Kiss Goodnight</a><span class="m">1996 · 121 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">23</span><span class="t"><a href="https://letterboxd.com/film/batman-returns/" target="_blank" rel="noopener">Batman Returns</a><span class="m">1992 · 126 min</span></span><span class="tag">Film</span></li>
+<li class="row k-tv"><span class="n">24</span><span class="t">The Simpsons – Marge Be Not Proud<span class="m">1995 · 23 min</span></span><span class="tag">TV</span></li>
+<li class="row k-promo"><span class="n">25</span><span class="t">Beavis and Butt-Head – Season&#x27;s Greetings I<span class="m">1995 · 1 min</span></span><span class="tag">Promo</span></li>
+<li class="row k-tv"><span class="n">26</span><span class="t">Dinosaurs – Refrigerator Day<span class="m">1991 · 24 min</span></span><span class="tag">TV</span></li>
+<li class="row k-promo"><span class="n">27</span><span class="t">Beavis and Butt-Head – Season&#x27;s Greetings II<span class="m">1995 · 1 min</span></span><span class="tag">Promo</span></li>
+<li class="row k-special"><span class="n">28</span><span class="t">We Wish You a Turtle Christmas<span class="m">1996 · 23 min</span></span><span class="tag">Special</span></li>
+<li class="row k-tv"><span class="n">29</span><span class="t">Roseanne – White Trash Christmas<span class="m">1993 · 24 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">30</span><span class="t">Home Improvement – &#x27;Twas the Flight Before Christmas<span class="m">1995 · 23 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">31</span><span class="t">Seinfeld – The Strike<span class="m">1997 · 23 min</span></span><span class="tag">TV</span></li>
+<li class="row gap"><span class="t">Christmas moments and music videos</span></li>
+<li class="row k-film"><span class="n">32</span><span class="t"><a href="https://letterboxd.com/film/dark-angel/" target="_blank" rel="noopener">Dark Angel</a><span class="m">1990 · 92 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">33</span><span class="t"><a href="https://letterboxd.com/film/abraxas-guardian-of-the-universe/" target="_blank" rel="noopener">Abraxas, Guardian of the Universe</a><span class="m">1990 · 87 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">34</span><span class="t"><a href="https://letterboxd.com/film/hardware/" target="_blank" rel="noopener">Hardware</a><span class="m">1990 · 94 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">35</span><span class="t"><a href="https://letterboxd.com/film/santa-with-muscles/" target="_blank" rel="noopener">Santa with Muscles</a><span class="m">1996 · 98 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">36</span><span class="t"><a href="https://letterboxd.com/film/ski-patrol/" target="_blank" rel="noopener">Ski Patrol</a><span class="m">1990 · 92 min</span></span><span class="tag">Film</span></li>
+<li class="row k-tv"><span class="n">37</span><span class="t">MST3K – Santa Claus Conquers the Martians<span class="m">1991 · 97 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">38</span><span class="t">EuroTrash – 1997 Christmas Special<span class="m">1997 · 24 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">39</span><span class="t">The X-Files – How the Ghosts Stole Christmas<span class="m">1998 · 44 min</span></span><span class="tag">TV</span></li>
+<li class="row k-film"><span class="n">40</span><span class="t"><a href="https://letterboxd.com/film/the-day-of-the-beast/" target="_blank" rel="noopener">The Day of the Beast</a><span class="m">1995 · 104 min</span></span><span class="tag">Film</span></li>
+<li class="row k-tv"><span class="n">41</span><span class="t">MST3K – Santa Claus<span class="m">1993 · 92 min</span></span><span class="tag">TV</span></li>
+<li class="row k-film"><span class="n">42</span><span class="t"><a href="https://letterboxd.com/film/ill-be-home-for-christmas/" target="_blank" rel="noopener">I&#x27;ll Be Home for Christmas</a><span class="m">1998 · 86 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">43</span><span class="t"><a href="https://letterboxd.com/film/the-santa-clause/" target="_blank" rel="noopener">The Santa Clause</a><span class="m">1994 · 97 min</span></span><span class="tag">Film</span></li>
+<li class="row k-tv"><span class="n">44</span><span class="t">Merry Christmas, Mr. Bean<span class="m">1992 · 26 min</span></span><span class="tag">TV</span></li>
+<li class="row k-film"><span class="n">45</span><span class="t"><a href="https://letterboxd.com/film/jingle-all-the-way/" target="_blank" rel="noopener">Jingle All the Way</a><span class="m">1996 · 90 min</span></span><span class="tag">Film</span></li>
+<li class="row k-special"><span class="n">46</span><span class="t">Goof Troop Christmas<span class="m">1992 · 24 min</span></span><span class="tag">Special</span></li>
+<li class="row k-tv"><span class="n">47</span><span class="t">Animaniacs – &#x27;Twas the Day Before Christmas<span class="m">1993 · 21 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">48</span><span class="t">Animaniacs – A Christmas Plotz<span class="m">1993</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">49</span><span class="t">The Ren &amp; Stimpy Show – Son of Stimpy<span class="m">1992 · 23 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">50</span><span class="t">Super Mario – The Night Before Cave Christmas<span class="m">1991 · 11 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">51</span><span class="t">TaleSpin – Jolly Molly Christmas<span class="m">1990 · 23 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">52</span><span class="t">Back to the Future – Dickens of a Christmas<span class="m">1991</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">53</span><span class="t">Darkwing Duck – It&#x27;s a Wonderful Leaf<span class="m">1991 · 20 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">54</span><span class="t">X-Men – Have Yourself a Morlock Little X-Mas<span class="m">1996 · 20 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">55</span><span class="t">Batman – Christmas with the Joker<span class="m">1992 · 22 min</span></span><span class="tag">TV</span></li>
+<li class="row k-film"><span class="n">56</span><span class="t"><a href="https://letterboxd.com/film/the-nightmare-before-christmas/" target="_blank" rel="noopener">The Nightmare Before Christmas</a><span class="m">1993 · 77 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">57</span><span class="t"><a href="https://letterboxd.com/film/home-alone/" target="_blank" rel="noopener">Home Alone</a><span class="m">1990 · 103 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">58</span><span class="t"><a href="https://letterboxd.com/film/home-alone-2-lost-in-new-york/" target="_blank" rel="noopener">Home Alone 2: Lost in New York</a><span class="m">1992 · 120 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">59</span><span class="t"><a href="https://letterboxd.com/film/home-alone-3/" target="_blank" rel="noopener">Home Alone 3</a><span class="m">1997 · 102 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">60</span><span class="t"><a href="https://letterboxd.com/tmdb/9430/" target="_blank" rel="noopener">Go</a><span class="m">1999 · 102 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">61</span><span class="t"><a href="https://letterboxd.com/tmdb/345/" target="_blank" rel="noopener">Eyes Wide Shut</a><span class="m">1999 · 159 min</span></span><span class="tag">Film</span></li>
+<li class="row k-tv"><span class="n">62</span><span class="t">South Park – Mr. Hankey&#x27;s Christmas Classics<span class="m">1999 · 22 min</span></span><span class="tag">TV</span></li>
+<li class="row k-promo"><span class="n">63</span><span class="t">Beavis and Butt-Head – Letters to Santa Butthead<span class="m">1995</span></span><span class="tag">Promo</span></li>
+<li class="row k-special"><span class="n">64</span><span class="t">A Very Special Christmas with Beavis and Butt-Head<span class="m">1993</span></span><span class="tag">Special</span></li>
+<li class="row k-tv"><span class="n">65</span><span class="t">EuroTrash – Jingle Bells, Jingle Balls<span class="m">24 min</span></span><span class="tag">TV</span></li>
+<li class="row k-promo"><span class="n">66</span><span class="t">Beavis and Butt-Head – Letters to Santa Butthead 2<span class="m">1995</span></span><span class="tag">Promo</span></li>
+<li class="row k-tv"><span class="n">67</span><span class="t">Married with Children – It&#x27;s a Bundyful Life<span class="m">1989 · 47 min</span></span><span class="tag">TV</span></li>
+<li class="row k-tv"><span class="n">68</span><span class="t">My So-Called Life – So-Called Angels<span class="m">1994 · 49 min</span></span><span class="tag">TV</span></li>
+<li class="row k-special"><span class="n">69</span><span class="t">Beavis and Butt-Head Do Christmas<span class="m">1995 · 39 min</span></span><span class="tag">Special</span></li>
+<li class="row gap"><span class="t">Christmas moments and music videos</span></li>
+<li class="row k-film"><span class="n">70</span><span class="t"><a href="https://letterboxd.com/film/jack-frost-1997/" target="_blank" rel="noopener">Jack Frost</a><span class="m">1997 · 89 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">71</span><span class="t"><a href="https://letterboxd.com/film/santa-claws/" target="_blank" rel="noopener">Santa Claws</a><span class="m">1996 · 83 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">72</span><span class="t"><a href="https://letterboxd.com/film/initiation-silent-night-deadly-night-4/" target="_blank" rel="noopener">Initiation: Silent Night, Deadly Night 4</a><span class="m">1990 · 87 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">73</span><span class="t"><a href="https://letterboxd.com/film/silent-night-deadly-night-5-the-toy-maker/" target="_blank" rel="noopener">Silent Night, Deadly Night 5: The Toy Maker</a><span class="m">1991 · 87 min</span></span><span class="tag">Film</span></li>
+<li class="row k-film"><span class="n">74</span><span class="t"><a href="https://letterboxd.com/film/feeders-2-slay-bells/" target="_blank" rel="noopener">Feeders 2: Slay Bells</a><span class="m">1998 · 72 min</span></span><span class="tag">Film</span></li>
+    </ol>
+  </section>
+
+  <p class="handoff"><b>Friday, December 18</b>The loop stops at 8:12 PM for the pre-show.</p>
+
+  <section class="part" id="marathon">
+    <h2 class="sec">Part 3: The 00s Marathon</h2>
+    <p class="secsub">This year. Starts Friday, December 18 at 9 PM. <a href="./#lineup" style="color:var(--ice)">Full details on the main page.</a></p>
+    <ol class="run">
+<li class="row"><span class="n">1</span><span class="t"><a href="https://letterboxd.com/film/the-alpha-bots-christmas/" target="_blank" rel="noopener">The Alpha-Bots Christmas</a><span class="m">2004 · 29 min</span></span><span class="at">Fri 9:00 PM</span></li>
+<li class="row"><span class="n">2</span><span class="t"><a href="https://letterboxd.com/film/christmas-vacation-2-cousin-eddies-island-adventure/" target="_blank" rel="noopener">Christmas Vacation 2: Cousin Eddie&#x27;s Island Adventure</a><span class="m">2003 · 82 min</span></span><span class="at">Fri 9:29 PM</span></li>
+<li class="row"><span class="n">3</span><span class="t"><a href="https://letterboxd.com/film/johnson-family-christmas-dinner/" target="_blank" rel="noopener">Johnson Family Christmas Dinner</a><span class="m">2008 · 70 min</span></span><span class="at">Fri 10:51 PM</span></li>
+<li class="row"><span class="n">4</span><span class="t"><a href="https://letterboxd.com/film/holiday-heart/" target="_blank" rel="noopener">Holiday Heart</a><span class="m">2000 · 97 min</span></span><span class="at">Sat 12:01 AM</span></li>
+<li class="row"><span class="n">5</span><span class="t"><a href="https://letterboxd.com/film/christmas-on-mars/" target="_blank" rel="noopener">Christmas on Mars</a><span class="m">2008 · 84 min</span></span><span class="at">Sat 1:37 AM</span></li>
+<li class="row"><span class="n">6</span><span class="t"><a href="https://letterboxd.com/film/home-alone-4/" target="_blank" rel="noopener">Home Alone 4</a><span class="m">2002 · 84 min</span></span><span class="at">Sat 3:01 AM</span></li>
+<li class="row"><span class="n">7</span><span class="t"><a href="https://letterboxd.com/film/holiday-in-handcuffs/" target="_blank" rel="noopener">Holiday in Handcuffs</a><span class="m">2007 · 90 min</span></span><span class="at">Sat 4:25 AM</span></li>
+<li class="row"><span class="n">8</span><span class="t"><a href="https://letterboxd.com/film/eight-crazy-nights/" target="_blank" rel="noopener">Eight Crazy Nights</a><span class="m">2002 · 76 min</span></span><span class="at">Sat 5:55 AM</span></li>
+<li class="row"><span class="n">9</span><span class="t"><a href="https://letterboxd.com/film/christmas-with-the-kranks/" target="_blank" rel="noopener">Christmas with the Kranks</a><span class="m">2004 · 99 min</span></span><span class="at">Sat 7:12 AM</span></li>
+<li class="row"><span class="n">10</span><span class="t"><a href="https://letterboxd.com/film/the-santa-clause-3-the-escape-clause/" target="_blank" rel="noopener">The Santa Clause 3: The Escape Clause</a><span class="m">2006 · 92 min</span></span><span class="at">Sat 8:51 AM</span></li>
+<li class="row"><span class="n">11</span><span class="t"><a href="https://letterboxd.com/film/elf-bowling-the-movie/" target="_blank" rel="noopener">Elf Bowling the Movie: The Great North Pole Elf Strike</a><span class="m">2007 · 83 min</span></span><span class="at">Sat 10:23 AM</span></li>
+<li class="row"><span class="n">12</span><span class="t">The Office – Christmas Party<span class="m">2005 · 30 min</span></span><span class="at">Sat 11:46 AM</span></li>
+<li class="row"><span class="n">13</span><span class="t">It&#x27;s Always Sunny in Philadelphia – A Very Sunny Christmas<span class="m">2009 · 20 min</span></span><span class="at">Sat 12:16 PM</span></li>
+<li class="row"><span class="n">14</span><span class="t"><a href="https://letterboxd.com/film/bad-santa/" target="_blank" rel="noopener">Bad Santa</a><span class="m">2003 · 100 min</span></span><span class="at">Sat 12:36 PM</span></li>
+<li class="row"><span class="n">15</span><span class="t"><a href="https://letterboxd.com/film/kiss-kiss-bang-bang-2005/" target="_blank" rel="noopener">Kiss Kiss Bang Bang</a><span class="m">2005 · 103 min</span></span><span class="at">Sat 2:16 PM</span></li>
+<li class="row"><span class="n">16</span><span class="t"><a href="https://letterboxd.com/film/the-hebrew-hammer/" target="_blank" rel="noopener">The Hebrew Hammer</a><span class="m">2003 · 81 min</span></span><span class="at">Sat 3:59 PM</span></li>
+<li class="row"><span class="n">17</span><span class="t"><a href="https://letterboxd.com/film/reindeer-games/" target="_blank" rel="noopener">Reindeer Games</a><span class="m">2000 · 104 min</span></span><span class="at">Sat 5:20 PM</span></li>
+<li class="row"><span class="n">18</span><span class="t">Family Guy – A Very Special Family Guy Freakin&#x27; Christmas<span class="m">2001 · 23 min</span></span><span class="at">Sat 7:05 PM</span></li>
+<li class="row"><span class="n">19</span><span class="t">Futurama – A Tale of Two Santas<span class="m">2001 · 23 min</span></span><span class="at">Sat 7:27 PM</span></li>
+<li class="row"><span class="n">20</span><span class="t">South Park – Woodland Critter Christmas<span class="m">2004 · 22 min</span></span><span class="at">Sat 7:50 PM</span></li>
+<li class="row gap"><span class="t">Interlude · Sat 8:12 PM</span></li>
+<li class="row"><span class="n">21</span><span class="t"><a href="https://letterboxd.com/film/treevenge/" target="_blank" rel="noopener">Treevenge (short)</a><span class="m">2008 · 16 min</span></span><span class="at">Sat 8:24 PM</span></li>
+<li class="row"><span class="n">22</span><span class="t"><a href="https://letterboxd.com/film/the-gingerdead-man/" target="_blank" rel="noopener">The Gingerdead Man</a><span class="m">2005 · 71 min</span></span><span class="at">Sat 8:40 PM</span></li>
+<li class="row"><span class="n">23</span><span class="t"><a href="https://letterboxd.com/film/santas-slay/" target="_blank" rel="noopener">Santa&#x27;s Slay</a><span class="m">2005 · 85 min</span></span><span class="at">Sat 9:51 PM</span></li>
+<li class="row"><span class="n">24</span><span class="t"><a href="https://letterboxd.com/film/two-front-teeth/" target="_blank" rel="noopener">Two Front Teeth</a><span class="m">2006 · 75 min</span></span><span class="at">Sat 11:16 PM</span></li>
+<li class="row"><span class="n">25</span><span class="t"><a href="https://letterboxd.com/film/jack-frost-2-revenge-of-the-mutant-killer-snowman/" target="_blank" rel="noopener">Jack Frost 2: Revenge of the Mutant Killer Snowman</a><span class="m">2000 · 93 min</span></span><span class="at">Sun 12:30 AM</span></li>
+<li class="row"><span class="n">26</span><span class="t"><a href="https://letterboxd.com/film/a-christmas-tale-2005/" target="_blank" rel="noopener">A Christmas Tale</a><span class="m">2005 · 75 min</span></span><span class="at">Sun 2:04 AM</span></li>
+<li class="row"><span class="n">27</span><span class="t"><a href="https://letterboxd.com/film/black-christmas-2006/" target="_blank" rel="noopener">Black Christmas</a><span class="m">2006 · 93 min</span></span><span class="at">Sun 3:18 AM</span></li>
+<li class="row"><span class="n">28</span><span class="t"><a href="https://letterboxd.com/film/inside-2007/" target="_blank" rel="noopener">Inside</a><span class="m">2007 · 80 min</span></span><span class="at">Sun 4:51 AM</span></li>
+<li class="row"><span class="n">29</span><span class="t"><a href="https://letterboxd.com/film/dead-end-2003/" target="_blank" rel="noopener">Dead End</a><span class="m">2003 · 83 min</span></span><span class="at">Sun 6:11 AM</span></li>
+<li class="row"><span class="n">30</span><span class="t"><a href="https://letterboxd.com/film/the-children-2008/" target="_blank" rel="noopener">The Children</a><span class="m">2008 · 85 min</span></span><span class="at">Sun 7:34 AM</span></li>
+<li class="row"><span class="n">31</span><span class="t"><a href="https://letterboxd.com/film/tokyo-godfathers/" target="_blank" rel="noopener">Tokyo Godfathers</a><span class="m">2003 · 93 min</span></span><span class="at">Sun 8:59 AM</span></li>
+<li class="row"><span class="n">32</span><span class="t"><a href="https://letterboxd.com/film/the-polar-express/" target="_blank" rel="noopener">The Polar Express</a><span class="m">2004 · 100 min</span></span><span class="at">Sun 10:32 AM</span></li>
+<li class="row"><span class="n">33</span><span class="t"><a href="https://letterboxd.com/film/how-the-grinch-stole-christmas-2000/" target="_blank" rel="noopener">How the Grinch Stole Christmas</a><span class="m">2000 · 105 min</span></span><span class="at">Sun 12:13 PM</span></li>
+<li class="row"><span class="n">34</span><span class="t"><a href="https://letterboxd.com/film/a-christmas-carol-2009/" target="_blank" rel="noopener">A Christmas Carol</a><span class="m">2009 · 96 min</span></span><span class="at">Sun 1:58 PM</span></li>
+<li class="row gap"><span class="t">Interlude · Sun 3:34 PM</span></li>
+<li class="row"><span class="n">35</span><span class="t">The O.C. – The Best Chrismukkah Ever<span class="m">2003 · 43 min</span></span><span class="at">Sun 3:51 PM</span></li>
+<li class="row"><span class="n">36</span><span class="t">Friends – The One with the Holiday Armadillo<span class="m">2000 · 22 min</span></span><span class="at">Sun 4:34 PM</span></li>
+<li class="row"><span class="n">37</span><span class="t"><a href="https://letterboxd.com/film/bridget-joness-diary/" target="_blank" rel="noopener">Bridget Jones&#x27;s Diary</a><span class="m">2001 · 96 min</span></span><span class="at">Sun 4:56 PM</span></li>
+<li class="row"><span class="n">38</span><span class="t"><a href="https://letterboxd.com/film/love-actually/" target="_blank" rel="noopener">Love Actually</a><span class="m">2003 · 135 min</span></span><span class="at">Sun 6:32 PM</span></li>
+<li class="row"><span class="n">39</span><span class="t"><a href="https://letterboxd.com/film/elf/" target="_blank" rel="noopener">Elf</a><span class="m">2003 · 97 min</span></span><span class="at">Sun 8:47 PM</span></li>
+    </ol>
+  </section>
+  <footer>Click a film to open it on Letterboxd.</footer>
+</main>
+
+<script>
+(() => {
+  const c = document.getElementById('snow'), x = c.getContext('2d');
+  let w, h, flakes = [];
+  const mk = (anyY) => ({
+    x: Math.random() * w, y: anyY ? Math.random() * h : -10,
+    r: (Math.random() * 2.6 + .6) * devicePixelRatio,
+    s: (Math.random() * .9 + .35) * devicePixelRatio,
+    d: Math.random() * Math.PI * 2, o: Math.random() * .6 + .35
+  });
+  const resize = () => {
+    w = c.width = innerWidth * devicePixelRatio; h = c.height = innerHeight * devicePixelRatio;
+    c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+    flakes = Array.from({length: Math.min(260, Math.floor(innerWidth * innerHeight / 6500))}, () => mk(true));
+  };
+  let t = 0;
+  const tick = () => {
+    t += .005; const wind = Math.sin(t) * .6 * devicePixelRatio;
+    x.clearRect(0, 0, w, h);
+    for (const f of flakes) {
+      f.d += .01; f.y += f.s * (1 + f.r / 6); f.x += wind + Math.sin(f.d) * .4 * devicePixelRatio;
+      if (f.y > h + 10) Object.assign(f, mk(false));
+      if (f.x > w + 10) f.x = -10; else if (f.x < -10) f.x = w + 10;
+      x.globalAlpha = f.o; x.beginPath(); x.arc(f.x, f.y, f.r, 0, Math.PI * 2); x.fillStyle = '#fff'; x.fill();
+    }
+    requestAnimationFrame(tick);
+  };
+  addEventListener('resize', resize); resize(); tick();
+})();
+
+
+</script>
+</body>
+</html>

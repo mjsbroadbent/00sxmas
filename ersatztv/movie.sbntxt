@@ -33,8 +33,14 @@ the movie's tmdb:// / imdb:// ids as <url> so the bust bot can skip a title sear
 <programme start="{{ programme_start }}" stop="{{ programme_stop }}" channel="{{ channel_id }}">
   {{ if has_custom_title && custom_title != "" && custom_title != null }}
       <title lang="en">{{ custom_title }}</title>
+      {{ if movie_has_artwork }}
+        <icon src="{{ movie_artwork_url }}" />
+      {{ end }}
   {{ else }}
       <title lang="en">{{ movie_title }}</title>
+      {{ if movie_has_artwork }}
+        <icon src="{{ movie_artwork_url }}" />
+      {{ end }}
       {{ if movie_has_plot }}
         <desc lang="en">{{ movie_plot }}</desc>
       {{ end }}
@@ -44,12 +50,6 @@ the movie's tmdb:// / imdb:// ids as <url> so the bust bot can skip a title sear
       <category lang="en">Movie</category>
       {{ for genre in movie_genres }}
         <category lang="en">{{ genre }}</category>
-      {{ end }}
-      {{ for guid in movie_guids }}
-        <url>{{ guid }}</url>
-      {{ end }}
-      {{ if movie_has_artwork }}
-        <icon src="{{ movie_artwork_url }}" />
       {{ end }}
   {{ end }}
   {{ if movie_has_content_rating }}
@@ -64,4 +64,12 @@ the movie's tmdb:// / imdb:// ids as <url> so the bust bot can skip a title sear
     {{ end }}
   {{ end }}
   <previously-shown />
+  {{ ## guids go LAST: Jellyfin's XMLTV reader skips the element after each <url>,
+     so an <icon> after an odd number of urls was lost (no guide poster).
+     bustbot reads the tmdb/imdb urls from the XMLTV directly. ## }}
+  {{ if !(has_custom_title && custom_title != "" && custom_title != null) }}
+    {{ for guid in movie_guids }}
+      <url>{{ guid }}</url>
+    {{ end }}
+  {{ end }}
 </programme>
