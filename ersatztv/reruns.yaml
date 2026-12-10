@@ -54,6 +54,10 @@ content:
     query: 'type:movie AND title:"A Garfield Christmas" AND release_date:1987*'
     order: chronological
   - search:
+    key: snowman
+    query: 'type:movie AND title:Snowman AND release_date:1982*'
+    order: chronological
+  - search:
     key: mickeycarol
     query: 'type:movie AND title:mickey* AND title:Carol AND release_date:1983*'
     order: chronological
@@ -439,6 +443,8 @@ playout:
   - pre_roll: false
   - count: 1
     content: garfield
+  - count: 1
+    content: snowman
   - count: 1
     content: mickeycarol
   - count: 1
