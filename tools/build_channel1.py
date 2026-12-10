@@ -102,6 +102,8 @@ t = simulate(tail, reset, state)
 tail_end = t
 t = simulate(pad + full, t, state, log)
 pass_end = t
+print('PASS_TOTAL', (pass_end - pass_start).total_seconds())
+if os.environ.get('PLAN_ONLY'): sys.exit(0)
 assert pass_end <= PRESHOW - dt.timedelta(minutes=3), f'final pass ends too late: {pass_end}'
 starts = {}
 for x in log:
