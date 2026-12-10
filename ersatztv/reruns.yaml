@@ -82,6 +82,30 @@ content:
     query: 'type:movie AND title:"He-Man"'
     order: chronological
   - search:
+    key: rerun23
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:23'
+    order: chronological
+  - search:
+    key: rerun24
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:24'
+    order: chronological
+  - search:
+    key: rerun25
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:25'
+    order: chronological
+  - search:
+    key: rerun26
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:26'
+    order: chronological
+  - search:
+    key: rerun27
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:27'
+    order: chronological
+  - search:
+    key: rerun28
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:28'
+    order: chronological
+  - search:
     key: muppetfamily
     query: 'type:movie AND title:Muppet AND title:Family'
     order: chronological
@@ -124,6 +148,30 @@ content:
   - search:
     key: alf
     query: 'type:episode AND show_title:"ALF" AND season_number:2 AND episode_number:12'
+    order: chronological
+  - search:
+    key: rerun29
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:29'
+    order: chronological
+  - search:
+    key: rerun30
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:30'
+    order: chronological
+  - search:
+    key: rerun31
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:31'
+    order: chronological
+  - search:
+    key: rerun32
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:32'
+    order: chronological
+  - search:
+    key: rerun33
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:33'
+    order: chronological
+  - search:
+    key: rerun34
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:34'
     order: chronological
   - search:
     key: xmasstory
@@ -398,6 +446,10 @@ content:
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:12'
     order: chronological
   - search:
+    key: rerun35
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:35'
+    order: chronological
+  - search:
     key: renstimpy
     query: 'type:episode AND show_title:ren AND show_title:stimpy AND season_number:2 AND episode_number:11'
     order: chronological
@@ -408,6 +460,10 @@ content:
   - search:
     key: rerun14
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:14'
+    order: chronological
+  - search:
+    key: rerun36
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:36'
     order: chronological
   - search:
     key: rerun15
@@ -452,6 +508,10 @@ content:
   - search:
     key: rerun19
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:19'
+    order: chronological
+  - search:
+    key: rerun37
+    query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:37'
     order: chronological
   - search:
     key: rerun20
@@ -548,6 +608,24 @@ playout:
   - count: 1
     content: heman
   - count: 1
+    content: rerun23
+    custom_title: 'Christmas Comes to Pac-Land'
+  - count: 1
+    content: rerun24
+    custom_title: 'A Chipmunk Christmas'
+  - count: 1
+    content: rerun25
+    custom_title: 'Ziggy''s Gift'
+  - count: 1
+    content: rerun26
+    custom_title: 'Deck the Halls with Wacky Walls'
+  - count: 1
+    content: rerun27
+    custom_title: 'The Glo Friends Save Christmas'
+  - count: 1
+    content: rerun28
+    custom_title: 'The Cabbage Patch Kids First Christmas'
+  - count: 1
     content: muppetfamily
   - count: 1
     content: amazing
@@ -581,6 +659,24 @@ playout:
     custom_title: 'ALF – ALF''s Special Christmas'
   - count: 3
     content: moments80
+  - count: 1
+    content: rerun29
+    custom_title: 'The Bells of Fraggle Rock'
+  - count: 1
+    content: rerun30
+    custom_title: 'Care Bears Nutcracker Suite'
+  - count: 1
+    content: rerun31
+    custom_title: 'G.I. Joe – Cobra Claws Are Coming to Town'
+  - count: 1
+    content: rerun32
+    custom_title: 'Rambo – When Savage Stole Santa'
+  - count: 1
+    content: rerun33
+    custom_title: 'Super Mario Bros. Super Show – Koopa Klaus'
+  - count: 1
+    content: rerun34
+    custom_title: 'A Claymation Christmas Celebration'
   - pre_roll: true
     sequence: feature_bumper80
   - count: 1
@@ -772,6 +868,9 @@ playout:
     content: rerun12
     custom_title: 'Animaniacs – ''Twas the Day Before Christmas'
   - count: 1
+    content: rerun35
+    custom_title: 'Animaniacs – A Christmas Plotz'
+  - count: 1
     content: renstimpy
     custom_title: 'The Ren & Stimpy Show – Son of Stimpy'
   - count: 1
@@ -780,6 +879,9 @@ playout:
   - count: 1
     content: rerun14
     custom_title: 'TaleSpin – Jolly Molly Christmas'
+  - count: 1
+    content: rerun36
+    custom_title: 'Back to the Future – Dickens of a Christmas'
   - count: 1
     content: rerun15
     custom_title: 'Darkwing Duck – It''s a Wonderful Leaf'
@@ -810,6 +912,9 @@ playout:
   - count: 1
     content: rerun19
     custom_title: 'Beavis and Butt-Head – Letters to Santa Butthead'
+  - count: 1
+    content: rerun37
+    custom_title: 'A Very Special Christmas with Beavis and Butt-Head'
   - count: 1
     content: rerun20
     custom_title: 'EuroTrash – Jingle Bells, Jingle Balls'
