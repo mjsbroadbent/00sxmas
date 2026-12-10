@@ -7,7 +7,8 @@
 "mins": 77,
 "kind": "Film",
 "lb": "trancers",
-"lbr": "3.16"
+"lbr": "3.16",
+"start": "2026-12-13T01:24:50"
 },
 {
 "key": "gameover",
@@ -16,7 +17,8 @@
 "mins": 91,
 "kind": "Film",
 "lb": "dial-code-santa-claus",
-"lbr": "3.34"
+"lbr": "3.34",
+"start": "2026-12-13T02:45:09"
 },
 {
 "key": "comet",
@@ -24,7 +26,8 @@
 "year": 1984,
 "mins": 95,
 "tmdb": 18462,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-13T04:20:03"
 },
 {
 "key": "lethal",
@@ -33,7 +36,8 @@
 "mins": 110,
 "kind": "Film",
 "lb": "lethal-weapon",
-"lbr": "3.75"
+"lbr": "3.75",
+"start": "2026-12-13T05:59:08"
 },
 {
 "key": "diehard",
@@ -42,7 +46,8 @@
 "mins": 132,
 "kind": "Film",
 "lb": "die-hard",
-"lbr": "4.06"
+"lbr": "4.06",
+"start": "2026-12-13T07:52:25"
 },
 {
 "key": "invasion",
@@ -51,7 +56,8 @@
 "mins": 108,
 "kind": "Film",
 "lb": "invasion-usa-1985",
-"lbr": "2.86"
+"lbr": "2.86",
+"start": "2026-12-13T10:08:01"
 },
 {
 "key": "ernest",
@@ -60,7 +66,8 @@
 "mins": 91,
 "kind": "Film",
 "lb": "ernest-saves-christmas",
-"lbr": "2.83"
+"lbr": "2.83",
+"start": "2026-12-13T11:59:19"
 },
 {
 "key": "santamovie",
@@ -68,7 +75,8 @@
 "year": 1985,
 "mins": 109,
 "tmdb": 13764,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-13T13:34:33"
 },
 {
 "key": "garfield",
@@ -77,7 +85,8 @@
 "mins": 24,
 "kind": "Special",
 "lb": "a-garfield-christmas",
-"lbr": "3.73"
+"lbr": "3.73",
+"start": "2026-12-13T15:23:15"
 },
 {
 "key": "snowman",
@@ -85,7 +94,8 @@
 "year": 1982,
 "mins": 26,
 "tmdb": 13396,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-13T15:46:46"
 },
 {
 "key": "mickeycarol",
@@ -93,7 +103,8 @@
 "year": 1983,
 "mins": 33,
 "tmdb": 14813,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-13T16:12:24"
 },
 {
 "key": "heman",
@@ -102,49 +113,56 @@
 "mins": 46,
 "kind": "Special",
 "lb": "he-man-and-she-ra-a-christmas-special",
-"lbr": "3.06"
+"lbr": "3.06",
+"start": "2026-12-13T16:45:03"
 },
 {
 "key": "rerun23",
 "title": "Christmas Comes to Pac-Land",
 "year": 1982,
 "mins": 24,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-13T17:31:24"
 },
 {
 "key": "rerun24",
 "title": "A Chipmunk Christmas",
 "year": 1981,
 "mins": 30,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-13T17:55:30"
 },
 {
 "key": "rerun25",
 "title": "Ziggy's Gift",
 "year": 1982,
 "mins": 24,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-13T18:25:26"
 },
 {
 "key": "rerun26",
 "title": "Deck the Halls with Wacky Walls",
 "year": 1983,
 "mins": 24,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-13T18:49:53"
 },
 {
 "key": "rerun27",
 "title": "The Glo Friends Save Christmas",
 "year": 1985,
 "mins": 23,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-13T19:13:30"
 },
 {
 "key": "rerun28",
 "title": "The Cabbage Patch Kids First Christmas",
 "year": 1984,
 "mins": 23,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-13T19:36:13"
 },
 {
 "key": "muppetfamily",
@@ -152,77 +170,88 @@
 "year": 1987,
 "mins": 42,
 "tmdb": 13247,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-13T19:59:34"
 },
 {
 "key": "amazing",
 "title": "Amazing Stories – Santa '85",
 "year": 1985,
 "mins": 25,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-13T20:41:43"
 },
 {
 "key": "ghostbusters",
 "title": "The Real Ghostbusters – Xmas Marks the Spot",
 "year": 1986,
 "mins": 24,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-13T21:06:24"
 },
 {
 "key": "maxheadroom",
 "title": "Max Headroom's Giant Christmas Turkey",
 "year": 1986,
 "mins": 39,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-13T21:30:18"
 },
 {
 "key": "rerun01",
 "title": "Christmas at Pee-wee's Playhouse",
 "year": 1988,
 "mins": 48,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-13T22:09:11"
 },
 {
 "key": "rerun02",
 "title": "The Simpsons – Simpsons Roasting on an Open Fire",
 "year": 1989,
 "mins": 23,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-13T22:57:10"
 },
 {
 "key": "cheers",
 "title": "Cheers – Christmas Cheers",
 "year": 1987,
 "mins": 23,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-13T23:20:25"
 },
 {
 "key": "wonderyears",
 "title": "The Wonder Years – Christmas",
 "year": 1988,
 "mins": 23,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-13T23:43:25"
 },
 {
 "key": "moonlighting",
 "title": "Moonlighting – 'Twas the Episode Before Christmas",
 "year": 1985,
 "mins": 39,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-14T00:06:20"
 },
 {
 "key": "nightcourt",
 "title": "Night Court – Santa Goes Downtown",
 "year": 1984,
 "mins": 21,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-14T00:45:46"
 },
 {
 "key": "alf",
 "title": "ALF – ALF's Special Christmas",
 "year": 1987,
 "mins": 48,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-14T01:07:14"
 },
 {
 "moments": 3
@@ -232,42 +261,48 @@
 "title": "The Bells of Fraggle Rock",
 "year": 1984,
 "mins": 25,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-14T02:08:55"
 },
 {
 "key": "rerun30",
 "title": "Care Bears Nutcracker Suite",
 "year": 1988,
 "mins": 22,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-14T02:33:43"
 },
 {
 "key": "rerun31",
 "title": "G.I. Joe – Cobra Claws Are Coming to Town",
 "year": 1985,
 "mins": 22,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-14T02:56:10"
 },
 {
 "key": "rerun32",
 "title": "Rambo – When Savage Stole Santa",
 "year": 1986,
 "mins": 22,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-14T03:18:30"
 },
 {
 "key": "rerun33",
 "title": "Super Mario Bros. Super Show – Koopa Klaus",
 "year": 1989,
 "mins": 21,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-14T03:40:19"
 },
 {
 "key": "rerun34",
 "title": "A Claymation Christmas Celebration",
 "year": 1987,
 "mins": 24,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-14T04:01:21"
 },
 {
 "key": "xmasstory",
@@ -276,7 +311,8 @@
 "mins": 93,
 "kind": "Film",
 "lb": "a-christmas-story-1983",
-"lbr": "3.53"
+"lbr": "3.53",
+"start": "2026-12-14T04:28:34"
 },
 {
 "key": "stinker",
@@ -284,7 +320,8 @@
 "year": 1982,
 "mins": 91,
 "tmdb": 14645,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-14T06:05:28"
 },
 {
 "key": "carol84",
@@ -292,7 +329,8 @@
 "year": 1984,
 "mins": 101,
 "tmdb": 13189,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-14T07:39:45"
 },
 {
 "key": "xmasvac",
@@ -301,7 +339,8 @@
 "mins": 97,
 "kind": "Film",
 "lb": "national-lampoons-christmas-vacation",
-"lbr": "3.49"
+"lbr": "3.49",
+"start": "2026-12-14T09:24:50"
 },
 {
 "key": "trading",
@@ -310,7 +349,8 @@
 "mins": 116,
 "kind": "Film",
 "lb": "trading-places",
-"lbr": "3.63"
+"lbr": "3.63",
+"start": "2026-12-14T11:06:00"
 },
 {
 "key": "comfort",
@@ -318,7 +358,8 @@
 "year": 1984,
 "mins": 104,
 "tmdb": 30278,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-14T13:05:57"
 },
 {
 "key": "surething",
@@ -327,7 +368,8 @@
 "mins": 95,
 "kind": "Film",
 "lb": "the-sure-thing",
-"lbr": "3.51"
+"lbr": "3.51",
+"start": "2026-12-14T14:54:46"
 },
 {
 "key": "betteroff",
@@ -335,7 +377,8 @@
 "year": 1985,
 "mins": 97,
 "tmdb": 13667,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-14T16:33:18"
 },
 {
 "key": "lessthanzero",
@@ -344,7 +387,8 @@
 "mins": 94,
 "kind": "Film",
 "lb": "less-than-zero",
-"lbr": "3.19"
+"lbr": "3.19",
+"start": "2026-12-14T18:13:51"
 },
 {
 "key": "scrooged",
@@ -353,7 +397,8 @@
 "mins": 101,
 "kind": "Film",
 "lb": "scrooged",
-"lbr": "3.32"
+"lbr": "3.32",
+"start": "2026-12-14T19:51:51"
 },
 {
 "key": "brazil",
@@ -361,7 +406,8 @@
 "year": 1985,
 "mins": 143,
 "tmdb": 68,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-14T21:37:08"
 },
 {
 "key": "gremlins",
@@ -370,21 +416,24 @@
 "mins": 106,
 "kind": "Film",
 "lb": "gremlins",
-"lbr": "3.64"
+"lbr": "3.64",
+"start": "2026-12-15T00:04:22"
 },
 {
 "key": "crypt",
 "title": "Tales from the Crypt – And All Through the House",
 "year": 1989,
 "mins": 23,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-15T01:50:35"
 },
 {
 "key": "darkside",
 "title": "Tales from the Darkside – Seasons of Belief",
 "year": 1986,
 "mins": 22,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-15T02:14:01"
 },
 {
 "moments": 2
@@ -396,7 +445,8 @@
 "mins": 94,
 "kind": "Film",
 "lb": "christmas-evil",
-"lbr": "3.09"
+"lbr": "3.09",
+"start": "2026-12-15T02:48:34"
 },
 {
 "key": "toalla",
@@ -404,7 +454,8 @@
 "year": 1980,
 "mins": 87,
 "tmdb": 85181,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-15T04:26:09"
 },
 {
 "key": "dontopen",
@@ -412,7 +463,8 @@
 "year": 1984,
 "mins": 87,
 "tmdb": 84422,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-15T05:56:57"
 },
 {
 "key": "sndn1",
@@ -421,7 +473,8 @@
 "mins": 85,
 "kind": "Film",
 "lb": "silent-night-deadly-night",
-"lbr": "2.99"
+"lbr": "2.99",
+"start": "2026-12-15T07:27:23"
 },
 {
 "key": "sndn2",
@@ -430,7 +483,8 @@
 "mins": 88,
 "kind": "Film",
 "lb": "silent-night-deadly-night-part-2",
-"lbr": "2.27"
+"lbr": "2.27",
+"start": "2026-12-15T08:55:08"
 },
 {
 "key": "sndn3",
@@ -439,7 +493,8 @@
 "mins": 90,
 "kind": "Film",
 "lb": "silent-night-deadly-night-iii-better-watch",
-"lbr": "1.92"
+"lbr": "1.92",
+"start": "2026-12-15T10:25:58"
 },
 {
 "key": "elves",
@@ -448,7 +503,8 @@
 "mins": 91,
 "kind": "Film",
 "lb": "elves",
-"lbr": "2.43"
+"lbr": "2.43",
+"start": "2026-12-15T11:59:26"
 },
 {
 "moments": 2
@@ -459,7 +515,8 @@
 "key": "ads90",
 "title": "90s Xmas Ads",
 "kind": "Ads",
-"mins": 25
+"mins": 25,
+"start": "2026-12-15T13:33:22"
 },
 {
 "key": "xmaslight",
@@ -468,7 +525,8 @@
 "mins": 23,
 "kind": "Special",
 "lb": "the-christmas-light",
-"lbr": "2.20"
+"lbr": "2.20",
+"start": "2026-12-15T13:58:33"
 },
 {
 "key": "xmastree",
@@ -477,7 +535,8 @@
 "mins": 43,
 "kind": "Special",
 "lb": "the-christmas-tree-1991",
-"lbr": "1.65"
+"lbr": "1.65",
+"start": "2026-12-15T14:21:25"
 },
 {
 "key": "christy",
@@ -486,7 +545,8 @@
 "mins": 80,
 "kind": "Film",
 "lb": "christy-santas-first-female-reindeer",
-"lbr": "2.72"
+"lbr": "2.72",
+"start": "2026-12-15T15:06:21"
 },
 {
 "key": "brigade",
@@ -495,7 +555,8 @@
 "mins": 73,
 "kind": "Film",
 "lb": "the-christmas-brigade",
-"lbr": "2.51"
+"lbr": "2.51",
+"start": "2026-12-15T16:28:28"
 },
 {
 "key": "lookwho",
@@ -504,35 +565,40 @@
 "mins": 95,
 "kind": "Film",
 "lb": "look-whos-talking-now",
-"lbr": "2.34"
+"lbr": "2.34",
+"start": "2026-12-15T17:45:07"
 },
 {
 "key": "rerun03",
 "title": "Power Rangers – Alpha's Magical Christmas",
 "year": 1994,
 "mins": 23,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-15T19:20:15"
 },
 {
 "key": "rerun04",
 "title": "Waiting for Santa",
 "year": 1990,
 "mins": 41,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-15T19:43:39"
 },
 {
 "key": "sbtb1",
 "title": "Saved by the Bell – Home for Christmas (1)",
 "year": 1991,
 "mins": 23,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-15T20:24:34"
 },
 {
 "key": "sbtb2",
 "title": "Saved by the Bell – Home for Christmas (2)",
 "year": 1991,
 "mins": 23,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-15T20:48:01"
 },
 {
 "moments": 3
@@ -544,7 +610,8 @@
 "mins": 90,
 "kind": "Film",
 "lb": "the-munsters-scary-little-christmas",
-"lbr": "2.80"
+"lbr": "2.80",
+"start": "2026-12-15T21:25:55"
 },
 {
 "key": "jackfrost98",
@@ -553,7 +620,8 @@
 "mins": 101,
 "kind": "Film",
 "lb": "jack-frost",
-"lbr": "2.55"
+"lbr": "2.55",
+"start": "2026-12-15T22:58:58"
 },
 {
 "key": "ref",
@@ -562,7 +630,8 @@
 "mins": 97,
 "kind": "Film",
 "lb": "the-ref",
-"lbr": "3.38"
+"lbr": "3.38",
+"start": "2026-12-16T00:44:02"
 },
 {
 "key": "mixednuts",
@@ -571,7 +640,8 @@
 "mins": 97,
 "kind": "Film",
 "lb": "mixed-nuts",
-"lbr": "2.64"
+"lbr": "2.64",
+"start": "2026-12-16T02:24:21"
 },
 {
 "key": "connecticut",
@@ -579,7 +649,8 @@
 "year": 1992,
 "mins": 94,
 "tmdb": 55596,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-16T04:05:03"
 },
 {
 "key": "trapped",
@@ -587,7 +658,8 @@
 "year": 1994,
 "mins": 111,
 "tmdb": 23719,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-16T05:41:45"
 },
 {
 "key": "muppet",
@@ -596,7 +668,8 @@
 "mins": 86,
 "kind": "Film",
 "lb": "the-muppet-christmas-carol",
-"lbr": "4.06"
+"lbr": "4.06",
+"start": "2026-12-16T07:35:20"
 },
 {
 "key": "carol99",
@@ -604,7 +677,8 @@
 "year": 1999,
 "mins": 94,
 "tmdb": 16716,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-16T09:04:19"
 },
 {
 "key": "edward",
@@ -613,7 +687,8 @@
 "mins": 105,
 "kind": "Film",
 "lb": "edward-scissorhands",
-"lbr": "3.91"
+"lbr": "3.91",
+"start": "2026-12-16T10:41:48"
 },
 {
 "key": "diehard2",
@@ -622,7 +697,8 @@
 "mins": 123,
 "kind": "Film",
 "lb": "die-hard-2",
-"lbr": "3.37"
+"lbr": "3.37",
+"start": "2026-12-16T12:30:20"
 },
 {
 "key": "midnightclear",
@@ -630,7 +706,8 @@
 "year": 1992,
 "mins": 108,
 "tmdb": 23908,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-16T14:37:04"
 },
 {
 "key": "longkiss",
@@ -639,7 +716,8 @@
 "mins": 121,
 "kind": "Film",
 "lb": "the-long-kiss-goodnight",
-"lbr": "3.43"
+"lbr": "3.43",
+"start": "2026-12-16T16:29:04"
 },
 {
 "key": "batmanreturns",
@@ -648,63 +726,72 @@
 "mins": 126,
 "kind": "Film",
 "lb": "batman-returns",
-"lbr": "3.60"
+"lbr": "3.60",
+"start": "2026-12-16T18:33:11"
 },
 {
 "key": "rerun05",
 "title": "The Simpsons – Marge Be Not Proud",
 "year": 1995,
 "mins": 23,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-16T20:39:38"
 },
 {
 "key": "rerun06",
 "title": "Beavis and Butt-Head – Season's Greetings I",
 "year": 1995,
 "mins": 1,
-"kind": "Promo"
+"kind": "Promo",
+"start": "2026-12-16T21:02:28"
 },
 {
 "key": "rerun07",
 "title": "Dinosaurs – Refrigerator Day",
 "year": 1991,
 "mins": 24,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-16T21:02:59"
 },
 {
 "key": "rerun08",
 "title": "Beavis and Butt-Head – Season's Greetings II",
 "year": 1995,
 "mins": 1,
-"kind": "Promo"
+"kind": "Promo",
+"start": "2026-12-16T21:26:36"
 },
 {
 "key": "rerun09",
 "title": "We Wish You a Turtle Christmas",
 "year": 1996,
 "mins": 23,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-16T21:27:06"
 },
 {
 "key": "roseanne",
 "title": "Roseanne – White Trash Christmas",
 "year": 1993,
 "mins": 24,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-16T21:50:02"
 },
 {
 "key": "homeimp",
 "title": "Home Improvement – 'Twas the Flight Before Christmas",
 "year": 1995,
 "mins": 23,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-16T22:13:33"
 },
 {
 "key": "seinfeld",
 "title": "Seinfeld – The Strike",
 "year": 1997,
 "mins": 23,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-16T22:36:35"
 },
 {
 "moments": 3
@@ -716,7 +803,8 @@
 "mins": 92,
 "kind": "Film",
 "lb": "dark-angel",
-"lbr": "3.09"
+"lbr": "3.09",
+"start": "2026-12-16T23:09:20"
 },
 {
 "key": "abraxas",
@@ -725,7 +813,8 @@
 "mins": 87,
 "kind": "Film",
 "lb": "abraxas-guardian-of-the-universe",
-"lbr": "1.96"
+"lbr": "1.96",
+"start": "2026-12-17T00:43:26"
 },
 {
 "key": "hardware",
@@ -734,7 +823,8 @@
 "mins": 94,
 "kind": "Film",
 "lb": "hardware",
-"lbr": "3.26"
+"lbr": "3.26",
+"start": "2026-12-17T02:13:22"
 },
 {
 "key": "muscles",
@@ -743,7 +833,8 @@
 "mins": 98,
 "kind": "Film",
 "lb": "santa-with-muscles",
-"lbr": "1.90"
+"lbr": "1.90",
+"start": "2026-12-17T03:50:26"
 },
 {
 "key": "skipatrol",
@@ -752,28 +843,32 @@
 "mins": 92,
 "kind": "Film",
 "lb": "ski-patrol",
-"lbr": "2.57"
+"lbr": "2.57",
+"start": "2026-12-17T05:31:00"
 },
 {
 "key": "mst3kmartians",
 "title": "MST3K – Santa Claus Conquers the Martians",
 "year": 1991,
 "mins": 97,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-17T07:03:03"
 },
 {
 "key": "rerun10",
 "title": "EuroTrash – 1997 Christmas Special",
 "year": 1997,
 "mins": 24,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-17T08:40:24"
 },
 {
 "key": "xfiles",
 "title": "The X-Files – How the Ghosts Stole Christmas",
 "year": 1998,
 "mins": 44,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-17T09:04:25"
 },
 {
 "key": "beast",
@@ -782,14 +877,16 @@
 "mins": 104,
 "kind": "Film",
 "lb": "the-day-of-the-beast",
-"lbr": "3.69"
+"lbr": "3.69",
+"start": "2026-12-17T09:52:40"
 },
 {
 "key": "mst3ksanta",
 "title": "MST3K – Santa Claus",
 "year": 1993,
 "mins": 92,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-17T11:36:33"
 },
 {
 "key": "homexmas",
@@ -798,7 +895,8 @@
 "mins": 86,
 "kind": "Film",
 "lb": "ill-be-home-for-christmas",
-"lbr": "2.80"
+"lbr": "2.80",
+"start": "2026-12-17T13:10:59"
 },
 {
 "key": "santaclause",
@@ -807,14 +905,16 @@
 "mins": 97,
 "kind": "Film",
 "lb": "the-santa-clause",
-"lbr": "3.27"
+"lbr": "3.27",
+"start": "2026-12-17T14:39:53"
 },
 {
 "key": "rerun11",
 "title": "Merry Christmas, Mr. Bean",
 "year": 1992,
 "mins": 26,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-17T16:17:00"
 },
 {
 "key": "jingle",
@@ -823,77 +923,88 @@
 "mins": 90,
 "kind": "Film",
 "lb": "jingle-all-the-way",
-"lbr": "2.98"
+"lbr": "2.98",
+"start": "2026-12-17T16:45:50"
 },
 {
 "key": "goof",
 "title": "Goof Troop Christmas",
 "year": 1992,
 "mins": 24,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-17T18:15:22"
 },
 {
 "key": "rerun12",
 "title": "Animaniacs – 'Twas the Day Before Christmas",
 "year": 1993,
 "mins": 21,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-17T18:39:33"
 },
 {
 "key": "rerun35",
 "title": "Animaniacs – A Christmas Plotz",
 "year": 1993,
 "mins": 21,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-17T19:00:47"
 },
 {
 "key": "renstimpy",
 "title": "The Ren & Stimpy Show – Son of Stimpy",
 "year": 1992,
 "mins": 23,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-17T19:22:05"
 },
 {
 "key": "rerun13",
 "title": "Super Mario – The Night Before Cave Christmas",
 "year": 1991,
 "mins": 11,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-17T19:44:40"
 },
 {
 "key": "rerun14",
 "title": "TaleSpin – Jolly Molly Christmas",
 "year": 1990,
 "mins": 23,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-17T19:56:10"
 },
 {
 "key": "rerun36",
 "title": "Back to the Future – Dickens of a Christmas",
 "year": 1991,
 "mins": 23,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-17T20:19:04"
 },
 {
 "key": "rerun15",
 "title": "Darkwing Duck – It's a Wonderful Leaf",
 "year": 1991,
 "mins": 20,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-17T20:42:06"
 },
 {
 "key": "rerun16",
 "title": "X-Men – Have Yourself a Morlock Little X-Mas",
 "year": 1996,
 "mins": 20,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-17T21:02:36"
 },
 {
 "key": "rerun17",
 "title": "Batman – Christmas with the Joker",
 "year": 1992,
 "mins": 22,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-17T21:23:05"
 },
 {
 "key": "nightmare",
@@ -902,7 +1013,8 @@
 "mins": 77,
 "kind": "Film",
 "lb": "the-nightmare-before-christmas",
-"lbr": "3.97"
+"lbr": "3.97",
+"start": "2026-12-17T21:49:04"
 },
 {
 "key": "homealone",
@@ -911,7 +1023,8 @@
 "mins": 103,
 "kind": "Film",
 "lb": "home-alone",
-"lbr": "3.87"
+"lbr": "3.87",
+"start": "2026-12-17T23:09:24"
 },
 {
 "key": "homealone2",
@@ -920,7 +1033,8 @@
 "mins": 120,
 "kind": "Film",
 "lb": "home-alone-2-lost-in-new-york",
-"lbr": "3.62"
+"lbr": "3.62",
+"start": "2026-12-18T00:55:09"
 },
 {
 "key": "homealone3",
@@ -929,7 +1043,8 @@
 "mins": 102,
 "kind": "Film",
 "lb": "home-alone-3",
-"lbr": "2.22"
+"lbr": "2.22",
+"start": "2026-12-18T02:57:19"
 },
 {
 "key": "go",
@@ -937,7 +1052,8 @@
 "year": 1999,
 "mins": 102,
 "tmdb": 9430,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-18T04:41:56"
 },
 {
 "key": "eyeswide",
@@ -945,63 +1061,72 @@
 "year": 1999,
 "mins": 159,
 "tmdb": 345,
-"kind": "Film"
+"kind": "Film",
+"start": "2026-12-18T06:26:23"
 },
 {
 "key": "rerun18",
 "title": "South Park – Mr. Hankey's Christmas Classics",
 "year": 1999,
 "mins": 22,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-18T09:05:34"
 },
 {
 "key": "rerun19",
 "title": "Beavis and Butt-Head – Letters to Santa Butthead",
 "year": 1995,
 "mins": null,
-"kind": "Promo"
+"kind": "Promo",
+"start": null
 },
 {
 "key": "rerun37",
 "title": "A Very Special Christmas with Beavis and Butt-Head",
 "year": 1993,
 "mins": 23,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-18T09:27:40"
 },
 {
 "key": "rerun20",
 "title": "EuroTrash – Jingle Bells, Jingle Balls",
 "year": null,
 "mins": 24,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-18T09:51:08"
 },
 {
 "key": "rerun21",
 "title": "Beavis and Butt-Head – Letters to Santa Butthead 2",
 "year": 1995,
 "mins": null,
-"kind": "Promo"
+"kind": "Promo",
+"start": null
 },
 {
 "key": "bundy",
 "title": "Married with Children – It's a Bundyful Life",
 "year": 1989,
 "mins": 47,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-18T10:15:12"
 },
 {
 "key": "mscl",
 "title": "My So-Called Life – So-Called Angels",
 "year": 1994,
 "mins": 49,
-"kind": "TV"
+"kind": "TV",
+"start": "2026-12-18T11:02:03"
 },
 {
 "key": "rerun22",
 "title": "Beavis and Butt-Head Do Christmas",
 "year": 1995,
 "mins": 39,
-"kind": "Special"
+"kind": "Special",
+"start": "2026-12-18T11:51:05"
 },
 {
 "moments": 3
@@ -1013,7 +1138,8 @@
 "mins": 89,
 "kind": "Film",
 "lb": "jack-frost-1997",
-"lbr": "2.38"
+"lbr": "2.38",
+"start": "2026-12-18T12:49:03"
 },
 {
 "key": "santaclaws",
@@ -1022,7 +1148,8 @@
 "mins": 83,
 "kind": "Film",
 "lb": "santa-claws",
-"lbr": "2.14"
+"lbr": "2.14",
+"start": "2026-12-18T14:21:54"
 },
 {
 "key": "sndn4",
@@ -1031,7 +1158,8 @@
 "mins": 87,
 "kind": "Film",
 "lb": "initiation-silent-night-deadly-night-4",
-"lbr": "2.54"
+"lbr": "2.54",
+"start": "2026-12-18T15:48:28"
 },
 {
 "key": "sndn5",
@@ -1040,7 +1168,8 @@
 "mins": 87,
 "kind": "Film",
 "lb": "silent-night-deadly-night-5-the-toy-maker",
-"lbr": "2.59"
+"lbr": "2.59",
+"start": "2026-12-18T17:18:45"
 },
 {
 "key": "feeders2",
@@ -1049,7 +1178,8 @@
 "mins": 72,
 "kind": "Film",
 "lb": "feeders-2-slay-bells",
-"lbr": "2.46"
+"lbr": "2.46",
+"start": "2026-12-18T18:49:38"
 }
 ]
 }
