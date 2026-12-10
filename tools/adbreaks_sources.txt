@@ -1,0 +1,43 @@
+# Christmas-season commercial tapes from the Internet Archive, cut into ad breaks by adbreaks.py.
+# decade | archive.org identifier | file name in the item | mode
+#   split  = long aircheck, cut at black frames into 2.5-4.5 min breaks
+#   whole  = file is already one commercial break
+#   single = a lone spot; all singles of a decade are pooled into shared breaks
+# Lines starting with # are ignored.
+
+# ---- 80s ----
+80 | AtariCommercials1983WPIX | Atari Commercials.mp4 | single
+80 | CLE-B40_386315-387223 | 386315_Ernest-Saves-Christmas-Movie-Commercial-CBS-WJW-8_1988-11-22.ia.mp4 | single
+80 | 1987WFLD32FoxChicagoCommercialsDuringAChristmasStoryAiring | 1987 WFLD 32 Fox Chicago Commercials During A Christmas Story Airing.mp4 | split
+80 | capture-a-4544 | CaptureA_4544.mp4 | split
+80 | capture-a-5005 | CaptureA_5005.mp4 | split
+80 | capture-a-4974 | CaptureA_4974.mp4 | split
+80 | capture-a-5019 | CaptureA_5019.mp4 | split
+80 | capture-a-137 | CaptureA_137.mp4 | split
+80 | capture-a-4798 | CaptureA_4798.mp4 | split
+80 | December91986Commercials | December 9 1986 Commercials.ia.mp4 | split
+
+# ---- 90s ----
+90 | CocaColaChristmas | Holidays are coming - Coca-Cola Christmas.mp4 | single
+90 | 1994-apple-macintosh-christmas-commercial | 1994 Apple Macintosh Christmas Commercial.mp4 | single
+90 | MNN-001_449147-450063 | 449147_Beauty-and-the-Beast-Enchanted-Christmas-VHS-Promo-WFTC-FOX-29_1997-11-07.ia.mp4 | single
+90 | CLE-014_410020-410622 | 410020_CBS-Christmas-Eve-Specials-Promo-CBS-WJW-8_1993-12-22.ia.mp4 | single
+90 | CLE-014_362082-362983 | 362082_Pillsbury-Crescent-Rolls-Christmas-Commercial-CBS-WJW-8_1993-12-22.ia.mp4 | single
+90 | saturday-night-live-christmas-past-commercials | Saturday-Night-Live-Christmas-Past-commercials-1.mp4 | whole
+90 | saturday-night-live-christmas-past-commercials | Saturday-Night-Live-Christmas-Past-commercials-2.mp4 | whole
+90 | saturday-night-live-christmas-past-commercials | Saturday-Night-Live-Christmas-Past-commercials-3.mp4 | whole
+90 | saturday-night-live-christmas-past-commercials | Saturday-Night-Live-Christmas-Past-commercials-5.mp4 | whole
+90 | saturday-night-live-christmas-past-commercials | Saturday-Night-Live-Christmas-Past-commercials-7.mp4 | whole
+90 | saturday-night-live-christmas-past-commercials | Saturday-Night-Live-Christmas-Past-commercials-9.mp4 | whole
+90 | 1-cbs-commercial-break-december-1996 | (#1) CBS Commercial Break (December 1996).mp4 | whole
+90 | 1-cbs-commercial-break-december-1996 | (#2) CBS Commercial Break (December 1996).mp4 | whole
+90 | 1-cbs-commercial-break-december-1996 | (#3) CBS Commercial Break (December 1996).mp4 | whole
+90 | 1-cbs-commercial-break-december-1996 | (#4) CBS Commercial Break (December 1996).mp4 | whole
+90 | 1-cbs-commercial-break-december-1996 | (#6) CBS Commercial Break (December 1996).mp4 | whole
+90 | 1-cbs-commercial-break-december-1996 | (#7) CBS Commercial Break (December 1996).mp4 | whole
+90 | capture-a-4821 | CaptureA_4821.mp4 | split
+90 | capture-a-4482 | CaptureA_4482.mp4 | split
+90 | capture-a-3070 | CaptureA_3070.mp4 | split
+90 | capture-a-2109 | CaptureA_2109.mp4 | split
+90 | capture-a-4674 | CaptureA_4674.mp4 | split
+90 | a-garfield-christmas-commercial-breaks-dec.-1999-cbs | A Garfield Christmas Commercial Breaks (Dec. 1999, CBS).mp4 | split
