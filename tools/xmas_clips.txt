@@ -1,0 +1,18 @@
+# Christmas music videos and TV moments for the reruns, from official / broadcaster YouTube channels.
+# decade | episode (Xmas Reruns Season 03) | YouTube id | title
+80 | 1 | RH-xd5bPKTA | Band Aid - Do They Know It's Christmas (1984)
+80 | 2 | E8gmARGvPlI | Wham! - Last Christmas (1984)
+80 | 3 | OR07r0ZMFb8 | Run-DMC - Christmas in Hollis (1987)
+80 | 4 | j9jbdgZidu8 | The Pogues - Fairytale of New York (1987)
+80 | 5 | JBoSz61shOM | Darlene Love - Christmas (Baby Please Come Home) on Letterman (1986)
+80 | 6 | VaQuxCWWTaI | Cabbage Patch Kids Riots - News (1983)
+80 | 7 | 9pPeXxV2jdo | Hershey's Kisses - Bells (1989)
+90 | 21 | HRhmXYGEYnI | Coca-Cola - Northern Lights Polar Bears (1993)
+90 | 22 | KX5Z-HpHH9g | Adam Sandler - The Chanukah Song, SNL (1994)
+90 | 23 | yOzmI3G10Q8 | Tickle Me Elmo Mania - News (1996)
+90 | 24 | MHioIlbnS_A | Trans-Siberian Orchestra - Christmas Eve Sarajevo 12-24 (1996)
+90 | 25 | xRETV2oDvkM | Seinfeld - Festivus Dinner (1997)
+90 | 26 | bPpcfH_HHH8 | SNL - Schweddy Balls (1998)
+90 | 27 | 2CWovom0pPI | Furby Frenzy - News (1998)
+90 | 28 | -hsLI3Qwypc | Jay Thomas - The Lone Ranger Story on Letterman
+90 | 29 | wKj92352UAE | NSYNC - Merry Christmas, Happy Holidays (1998)
