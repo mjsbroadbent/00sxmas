@@ -3,7 +3,7 @@
 late-night items at night, everything else in between. The 80s stay before the 90s.
 Rewrites ersatztv/reruns.yaml (playout only) and the row order in tools/run_rows.json.
 usage: reorder_reruns.py PASS_START_ISO"""
-import yaml, json, sys, os, datetime as dt
+import yaml, json, sys, os, datetime as dt, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
 start = dt.datetime.fromisoformat(sys.argv[1] if len(sys.argv) > 1 else '2026-12-13T01:21:00')
@@ -84,8 +84,9 @@ y['playout'] = [p for p in play if '_comment' not in p]
 
 src = open(P('ersatztv/reruns.yaml')).read()
 headtxt = src[:src.index('content:')]
+headtxt = headtxt.replace("# Order: by time of day for the timed final pass (tools/reorder_reruns.py): cartoons in the\n# morning, horror and late-night items at night, films and sitcoms in between.\n", "")
 body = yaml.safe_dump({k: y[k] for k in ('content', 'sequence', 'playout')}, sort_keys=False, allow_unicode=True, width=10000)
-open(P('ersatztv/reruns.yaml'), 'w').write(headtxt + "# Order: by time of day for the timed final pass (tools/reorder_reruns.py): cartoons in the\n# morning, horror and late-night items at night, films and sitcoms in between.\n" + body)
+open(P('ersatztv/reruns.yaml'), 'w').write(headtxt + "# Order: by time of day for the timed final pass (tools/reorder_reruns.py): cartoons in the\n# morning, horror and late-night items at night, films and sitcoms in between.\n" + re.sub(r"^(\s*-?\s*)search: null$", r"\1search:", body, flags=re.M))
 
 rows = json.load(open(P('tools/run_rows.json')))
 for dec, order in out:
