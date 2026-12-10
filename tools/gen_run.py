@@ -121,7 +121,7 @@ page = f'''{head}{style}</style>
   <section class="hero">
     <div class="kicker">Channel 1 · December 8 – 20</div>
     <h1>The Full Run</h1>
-    <p class="sub">Everything on the channel, start to finish: one last full run of the 80s and 90s marathons, timed to finish right as this year's pre-show starts on Friday, December 18 at 8:12 PM. Every feature gets a vintage ad break and a Feature Presentation bumper first. All times Pacific.</p>
+    <p class="sub">Everything on the channel, start to finish: one last full run of the 80s and 90s marathons, timed to finish just before this year's pre-show on Friday, December 18 at 8:12 PM. Every feature gets a vintage ad break and a Feature Presentation bumper first. All times Pacific.</p>
     <a class="back" href="./">← Back to the 00s marathon</a>
   </section>
 
