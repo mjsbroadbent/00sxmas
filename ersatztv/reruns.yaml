@@ -26,6 +26,10 @@ content:
     query: 'type:movie AND title:"Game Over" AND release_date:1984*'
     order: chronological
   - search:
+    key: comet
+    query: 'type:movie AND title:Comet AND title:Night'
+    order: chronological
+  - search:
     key: lethal
     query: 'type:movie AND title:"Lethal Weapon" AND release_date:1987*'
     order: chronological
@@ -44,10 +48,6 @@ content:
   - search:
     key: santamovie
     query: 'type:movie AND title:Santa AND title:Claus AND release_date:1985*'
-    order: chronological
-  - search:
-    key: prancer
-    query: 'type:movie AND title:Prancer AND release_date:1989*'
     order: chronological
   - search:
     key: garfield
@@ -78,6 +78,10 @@ content:
     query: 'type:movie AND title:"A Christmas Story" AND release_date:1983*'
     order: chronological
   - search:
+    key: stinker
+    query: 'type:movie AND title:Stinker OR title:ordure'
+    order: chronological
+  - search:
     key: carol84
     query: 'type:movie AND title:Christmas AND title:Carol AND release_date:1984*'
     order: chronological
@@ -86,16 +90,20 @@ content:
     query: 'type:movie AND title:"National Lampoon''s Christmas Vacation" AND release_date:1989*'
     order: chronological
   - search:
-    key: onemagic
-    query: 'type:movie AND title:Magic AND title:Christmas AND release_date:1985*'
-    order: chronological
-  - search:
     key: trading
     query: 'type:movie AND title:"Trading Places" AND release_date:1983*'
     order: chronological
   - search:
+    key: comfort
+    query: 'type:movie AND title:Comfort AND title:Joy'
+    order: chronological
+  - search:
     key: surething
     query: 'type:movie AND title:"The Sure Thing" AND release_date:1985*'
+    order: chronological
+  - search:
+    key: betteroff
+    query: 'type:movie AND title:Better AND title:Off AND title:dead*'
     order: chronological
   - search:
     key: lessthanzero
@@ -104,6 +112,10 @@ content:
   - search:
     key: scrooged
     query: 'type:movie AND title:"Scrooged" AND release_date:1988*'
+    order: chronological
+  - search:
+    key: brazil
+    query: 'type:movie AND title:Brazil AND release_date:1985*'
     order: chronological
   - search:
     key: gremlins
@@ -166,10 +178,6 @@ content:
     query: 'type:movie AND title:Look AND title:Talking AND release_date:1993*'
     order: chronological
   - search:
-    key: allwant
-    query: 'type:movie AND title:Want AND title:Christmas AND release_date:1991*'
-    order: chronological
-  - search:
     key: rerun03
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:3'
     order: chronological
@@ -194,6 +202,10 @@ content:
     query: 'type:movie AND title:"Mixed Nuts" AND release_date:1994*'
     order: chronological
   - search:
+    key: connecticut
+    query: 'type:movie AND title:Connecticut AND release_date:1992*'
+    order: chronological
+  - search:
     key: trapped
     query: 'type:movie AND title:Trapped AND title:Paradise'
     order: chronological
@@ -212,6 +224,10 @@ content:
   - search:
     key: diehard2
     query: 'type:movie AND title:"Die Hard 2" AND release_date:1990*'
+    order: chronological
+  - search:
+    key: midnightclear
+    query: 'type:movie AND title:Midnight AND title:Clear'
     order: chronological
   - search:
     key: longkiss
@@ -274,16 +290,8 @@ content:
     query: 'type:movie AND title:"I''ll Be Home for Christmas" AND release_date:1998*'
     order: chronological
   - search:
-    key: preacher
-    query: 'type:movie AND title:preacher* AND title:Wife'
-    order: chronological
-  - search:
     key: santaclause
     query: 'type:movie AND title:"The Santa Clause" AND release_date:1994*'
-    order: chronological
-  - search:
-    key: miracle34
-    query: 'type:movie AND title:Miracle AND title:34th AND release_date:1994*'
     order: chronological
   - search:
     key: rerun11
@@ -296,14 +304,6 @@ content:
   - search:
     key: goof
     query: 'type:movie AND title:"Have Yourself a Goofy Little Christmas With Darkwing Duck" AND release_date:1998*'
-    order: chronological
-  - search:
-    key: enchanted
-    query: 'type:movie AND title:Enchanted AND title:Beauty'
-    order: chronological
-  - search:
-    key: olive
-    query: 'type:movie AND title:olive* AND title:Reindeer'
     order: chronological
   - search:
     key: rerun12
@@ -344,6 +344,14 @@ content:
   - search:
     key: homealone3
     query: 'type:movie AND title:"Home Alone 3" AND release_date:1997*'
+    order: chronological
+  - search:
+    key: go
+    query: 'type:movie AND title:Go AND release_date:1999*'
+    order: chronological
+  - search:
+    key: eyeswide
+    query: 'type:movie AND title:Eyes AND title:Wide AND title:Shut'
     order: chronological
   - search:
     key: rerun18
@@ -417,6 +425,8 @@ playout:
   - count: 1
     content: gameover
   - count: 1
+    content: comet
+  - count: 1
     content: lethal
   - count: 1
     content: diehard
@@ -426,8 +436,6 @@ playout:
     content: ernest
   - count: 1
     content: santamovie
-  - count: 1
-    content: prancer
   - pre_roll: false
   - count: 1
     content: garfield
@@ -448,19 +456,25 @@ playout:
   - count: 1
     content: xmasstory
   - count: 1
+    content: stinker
+  - count: 1
     content: carol84
   - count: 1
     content: xmasvac
   - count: 1
-    content: onemagic
-  - count: 1
     content: trading
   - count: 1
+    content: comfort
+  - count: 1
     content: surething
+  - count: 1
+    content: betteroff
   - count: 1
     content: lessthanzero
   - count: 1
     content: scrooged
+  - count: 1
+    content: brazil
   - count: 1
     content: gremlins
   - pre_roll: false
@@ -500,8 +514,6 @@ playout:
     content: brigade
   - count: 1
     content: lookwho
-  - count: 1
-    content: allwant
   - pre_roll: false
   - count: 1
     content: rerun03
@@ -520,6 +532,8 @@ playout:
   - count: 1
     content: mixednuts
   - count: 1
+    content: connecticut
+  - count: 1
     content: trapped
   - count: 1
     content: muppet
@@ -529,6 +543,8 @@ playout:
     content: edward
   - count: 1
     content: diehard2
+  - count: 1
+    content: midnightclear
   - count: 1
     content: longkiss
   - count: 1
@@ -572,11 +588,7 @@ playout:
   - count: 1
     content: homexmas
   - count: 1
-    content: preacher
-  - count: 1
     content: santaclause
-  - count: 1
-    content: miracle34
   - pre_roll: false
   - count: 1
     content: rerun11
@@ -588,13 +600,6 @@ playout:
   - pre_roll: false
   - count: 1
     content: goof
-  - pre_roll: true
-    sequence: feature_bumper90
-  - count: 1
-    content: enchanted
-  - pre_roll: false
-  - count: 1
-    content: olive
   - count: 1
     content: rerun12
     custom_title: 'Animaniacs – ''Twas the Day Before Christmas'
@@ -623,6 +628,10 @@ playout:
     content: homealone2
   - count: 1
     content: homealone3
+  - count: 1
+    content: go
+  - count: 1
+    content: eyeswide
   - pre_roll: false
   - count: 1
     content: rerun18
