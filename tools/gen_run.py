@@ -17,16 +17,25 @@ def link(r):
         return f"https://letterboxd.com/tmdb/{r['tmdb']}/"
     return None
 
-def row(n, r):
+DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+
+def clock(iso):
+    import datetime as dt
+    t = dt.datetime.fromisoformat(iso)
+    h = t.hour % 12 or 12
+    return f"{DAYS[t.weekday()]} Dec {t.day}, {h}:{t.minute:02d} {'AM' if t.hour < 12 else 'PM'}"
+
+def row(r):
     meta = [str(r['year'])] if r.get('year') else []
     if r.get('mins'):
         meta.append(f"{r['mins']} min")
+    meta.append(r['kind'])
     t = esc(r['title'])
     u = link(r)
     title = f'<a href="{u}" target="_blank" rel="noopener">{t}</a>' if u else t
-    return (f'<li class="row k-{r["kind"].lower()}"><span class="n">{n}</span>'
-            f'<span class="t">{title}<span class="m">{" · ".join(meta)}</span></span>'
-            f'<span class="tag">{esc(r["kind"])}</span></li>')
+    return (f'<li class="row k-{r["kind"].lower()}">'
+            f'<span class="t">{title}<span class="m">{" · ".join(esc(x) for x in meta)}</span></span>'
+            f'<span class="at">{clock(r["start"])}</span></li>')
 
 def decade(dec):
     out, n, mins = [], 0, 0
@@ -34,10 +43,15 @@ def decade(dec):
         if 'moments' in r:
             out.append('<li class="row gap"><span class="t">Christmas moments and music videos</span></li>')
             continue
+        if not r.get('start'):
+            continue  # not on the server yet, so it doesn't air
         n += 1
         mins += r.get('mins') or 0
-        out.append(row(n, r))
+        out.append(row(r))
     return '\n'.join(out), n, mins
+
+def header(text, sub):
+    return f'<li class="row decade"><span class="t">{text}<span class="m">{sub}</span></span></li>'
 
 # 00s marathon rows from the main page lineup
 lu = idx[idx.index('<section id="lineup">'):]
@@ -57,11 +71,12 @@ mrows = []
 i = 0
 for (w, t, m, u) in marathon:
     if t == 'Interlude':
-        mrows.append(f'<li class="row gap"><span class="t">Interlude · {esc(w)}</span></li>')
+        mrows.append(f'<li class="row gap"><span class="t">Interlude</span></li>')
         continue
     i += 1
+    w = w.replace('Fri ', 'Fri Dec 18, ').replace('Sat ', 'Sat Dec 19, ').replace('Sun ', 'Sun Dec 20, ')
     tt = f'<a href="{esc(u)}" target="_blank" rel="noopener">{t}</a>' if u else t
-    mrows.append(f'<li class="row"><span class="n">{i}</span><span class="t">{tt}<span class="m">{m}</span></span><span class="at">{esc(w)}</span></li>')
+    mrows.append(f'<li class="row"><span class="t">{tt}<span class="m">{m}</span></span><span class="at">{esc(w)}</span></li>')
 
 r80, n80, m80 = decade('80s')
 r90, n90, m90 = decade('90s')
@@ -74,7 +89,7 @@ style = idx[idx.index('<style>'):idx.index('</style>')] + '''
 .part{margin-top:56px}
 .part .when-note{text-align:center;color:var(--gold);font-weight:600;margin:-12px 0 18px}
 ol.run{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-ol.run .row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:9px 16px;border-top:1px solid var(--line)}
+ol.run .row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:9px 16px;border-top:1px solid var(--line)}
 ol.run .row:first-child{border-top:0}
 ol.run .n{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem;text-align:right}
 ol.run .t{font-weight:600}
@@ -89,7 +104,11 @@ ol.run .gap .t{font-weight:400;font-size:.8rem;letter-spacing:.14em;text-transfo
 ol.run .at{font-size:.82rem;color:var(--gold);font-weight:600;white-space:nowrap}
 .handoff{text-align:center;margin:40px 0 0;color:var(--muted)}
 .handoff b{display:block;font-family:"Mountains of Christmas",cursive;font-size:1.8rem;color:var(--snow)}
-@media (max-width:640px){ol.run .row{grid-template-columns:30px 1fr auto;padding:9px 10px;gap:8px}}
+ol.run .decade{grid-template-columns:1fr;padding:18px 16px 12px;background:linear-gradient(90deg,rgba(215,38,61,.28),rgba(47,158,98,.18));border-top:1px solid rgba(242,193,78,.45)}
+ol.run .decade .t{font-family:"Mountains of Christmas",cursive;font-size:1.9rem;line-height:1.1;color:var(--gold);font-weight:700}
+ol.run .decade .m{font-family:Inter,system-ui,sans-serif;font-size:.85rem;color:#f3dca0}
+ol.run .tag{display:none}
+@media (max-width:640px){ol.run .row{padding:9px 10px;gap:8px}}
 '''
 snow = idx[idx.index('<script>'):]
 snow = snow[:snow.index('// Light string')] + '</script>\n</body>\n</html>\n'
@@ -102,32 +121,18 @@ page = f'''{head}{style}</style>
   <section class="hero">
     <div class="kicker">Channel 1 · December 8 – 20</div>
     <h1>The Full Run</h1>
-    <p class="sub">Everything on the channel, start to finish. The 80s and 90s marathons rerun on a loop until Friday, December 18. At 8:12 PM the loop stops for the pre-show, and the 00s marathon starts at 9 PM.</p>
+    <p class="sub">Everything on the channel, start to finish: one last full run of the 80s and 90s marathons, timed to finish right as this year's pre-show starts on Friday, December 18 at 8:12 PM. Every feature gets a vintage ad break and a Feature Presentation bumper first. All times Pacific.</p>
     <a class="back" href="./">← Back to the 00s marathon</a>
   </section>
 
-  <section class="part" id="reruns80">
-    <h2 class="sec">Part 1: The 80s Reruns</h2>
-    <p class="secsub">The 80s marathon from 2022, plus a few new finds. {n80} entries, about {hm(m80)}. Every feature gets a vintage ad break and a Feature Presentation bumper first.</p>
+  <section class="part" id="run">
     <ol class="run">
+{header('The 80s Reruns', f'The 80s marathon from 2022, plus a few new finds. {n80} entries.')}
 {r80}
-    </ol>
-  </section>
-
-  <section class="part" id="reruns90">
-    <h2 class="sec">Part 2: The 90s Reruns</h2>
-    <p class="secsub">The 90s marathon follows straight on. {n90} entries, about {hm(m90)}. When it ends, the loop goes back to the 80s.</p>
-    <ol class="run">
+{header('The 90s Reruns', f'{n90} entries.')}
 {r90}
-    </ol>
-  </section>
-
-  <p class="handoff"><b>Friday, December 18</b>The loop stops at 8:12 PM for the pre-show.</p>
-
-  <section class="part" id="marathon">
-    <h2 class="sec">Part 3: The 00s Marathon</h2>
-    <p class="secsub">This year. Starts Friday, December 18 at 9 PM. <a href="./#lineup" style="color:var(--ice)">Full details on the main page.</a></p>
-    <ol class="run">
+{header('The 00s Marathon', 'This year. Pre-show Friday at 8:12 PM, first film at 9 PM.')}
+<li class="row k-ads"><span class="t">Pre-show<span class="m">Yule log, then the pre-show</span></span><span class="at">Fri Dec 18, 8:12 PM</span></li>
 {chr(10).join(mrows)}
     </ol>
   </section>
