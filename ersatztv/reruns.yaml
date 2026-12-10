@@ -70,6 +70,18 @@ content:
     query: 'type:movie AND title:Muppet AND title:Family'
     order: chronological
   - search:
+    key: amazing
+    query: 'type:episode AND show_title:"Amazing Stories" AND season_number:1 AND episode_number:11'
+    order: chronological
+  - search:
+    key: ghostbusters
+    query: 'type:episode AND show_title:"The Real Ghostbusters" AND season_number:1 AND episode_number:13'
+    order: chronological
+  - search:
+    key: maxheadroom
+    query: 'type:episode AND show_title:"Max Headroom" AND season_number:0 AND episode_number:12'
+    order: chronological
+  - search:
     key: rerun01
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:1'
     order: chronological
@@ -84,6 +96,18 @@ content:
   - search:
     key: wonderyears
     query: 'type:episode AND show_title:"The Wonder Years" AND season_number:2 AND episode_number:3'
+    order: chronological
+  - search:
+    key: moonlighting
+    query: 'type:episode AND show_title:"Moonlighting" AND season_number:2 AND episode_number:10'
+    order: chronological
+  - search:
+    key: nightcourt
+    query: 'type:episode AND show_title:"Night Court" AND season_number:1 AND episode_number:2'
+    order: chronological
+  - search:
+    key: alf
+    query: 'type:episode AND show_title:"ALF" AND season_number:2 AND episode_number:12'
     order: chronological
   - search:
     key: xmasstory
@@ -136,6 +160,10 @@ content:
   - search:
     key: crypt
     query: 'type:episode AND show_title:"Tales from the Crypt" AND season_number:1 AND episode_number:2'
+    order: chronological
+  - search:
+    key: darkside
+    query: 'type:episode AND show_title:"Tales from the Darkside" AND season_number:3 AND episode_number:11'
     order: chronological
   - search:
     key: xmasevil
@@ -286,6 +314,10 @@ content:
     query: 'type:episode AND show_title:"Home Improvement" AND season_number:5 AND episode_number:12'
     order: chronological
   - search:
+    key: seinfeld
+    query: 'type:episode AND show_title:"Seinfeld" AND season_number:9 AND episode_number:10'
+    order: chronological
+  - search:
     key: darkangel
     query: 'type:movie AND title:"Dark Angel" AND release_date:1990*'
     order: chronological
@@ -306,12 +338,24 @@ content:
     query: 'type:movie AND title:"Ski Patrol" AND release_date:1990*'
     order: chronological
   - search:
+    key: mst3kmartians
+    query: 'type:episode AND show_title:"Mystery Science Theater 3000" AND season_number:3 AND episode_number:21'
+    order: chronological
+  - search:
     key: rerun10
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:10'
     order: chronological
   - search:
+    key: xfiles
+    query: 'type:episode AND show_title:"The X-Files" AND season_number:6 AND episode_number:6'
+    order: chronological
+  - search:
     key: beast
     query: 'type:movie AND title:"Day of the Beast"'
+    order: chronological
+  - search:
+    key: mst3ksanta
+    query: 'type:episode AND show_title:"Mystery Science Theater 3000" AND season_number:5 AND episode_number:21'
     order: chronological
   - search:
     key: homexmas
@@ -336,6 +380,10 @@ content:
   - search:
     key: rerun12
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:12'
+    order: chronological
+  - search:
+    key: renstimpy
+    query: 'type:episode AND show_title:ren AND show_title:stimpy AND season_number:2 AND episode_number:11'
     order: chronological
   - search:
     key: rerun13
@@ -480,6 +528,15 @@ playout:
   - count: 1
     content: muppetfamily
   - count: 1
+    content: amazing
+    custom_title: 'Amazing Stories – Santa ''85'
+  - count: 1
+    content: ghostbusters
+    custom_title: 'The Real Ghostbusters – Xmas Marks the Spot'
+  - count: 1
+    content: maxheadroom
+    custom_title: 'Max Headroom''s Giant Christmas Turkey'
+  - count: 1
     content: rerun01
     custom_title: 'Christmas at Pee-wee''s Playhouse'
   - count: 1
@@ -491,6 +548,15 @@ playout:
   - count: 1
     content: wonderyears
     custom_title: 'The Wonder Years – Christmas'
+  - count: 1
+    content: moonlighting
+    custom_title: 'Moonlighting – ''Twas the Episode Before Christmas'
+  - count: 1
+    content: nightcourt
+    custom_title: 'Night Court – Santa Goes Downtown'
+  - count: 1
+    content: alf
+    custom_title: 'ALF – ALF''s Special Christmas'
   - pre_roll: true
     sequence: feature_bumper80
   - count: 1
@@ -521,6 +587,9 @@ playout:
   - count: 1
     content: crypt
     custom_title: 'Tales from the Crypt – And All Through the House'
+  - count: 1
+    content: darkside
+    custom_title: 'Tales from the Darkside – Seasons of Belief'
   - pre_roll: true
     sequence: feature_bumper80
   - count: 1
@@ -617,6 +686,9 @@ playout:
   - count: 1
     content: homeimp
     custom_title: 'Home Improvement – ''Twas the Flight Before Christmas'
+  - count: 1
+    content: seinfeld
+    custom_title: 'Seinfeld – The Strike'
   - pre_roll: true
     sequence: feature_bumper90
   - count: 1
@@ -631,12 +703,24 @@ playout:
     content: skipatrol
   - pre_roll: false
   - count: 1
+    content: mst3kmartians
+    custom_title: 'MST3K – Santa Claus Conquers the Martians'
+  - count: 1
     content: rerun10
     custom_title: 'EuroTrash – 1997 Christmas Special'
+  - count: 1
+    content: xfiles
+    custom_title: 'The X-Files – How the Ghosts Stole Christmas'
   - pre_roll: true
     sequence: feature_bumper90
   - count: 1
     content: beast
+  - pre_roll: false
+  - count: 1
+    content: mst3ksanta
+    custom_title: 'MST3K – Santa Claus'
+  - pre_roll: true
+    sequence: feature_bumper90
   - count: 1
     content: homexmas
   - count: 1
@@ -655,6 +739,9 @@ playout:
   - count: 1
     content: rerun12
     custom_title: 'Animaniacs – ''Twas the Day Before Christmas'
+  - count: 1
+    content: renstimpy
+    custom_title: 'The Ren & Stimpy Show – Son of Stimpy'
   - count: 1
     content: rerun13
     custom_title: 'Super Mario – The Night Before Cave Christmas'
