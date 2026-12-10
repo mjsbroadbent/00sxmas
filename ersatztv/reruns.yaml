@@ -78,6 +78,14 @@ content:
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:2'
     order: chronological
   - search:
+    key: cheers
+    query: 'type:episode AND show_title:"Cheers" AND season_number:6 AND episode_number:12'
+    order: chronological
+  - search:
+    key: wonderyears
+    query: 'type:episode AND show_title:"The Wonder Years" AND season_number:2 AND episode_number:3'
+    order: chronological
+  - search:
     key: xmasstory
     query: 'type:movie AND title:"A Christmas Story" AND release_date:1983*'
     order: chronological
@@ -190,6 +198,14 @@ content:
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:4'
     order: chronological
   - search:
+    key: sbtb1
+    query: 'type:episode AND show_title:"Saved by the Bell" AND season_number:3 AND episode_number:24'
+    order: chronological
+  - search:
+    key: sbtb2
+    query: 'type:episode AND show_title:"Saved by the Bell" AND season_number:3 AND episode_number:25'
+    order: chronological
+  - search:
     key: munsters
     query: 'type:movie AND title:"The Munsters'' Scary Little Christmas" AND release_date:1996*'
     order: chronological
@@ -260,6 +276,14 @@ content:
   - search:
     key: rerun09
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:1 AND episode_number:9'
+    order: chronological
+  - search:
+    key: roseanne
+    query: 'type:episode AND show_title:"Roseanne" AND season_number:6 AND episode_number:12'
+    order: chronological
+  - search:
+    key: homeimp
+    query: 'type:episode AND show_title:"Home Improvement" AND season_number:5 AND episode_number:12'
     order: chronological
   - search:
     key: darkangel
@@ -378,6 +402,10 @@ content:
     query: 'type:movie AND title:"Married with Children" AND release_date:2018*'
     order: chronological
   - search:
+    key: mscl
+    query: 'type:episode AND show_title:"My So-Called Life" AND season_number:1 AND episode_number:15'
+    order: chronological
+  - search:
     key: friendsmonkey
     query: 'type:episode AND show_title:"Friends" AND season_number:1 AND episode_number:10'
     order: chronological
@@ -457,6 +485,12 @@ playout:
   - count: 1
     content: rerun02
     custom_title: 'The Simpsons – Simpsons Roasting on an Open Fire'
+  - count: 1
+    content: cheers
+    custom_title: 'Cheers – Christmas Cheers'
+  - count: 1
+    content: wonderyears
+    custom_title: 'The Wonder Years – Christmas'
   - pre_roll: true
     sequence: feature_bumper80
   - count: 1
@@ -527,6 +561,12 @@ playout:
   - count: 1
     content: rerun04
     custom_title: 'Waiting for Santa'
+  - count: 1
+    content: sbtb1
+    custom_title: 'Saved by the Bell – Home for Christmas (1)'
+  - count: 1
+    content: sbtb2
+    custom_title: 'Saved by the Bell – Home for Christmas (2)'
   - pre_roll: true
     sequence: feature_bumper90
   - count: 1
@@ -571,6 +611,12 @@ playout:
   - count: 1
     content: rerun09
     custom_title: 'We Wish You a Turtle Christmas'
+  - count: 1
+    content: roseanne
+    custom_title: 'Roseanne – White Trash Christmas'
+  - count: 1
+    content: homeimp
+    custom_title: 'Home Improvement – ''Twas the Flight Before Christmas'
   - pre_roll: true
     sequence: feature_bumper90
   - count: 1
@@ -653,6 +699,9 @@ playout:
     custom_title: 'Beavis and Butt-Head – Letters to Santa Butthead 2'
   - count: 1
     content: bundy
+  - count: 1
+    content: mscl
+    custom_title: 'My So-Called Life – So-Called Angels'
   - count: 1
     content: friendsmonkey
     custom_title: 'Friends – The One with the Monkey'
