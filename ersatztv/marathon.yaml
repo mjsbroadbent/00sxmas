@@ -305,11 +305,11 @@ playout:
   - count: 1
     content: handcuffs
   - count: 1
-    content: eightcrazy
-  - count: 1
     content: kranks
   - count: 1
     content: santaclause3
+  - count: 1
+    content: eightcrazy
   - count: 1
     content: elfbowling
   - pre_roll: false
@@ -377,13 +377,13 @@ playout:
   - count: 1
     content: children
   - count: 1
-    content: tokyo
-  - count: 1
     content: polar
   - count: 1
     content: grinch
   - count: 1
     content: carol
+  - count: 1
+    content: tokyo
   - pre_roll: false
   - count: 1
     content: x8
