@@ -6,11 +6,11 @@
 # Loops forever: 80s lineup, then 90s lineup, then back to the start.
 content:
   - search:
-    key: ads80
+    key: adbreak80
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:2 AND (episode_number:1 OR episode_number:2 OR episode_number:3 OR episode_number:4 OR episode_number:5 OR episode_number:6 OR episode_number:7 OR episode_number:8 OR episode_number:9 OR episode_number:10 OR episode_number:11 OR episode_number:12 OR episode_number:13 OR episode_number:14 OR episode_number:15 OR episode_number:16 OR episode_number:17 OR episode_number:18 OR episode_number:19 OR episode_number:20 OR episode_number:21 OR episode_number:22 OR episode_number:23 OR episode_number:24 OR episode_number:25 OR episode_number:26 OR episode_number:27 OR episode_number:28 OR episode_number:29)'
     order: chronological
   - search:
-    key: ads90
+    key: adbreak90
     query: 'type:episode AND show_title:"Xmas Reruns" AND season_number:2 AND (episode_number:31 OR episode_number:32 OR episode_number:33 OR episode_number:34 OR episode_number:35 OR episode_number:36 OR episode_number:37 OR episode_number:38 OR episode_number:39 OR episode_number:40 OR episode_number:41 OR episode_number:42 OR episode_number:43 OR episode_number:44 OR episode_number:45 OR episode_number:46 OR episode_number:47 OR episode_number:48 OR episode_number:49 OR episode_number:50 OR episode_number:51 OR episode_number:52 OR episode_number:53 OR episode_number:54 OR episode_number:55 OR episode_number:56 OR episode_number:57 OR episode_number:58 OR episode_number:59)'
     order: chronological
   - search:
@@ -494,7 +494,7 @@ sequence:
   - key: feature_bumper80
     items:
       - count: 1
-        content: ads80
+        content: adbreak80
         custom_title: 'Commercial Break'
       - count: 1
         content: bumper80
@@ -502,7 +502,7 @@ sequence:
   - key: feature_bumper90
     items:
       - count: 1
-        content: ads90
+        content: adbreak90
         custom_title: 'Commercial Break'
       - count: 1
         content: bumper90
