@@ -84,7 +84,8 @@ def decade(dec):
     out, n, mins = [], 0, 0
     for r in rows[dec]:
         if 'moments' in r:
-            out.append(f'<li class="row gap">{rt(None)}<span class="t">Christmas moments and music videos</span>{band()}</li>')
+            at = f'<span class="at">{clock(r["start"])}</span>' if r.get('start') else ''
+            out.append(f'<li class="row gap">{rt(r.get("mins"))}<span class="t">Christmas Interlude</span>{at}{band(r.get("mins"))}</li>')
             continue
         if r.get('hide'):   # shown as part of the row before it (e.g. the two B&B Season's Greetings promos)
             continue
@@ -120,7 +121,9 @@ mrows = []
 i = 0
 for (w, t, m, u, img, mn) in marathon:
     if t == 'Interlude':
-        mrows.append(f'<li class="row gap">{rt(mn)}<span class="t">Interlude</span>{band(mn)}</li>')
+        wi = w.replace('Fri ', 'Fri Dec 18, ').replace('Sat ', 'Sat Dec 19, ').replace('Sun ', 'Sun Dec 20, ')
+        at = f'<span class="at">{esc(wi)}</span>' if wi else ''
+        mrows.append(f'<li class="row gap">{rt(mn)}<span class="t">Christmas Interlude</span>{at}{band(mn)}</li>')
         continue
     i += 1
     w = w.replace('Fri ', 'Fri Dec 18, ').replace('Sat ', 'Sat Dec 19, ').replace('Sun ', 'Sun Dec 20, ')
@@ -182,7 +185,7 @@ ol.run .row>.band{order:-1}
 ol.run .row>.t{margin-left:14px;margin-right:12px}
 ol.run .y{font-weight:400;font-size:.82rem;color:var(--muted);margin-left:8px}
 ol.run .row>.t{padding:9px 0}
-ol.run .gap{grid-template-columns:var(--rw) var(--bw) 1fr}
+ol.run .gap{grid-template-columns:var(--rw) var(--bw) 1fr auto}
 ol.run .gap{background:linear-gradient(rgba(255,255,255,.03),rgba(255,255,255,.03)) right/calc(100% - var(--rw) - var(--bw)) 100% no-repeat}
 ol.run .day{grid-template-columns:1fr;padding:0 16px;background:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06)),#0f1d31;border-top:1px solid rgba(255,255,255,.18)}
 ol.run .day::after{display:none}

@@ -51,6 +51,7 @@ def simulate(entries, t, state, log=None, stop_at_marathon=True):
             t = target
             continue
         k = e['content']
+        t0 = t
         for _ in range(e.get('count', 1)):
             if k in POOL:
                 x = POOL[k][state.get(k, 0) % len(POOL[k])]; state[k] = state.get(k, 0) + 1
@@ -63,6 +64,7 @@ def simulate(entries, t, state, log=None, stop_at_marathon=True):
                     t += dt.timedelta(seconds=D[x])
             if log is not None: log.append(('item', k, t))
             t += dt.timedelta(seconds=D[k])
+        if k in POOL and log is not None: log.append(('block', k, t0, t))
     return t
 
 # ---------- choose the tail ----------
@@ -108,10 +110,16 @@ assert pass_end <= PRESHOW - dt.timedelta(minutes=3), f'final pass ends too late
 starts = {}
 for x in log:
     if x[0] == 'item': starts.setdefault(x[1], x[2].strftime('%Y-%m-%dT%H:%M:%S'))
+blocks = [x for x in log if x[0] == 'block' and x[1].startswith('moments')]   # Christmas moments blocks, in order
 rows = json.load(open(P('tools/run_rows.json')))
+bi = 0
 for dec in rows:
     for r in rows[dec]:
         if 'key' in r: r['start'] = starts.get(r['key'])
+        elif 'moments' in r and bi < len(blocks):
+            r['start'] = blocks[bi][2].strftime('%Y-%m-%dT%H:%M:%S')
+            r['mins'] = round((blocks[bi][3] - blocks[bi][2]).total_seconds() / 60)
+            bi += 1
 json.dump(rows, open(P('tools/run_rows.json'), 'w'), ensure_ascii=False, indent=0)
 
 # ---------- write yaml ----------
