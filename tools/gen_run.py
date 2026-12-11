@@ -59,6 +59,8 @@ def decade(dec):
         if 'moments' in r:
             out.append(f'<li class="row gap"><span class="t">Christmas moments and music videos</span>{band()}</li>')
             continue
+        if r.get('hide'):   # shown as part of the row before it (e.g. the two B&B Season's Greetings promos)
+            continue
         if not r.get('start'):
             continue  # not on the server yet, so it doesn't air
         n += 1

@@ -601,7 +601,7 @@
 },
 {
 "key": "rerun06",
-"title": "Beavis and Butt-Head – Season's Greetings I",
+"title": "Beavis and Butt-Head – Season's Greetings",
 "year": 1995,
 "mins": 1,
 "kind": "Promo",
@@ -609,6 +609,7 @@
 },
 {
 "key": "rerun08",
+"hide": true,
 "title": "Beavis and Butt-Head – Season's Greetings II",
 "year": 1995,
 "mins": 1,
