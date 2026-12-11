@@ -9,9 +9,11 @@ esc = lambda s: html.escape(str(s), quote=True)
 _pp = os.path.join(ROOT, 'tools/run_posters.json')
 POSTERS = json.load(open(_pp)) if os.path.exists(_pp) else {}   # row key -> TMDB poster path
 IMG = 'https://image.tmdb.org/t/p/w342'
+_cp = os.path.join(ROOT, 'tools/run_crops.json')
+CROPS = json.load(open(_cp)) if os.path.exists(_cp) else {}     # poster file stem -> {pos} crop or {ext:[top,bottom],y}, checked by eye
 _lp = os.path.join(ROOT, 'tools/run_logos.json')
 LOGOS = json.load(open(_lp)) if os.path.exists(_lp) else {}     # row key -> [TMDB logo path, mean luminance]
-LOGO_MAX = 41   # rows this short sit at the text's minimum height (~62 px), so they show a title logo, not a poster
+LOGO_MAX = 50   # rows this short sit at (or near) the text's minimum height (~62 px), so they show a title logo, not a poster
 
 def logo_band(key, mins):
     lp = LOGOS.get(key)
@@ -26,7 +28,14 @@ def band(mins=None, img=None):
     st = []
     if mins: st.append(f'--m:{mins:g}')
     if img and mins and mins >= 20:
-        st.append(f"background-image:url('{img}')")
+        cr = CROPS.get(img.rsplit('/', 1)[-1].rsplit('.', 1)[0], {})
+        if 'ext' in cr:   # solid poster edge: show the whole poster across the width, extend its edge colours
+            t, b = cr['ext']
+            st.append(f"background:url('{img}') 50% {cr['y']}%/100% auto no-repeat,linear-gradient({t} 0 50%,{b} 50% 100%)")
+        else:
+            st.append(f"background-image:url('{img}')")
+            if 'pos' in cr:
+                st.append(f"background-position:{cr['pos']}")
         cls = 'band'
     else:
         cls = 'band pat'
@@ -108,7 +117,7 @@ for (w, t, m, u, img, mn) in marathon:
     i += 1
     w = w.replace('Fri ', 'Fri Dec 18, ').replace('Sat ', 'Sat Dec 19, ').replace('Sun ', 'Sun Dec 20, ')
     tt = f'<a href="{esc(u)}" target="_blank" rel="noopener">{t}</a>' if u else t
-    mrows.append(f'<li class="row"><span class="t">{tt}<span class="m">{m}</span></span><span class="at">{esc(w)}</span>{band(mn, img)}</li>')
+    mrows.append(f'<li class="row"><span class="t">{tt}<span class="m">{m}</span></span><span class="at">{esc(w)}</span>{(logo_band(img.rsplit("/", 1)[-1].rsplit(".", 1)[0], mn) if img else None) or band(mn, img)}</li>')
 
 r80, n80, m80 = decade('80s')
 r90, n90, m90 = decade('90s')
