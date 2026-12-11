@@ -13,7 +13,7 @@ PRE = 220              # average ad break + bumper before a feature, seconds
 CART = set('''garfield snowman mickeycarol heman rerun23 rerun24 rerun25 rerun26 rerun27 rerun28 muppetfamily rerun01
 rerun29 rerun30 rerun31 rerun32 rerun33 rerun34 ghostbusters ernest santamovie
 xmaslight xmastree christy brigade rerun03 rerun04 rerun09 rerun12 rerun35 rerun13 rerun14 rerun36 rerun15
-rerun16 rerun17 goof muppet nightmare rerun05 rerun07 munsters'''.split())
+rerun16 rerun17 goof muppet nightmare rerun05 rerun07 munsters rex'''.split())
 LATE = set('''xmasevil toalla dontopen sndn1 sndn2 sndn3 elves crypt darkside gremlins
 jackfrost97 santaclaws sndn4 sndn5 feeders2 beast xfiles mst3kmartians mst3ksanta darkangel abraxas hardware
 eyeswide rerun18 renstimpy rerun22 rerun06 rerun08 rerun19 rerun21 rerun37 rerun10 rerun20'''.split())
