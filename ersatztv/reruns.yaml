@@ -308,6 +308,10 @@ content:
   query: type:movie AND title:"Jack Frost" AND release_date:1998*
   order: chronological
 - search:
+  key: rex
+  query: type:movie AND title:rex* AND title:dinosaur* AND release_date:1993*
+  order: chronological
+- search:
   key: ref
   query: type:movie AND title:"The Ref" AND release_date:1994*
   order: chronological
@@ -594,6 +598,10 @@ playout:
   content: xmasevil
 - count: 1
   content: toalla
+- count: 1
+  content: dontopen
+- count: 1
+  content: sndn1
 - pre_roll: false
 - count: 3
   content: moments80
@@ -610,11 +618,6 @@ playout:
   content: snowman
 - count: 1
   content: mickeycarol
-- count: 1
-  content: heman
-- count: 1
-  content: rerun23
-  custom_title: Christmas Comes to Pac-Land
 - pre_roll: true
   sequence: feature_bumper80
 - count: 1
@@ -633,10 +636,6 @@ playout:
 - pre_roll: true
   sequence: feature_bumper80
 - count: 1
-  content: dontopen
-- count: 1
-  content: sndn1
-- count: 1
   content: sndn2
 - count: 1
   content: sndn3
@@ -645,8 +644,28 @@ playout:
 - count: 1
   content: invasion
 - pre_roll: false
+- count: 1
+  content: amazing
+  custom_title: Amazing Stories – Santa '85
+- count: 1
+  content: maxheadroom
+  custom_title: Max Headroom's Giant Christmas Turkey
+- count: 1
+  content: rerun02
+  custom_title: The Simpsons – Simpsons Roasting on an Open Fire
+- count: 1
+  content: cheers
+  custom_title: Cheers – Christmas Cheers
+- count: 1
+  content: wonderyears
+  custom_title: The Wonder Years – Christmas
 - count: 3
   content: moments80
+- count: 1
+  content: heman
+- count: 1
+  content: rerun23
+  custom_title: Christmas Comes to Pac-Land
 - count: 1
   content: rerun24
   custom_title: A Chipmunk Christmas
@@ -677,24 +696,6 @@ playout:
   content: rerun30
   custom_title: Care Bears Nutcracker Suite
 - count: 1
-  content: rerun31
-  custom_title: G.I. Joe – Cobra Claws Are Coming to Town
-- count: 1
-  content: amazing
-  custom_title: Amazing Stories – Santa '85
-- count: 1
-  content: maxheadroom
-  custom_title: Max Headroom's Giant Christmas Turkey
-- count: 1
-  content: rerun02
-  custom_title: The Simpsons – Simpsons Roasting on an Open Fire
-- count: 1
-  content: cheers
-  custom_title: Cheers – Christmas Cheers
-- count: 1
-  content: wonderyears
-  custom_title: The Wonder Years – Christmas
-- count: 1
   content: moonlighting
   custom_title: Moonlighting – 'Twas the Episode Before Christmas
 - count: 1
@@ -723,9 +724,14 @@ playout:
   content: betteroff
 - count: 1
   content: lessthanzero
+- count: 1
+  content: scrooged
 - pre_roll: false
 - count: 3
   content: moments80
+- count: 1
+  content: rerun31
+  custom_title: G.I. Joe – Cobra Claws Are Coming to Town
 - count: 1
   content: rerun32
   custom_title: Rambo – When Savage Stole Santa
@@ -738,14 +744,14 @@ playout:
 - pre_roll: true
   sequence: feature_bumper80
 - count: 1
-  content: scrooged
-- count: 1
   content: brazil
 - pre_roll: false
 - count: 1
   content: ads90
 - pre_roll: true
   sequence: feature_bumper90
+- count: 1
+  content: rex
 - count: 1
   content: lookwho
 - pre_roll: false
