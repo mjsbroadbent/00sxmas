@@ -46,7 +46,7 @@ def band(mins=None, img=None):
 
 def rt(mins):
     # narrow runtime strip on the far left, text turned so the tops of the numbers face left
-    return f'<span class="rt">{mins} min</span>' if mins else '<span class="rt"></span>'
+    return f'<span class="rt">{mins}</span>' if mins else '<span class="rt"></span>'
 
 def hm(m):
     return f"{m // 60} hours {m % 60} min"
