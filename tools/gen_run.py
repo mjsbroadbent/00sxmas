@@ -9,6 +9,16 @@ esc = lambda s: html.escape(str(s), quote=True)
 _pp = os.path.join(ROOT, 'tools/run_posters.json')
 POSTERS = json.load(open(_pp)) if os.path.exists(_pp) else {}   # row key -> TMDB poster path
 IMG = 'https://image.tmdb.org/t/p/w342'
+_lp = os.path.join(ROOT, 'tools/run_logos.json')
+LOGOS = json.load(open(_lp)) if os.path.exists(_lp) else {}     # row key -> [TMDB logo path, mean luminance]
+LOGO_MAX = 41   # rows this short sit at the text's minimum height (~62 px), so they show a title logo, not a poster
+
+def logo_band(key, mins):
+    lp = LOGOS.get(key)
+    if not lp or not mins or mins < 20 or mins > LOGO_MAX:
+        return None
+    cls = 'band logo' + (' dark' if lp[1] < 0.35 else '')   # dark logos get a light card behind them
+    return f'<span class="{cls}" style="--m:{mins:g};background-image:url(\'https://image.tmdb.org/t/p/w300{lp[0]}\')"></span>'
 
 def band(mins=None, img=None):
     # poster band on the right: 96 px wide, 1.5 px per minute (the average film = the main page's 144 px poster);
@@ -51,7 +61,7 @@ def row(r):
     return (f'<li class="row k-{r["kind"].lower()}">'
             f'<span class="t">{title}<span class="m">{" · ".join(esc(x) for x in meta)}</span></span>'
             f'<span class="at">{clock(r["start"])}</span>'
-            f'{band(r.get("mins"), IMG + POSTERS[r["key"]] if POSTERS.get(r["key"]) else None)}</li>')
+            f'{logo_band(r["key"], r.get("mins")) or band(None if r["kind"] in ("Ads", "Promo") else r.get("mins"), IMG + POSTERS[r["key"]] if POSTERS.get(r["key"]) and r["kind"] not in ("Ads", "Promo") else None)}</li>')
 
 def decade(dec):
     out, n, mins = [], 0, 0
@@ -161,6 +171,8 @@ ol.run .decade:first-child{border-top:0}
 ol.run .decade>.t{padding:18px 0 12px}
 ol.run .band{align-self:stretch;width:var(--bw);min-height:calc(var(--m,0) * var(--pm));background:#10233b center/cover no-repeat}
 ol.run .band.pat{background:none}
+ol.run .band.logo{background:#10233b center/contain no-repeat content-box;padding:8px 9px;box-sizing:border-box}
+ol.run .band.logo.dark{background-color:#efe7d6}
 @media (max-width:640px){ol.run{--bw:78px;--pm:1.221px}ol.run .row{padding:0 10px 0 0;column-gap:10px}ol.run .decade,ol.run .day{padding:0 10px}}
 '''
 snow = idx[idx.index('<script>'):]
