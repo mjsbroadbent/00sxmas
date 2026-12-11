@@ -6,6 +6,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rows = json.load(open(os.path.join(ROOT, 'tools/run_rows.json')))
 idx = open(os.path.join(ROOT, 'index.html')).read()
 esc = lambda s: html.escape(str(s), quote=True)
+_pp = os.path.join(ROOT, 'tools/run_posters.json')
+POSTERS = json.load(open(_pp)) if os.path.exists(_pp) else {}   # row key -> TMDB poster path
+IMG = 'https://image.tmdb.org/t/p/w342'
+
+def band(mins=None, img=None):
+    # poster band on the right: 96 px wide, 1.5 px per minute (the average film = the main page's 144 px poster);
+    # under 20 min, or no poster, gets the Christmas pattern instead
+    st = []
+    if mins: st.append(f'--m:{mins:g}')
+    if img and mins and mins >= 20:
+        st.append(f"background-image:url('{img}')")
+        cls = 'band'
+    else:
+        cls = 'band pat'
+    return f'<span class="{cls}"' + (f' style="{";".join(st)}"' if st else '') + '></span>'
 
 def hm(m):
     return f"{m // 60} hours {m % 60} min"
@@ -35,13 +50,14 @@ def row(r):
     title = f'<a href="{u}" target="_blank" rel="noopener">{t}</a>' if u else t
     return (f'<li class="row k-{r["kind"].lower()}">'
             f'<span class="t">{title}<span class="m">{" · ".join(esc(x) for x in meta)}</span></span>'
-            f'<span class="at">{clock(r["start"])}</span></li>')
+            f'<span class="at">{clock(r["start"])}</span>'
+            f'{band(r.get("mins"), IMG + POSTERS[r["key"]] if POSTERS.get(r["key"]) else None)}</li>')
 
 def decade(dec):
     out, n, mins = [], 0, 0
     for r in rows[dec]:
         if 'moments' in r:
-            out.append('<li class="row gap"><span class="t">Christmas moments and music videos</span></li>')
+            out.append(f'<li class="row gap"><span class="t">Christmas moments and music videos</span>{band()}</li>')
             continue
         if not r.get('start'):
             continue  # not on the server yet, so it doesn't air
@@ -51,7 +67,7 @@ def decade(dec):
     return '\n'.join(out), n, mins
 
 def header(text, sub):
-    return f'<li class="row decade"><span class="t">{text}<span class="m">{sub}</span></span></li>'
+    return f'<li class="row decade"><span class="t">{text}<span class="m">{sub}</span></span>{band()}</li>'
 
 # 00s marathon rows from the main page lineup
 lu = idx[idx.index('<section id="lineup">'):]
@@ -66,17 +82,21 @@ for body in re.findall(r'<(?:a|div) class="film[^"]*"(.*?)</(?:a|div)>\s*(?=<(?:
         continue
     title = re.sub(r'<span class="botw".*?</span>', '', h3.group(1)).strip()
     w = re.sub(r'<[^>]+>', ' ', when.group(1)).split() if when else []
-    marathon.append((' '.join(w), title, ' · '.join(meta), href.group(1) if href else None))
+    img = re.search(r'<img class="poster" src="([^"]+)"', body)
+    mins = re.search(r'(\d+) min', ' '.join(meta))
+    dd = re.search(r'data-dur="([\d.]+)"', body)
+    mn = int(mins.group(1)) if mins else (round(float(dd.group(1))) if dd else None)
+    marathon.append((' '.join(w), title, ' · '.join(meta), href.group(1) if href else None, img.group(1) if img else None, mn))
 mrows = []
 i = 0
-for (w, t, m, u) in marathon:
+for (w, t, m, u, img, mn) in marathon:
     if t == 'Interlude':
-        mrows.append(f'<li class="row gap"><span class="t">Interlude</span></li>')
+        mrows.append(f'<li class="row gap"><span class="t">Interlude</span>{band(mn)}</li>')
         continue
     i += 1
     w = w.replace('Fri ', 'Fri Dec 18, ').replace('Sat ', 'Sat Dec 19, ').replace('Sun ', 'Sun Dec 20, ')
     tt = f'<a href="{esc(u)}" target="_blank" rel="noopener">{t}</a>' if u else t
-    mrows.append(f'<li class="row"><span class="t">{tt}<span class="m">{m}</span></span><span class="at">{esc(w)}</span></li>')
+    mrows.append(f'<li class="row"><span class="t">{tt}<span class="m">{m}</span></span><span class="at">{esc(w)}</span>{band(mn, img)}</li>')
 
 r80, n80, m80 = decade('80s')
 r90, n90, m90 = decade('90s')
@@ -119,7 +139,17 @@ ol.run .day{grid-template-columns:1fr;padding:8px 16px;background:rgba(255,255,2
 ol.run .day .t{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--snow);font-weight:700}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
 .legend .lg{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#fff;background:var(--tod);border-radius:999px;padding:4px 12px 4px 9px}
-@media (max-width:640px){ol.run .row{padding:9px 10px;gap:8px}}
+/* poster band: one continuous strip down the right edge, height follows running time */
+ol.run{--bw:96px;--pm:1.503px}
+ol.run .row{grid-template-columns:1fr auto var(--bw);padding:0 0 0 16px;column-gap:12px}
+ol.run .row>.t{padding:9px 0}
+ol.run .gap,ol.run .decade,ol.run .day{grid-template-columns:1fr var(--bw)}
+ol.run .gap>.t{padding:7px 0}
+ol.run .decade>.t{padding:18px 0 12px}
+ol.run .day>.t{padding:8px 0}
+ol.run .band{align-self:stretch;width:var(--bw);min-height:calc(var(--m,0) * var(--pm));background:#10233b center/cover no-repeat}
+ol.run .band.pat{background:repeating-linear-gradient(135deg,#b3172f 0 9px,#f3ede2 9px 13px,#1f7a4c 13px 22px,#f3ede2 22px 26px)}
+@media (max-width:640px){ol.run{--bw:78px;--pm:1.221px}ol.run .row{padding:0 0 0 10px;column-gap:8px}}
 '''
 snow = idx[idx.index('<script>'):]
 snow = snow[:snow.index('// Light string')] + '</script>\n</body>\n</html>\n'
@@ -143,7 +173,7 @@ page = f'''{head}{style}</style>
 {header('The 90s Reruns', f'{n90} entries.')}
 {r90}
 {header('The 00s Marathon', 'This year. Pre-show Friday at 8:12 PM, first film at 9 PM.')}
-<li class="row k-ads"><span class="t">Pre-show<span class="m">Yule log, then the pre-show</span></span><span class="at">Fri Dec 18, 8:12 PM</span></li>
+<li class="row k-ads"><span class="t">Pre-show<span class="m">Yule log, then the pre-show</span></span><span class="at">Fri Dec 18, 8:12 PM</span>{band(48)}</li>
 {chr(10).join(mrows)}
     </ol>
   </section>
@@ -161,7 +191,7 @@ def period(h):
 FULL = {'Mon': 'Monday', 'Tue': 'Tuesday', 'Wed': 'Wednesday', 'Thu': 'Thursday', 'Fri': 'Friday', 'Sat': 'Saturday', 'Sun': 'Sunday'}
 last_day = [None]
 def tod(m):
-    li, cls, rest, at = m.group(0), m.group(1), m.group(2), m.group(3)
+    li, cls, rest, at, bd = m.group(0), m.group(1), m.group(2), m.group(3), m.group(4)
     mm = re.match(r'(\w{3}) Dec (\d+), (\d+):(\d\d) (AM|PM)', at)
     if not mm: return li
     d, day, h, mi, ap = mm.groups(); h = int(h) % 12 + (12 if ap == 'PM' else 0)
@@ -169,11 +199,11 @@ def tod(m):
     out = ''
     if day != last_day[0]:
         last_day[0] = day
-        out = f'<li class="row day"><span class="t">{FULL[d]}, December {day}</span></li>\n'
+        out = f'<li class="row day"><span class="t">{FULL[d]}, December {day}</span>{band()}</li>\n'
     hh = int(mm.group(3))
     return out + (f'<li class="row {cls} tod-{key}">{rest}<span class="at"><span class="ic" title="{name}">{icon}</span>'
-                  f'{hh}:{mi} {ap}</span></li>')
-page = re.sub(r'<li class="row ?([^"]*)">(.*?)<span class="at">([^<]*)</span></li>', tod, page)
+                  f'{hh}:{mi} {ap}</span>{bd}</li>')
+page = re.sub(r'<li class="row ?([^"]*)">(.*?)<span class="at">([^<]*)</span>(<span class="band[^>]*></span>)</li>', tod, page)
 legend = ''.join(f'<span class="lg tod-{k}"><span class="ic">{i}</span>{n}</span>' for _, k, i, n in PERIODS)
 page = page.replace('<a class="back" href="./">', f'<div class="legend">{legend}</div>\n    <a class="back" href="./">')
 open(os.path.join(ROOT, 'run.html'), 'w').write(page)
