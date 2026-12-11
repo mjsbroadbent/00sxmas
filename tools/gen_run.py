@@ -31,7 +31,10 @@ def band(mins=None, img=None):
         cr = CROPS.get(img.rsplit('/', 1)[-1].rsplit('.', 1)[0], {})
         if 'ext' in cr:   # solid poster edge: show the whole poster across the width, extend its edge colours
             t, b = cr['ext']
-            st.append(f"background:url('{img}') 50% {cr['y']}%/100% auto no-repeat,linear-gradient({t} 0 50%,{b} 50% 100%)")
+            if t.startswith('linear-gradient'):   # a patterned top edge (e.g. Love Actually's ribbon) repeats down the top half
+                st.append(f"background:url('{img}') 50% {cr['y']}%/100% auto no-repeat,{t} top/100% 50% no-repeat,{b}")
+            else:
+                st.append(f"background:url('{img}') 50% {cr['y']}%/100% auto no-repeat,linear-gradient({t} 0 50%,{b} 50% 100%)")
         else:
             st.append(f"background-image:url('{img}')")
             if 'pos' in cr:
