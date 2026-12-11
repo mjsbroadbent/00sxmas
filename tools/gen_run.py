@@ -44,6 +44,10 @@ def band(mins=None, img=None):
         cls = 'band pat'
     return f'<span class="{cls}"' + (f' style="{";".join(st)}"' if st else '') + '></span>'
 
+def rt(mins):
+    # narrow runtime strip on the far left, text turned so the tops of the numbers face left
+    return f'<span class="rt">{mins} min</span>' if mins else '<span class="rt"></span>'
+
 def hm(m):
     return f"{m // 60} hours {m % 60} min"
 
@@ -70,8 +74,9 @@ def row(r):
     t = esc(r['title'])
     u = link(r)
     title = f'<a href="{u}" target="_blank" rel="noopener">{t}</a>' if u else t
-    return (f'<li class="row k-{r["kind"].lower()}">'
-            f'<span class="t">{title}<span class="m">{" · ".join(esc(x) for x in meta)}</span></span>'
+    yr = f'<span class="y">{r["year"]}</span>' if r.get('year') else ''
+    return (f'<li class="row k-{r["kind"].lower()}">{rt(r.get("mins"))}'
+            f'<span class="t">{title}{yr}</span>'
             f'<span class="at">{clock(r["start"])}</span>'
             f'{logo_band(r["key"], r.get("mins")) or band(None if r["kind"] in ("Ads", "Promo") else r.get("mins"), IMG + POSTERS[r["key"]] if POSTERS.get(r["key"]) and r["kind"] not in ("Ads", "Promo") else None)}</li>')
 
@@ -79,7 +84,7 @@ def decade(dec):
     out, n, mins = [], 0, 0
     for r in rows[dec]:
         if 'moments' in r:
-            out.append(f'<li class="row gap"><span class="t">Christmas moments and music videos</span>{band()}</li>')
+            out.append(f'<li class="row gap">{rt(None)}<span class="t">Christmas moments and music videos</span>{band()}</li>')
             continue
         if r.get('hide'):   # shown as part of the row before it (e.g. the two B&B Season's Greetings promos)
             continue
@@ -115,12 +120,14 @@ mrows = []
 i = 0
 for (w, t, m, u, img, mn) in marathon:
     if t == 'Interlude':
-        mrows.append(f'<li class="row gap"><span class="t">Interlude</span>{band(mn)}</li>')
+        mrows.append(f'<li class="row gap">{rt(mn)}<span class="t">Interlude</span>{band(mn)}</li>')
         continue
     i += 1
     w = w.replace('Fri ', 'Fri Dec 18, ').replace('Sat ', 'Sat Dec 19, ').replace('Sun ', 'Sun Dec 20, ')
     tt = f'<a href="{esc(u)}" target="_blank" rel="noopener">{t}</a>' if u else t
-    mrows.append(f'<li class="row"><span class="t">{tt}<span class="m">{m}</span></span><span class="at">{esc(w)}</span>{(logo_band(img.rsplit("/", 1)[-1].rsplit(".", 1)[0], mn) if img else None) or band(mn, img)}</li>')
+    yy = re.search(r'\b(19|20)\d\d\b', m)
+    yr = f'<span class="y">{yy.group(0)}</span>' if yy else ''
+    mrows.append(f'<li class="row">{rt(mn)}<span class="t">{tt}{yr}</span><span class="at">{esc(w)}</span>{(logo_band(img.rsplit("/", 1)[-1].rsplit(".", 1)[0], mn) if img else None) or band(mn, img)}</li>')
 
 r80, n80, m80 = decade('80s')
 r90, n90, m90 = decade('90s')
@@ -165,14 +172,18 @@ ol.run .day .t{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;co
 .legend .lg{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#fff;background:var(--tod);border-radius:999px;padding:4px 12px 4px 9px}
 /* poster band: one continuous strip down the left edge, height follows running time.
    The Christmas pattern is painted once on the list itself, so filler sections next to each other join up seamlessly. */
-ol.run{--bw:96px;--pm:1.503px;background:repeating-linear-gradient(135deg,#b3172f 0 9px,#f3ede2 9px 13px,#1f7a4c 13px 22px,#f3ede2 22px 26px) left top/var(--bw) 100% no-repeat,var(--card)}
-ol.run .row{grid-template-columns:var(--bw) 1fr auto;padding:0 16px 0 0;column-gap:14px;border-top:0;position:relative}
-ol.run .row::after{content:"";position:absolute;top:0;left:var(--bw);right:0;border-top:1px solid var(--line)}
-ol.run .row:first-child::after{display:none}
+ol.run{--rw:22px;--bw:96px;--pm:1.503px;background:repeating-linear-gradient(135deg,#b3172f 0 9px,#f3ede2 9px 13px,#1f7a4c 13px 22px,#f3ede2 22px 26px) var(--rw) 0/var(--bw) 100% no-repeat,var(--card)}
+ol.run .row{grid-template-columns:var(--rw) var(--bw) 1fr auto;padding:0 16px 0 0;column-gap:0;border-top:0;position:relative}
+ol.run .row::after{content:"";position:absolute;top:0;left:calc(var(--rw) + var(--bw));right:0;border-top:1px solid var(--line)}
+ol.run .row::before{content:"";position:absolute;top:0;left:0;width:var(--rw);border-top:1px solid var(--line)}
+ol.run .row:first-child::after,ol.run .row:first-child::before,ol.run .day::before,ol.run .decade::before{display:none}
+ol.run .row>.rt{order:-2;align-self:stretch;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:.66rem;line-height:1;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums;background:rgba(0,0,0,.18)}
 ol.run .row>.band{order:-1}
+ol.run .row>.t{margin-left:14px;margin-right:12px}
+ol.run .y{font-weight:400;font-size:.82rem;color:var(--muted);margin-left:8px}
 ol.run .row>.t{padding:9px 0}
-ol.run .gap{grid-template-columns:var(--bw) 1fr}
-ol.run .gap{background:linear-gradient(rgba(255,255,255,.03),rgba(255,255,255,.03)) right/calc(100% - var(--bw)) 100% no-repeat}
+ol.run .gap{grid-template-columns:var(--rw) var(--bw) 1fr}
+ol.run .gap{background:linear-gradient(rgba(255,255,255,.03),rgba(255,255,255,.03)) right/calc(100% - var(--rw) - var(--bw)) 100% no-repeat}
 ol.run .day{grid-template-columns:1fr;padding:0 16px;background:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06)),#0f1d31;border-top:1px solid rgba(255,255,255,.18)}
 ol.run .day::after{display:none}
 ol.run .gap>.t{padding:7px 0}
@@ -183,9 +194,9 @@ ol.run .decade:first-child{border-top:0}
 ol.run .decade>.t{padding:18px 0 12px}
 ol.run .band{align-self:stretch;width:var(--bw);min-height:calc(var(--m,0) * var(--pm));background:#10233b center/cover no-repeat}
 ol.run .band.pat{background:none}
-ol.run .band.logo{background:#10233b center/contain no-repeat content-box padding-box;padding:8px 9px;box-sizing:border-box}
+ol.run .band.logo{background:#10233b center/contain no-repeat content-box padding-box;padding:5px 8px;box-sizing:border-box}
 ol.run .band.logo.dark{background-color:#efe7d6}
-@media (max-width:640px){ol.run{--bw:78px;--pm:1.221px}ol.run .row{padding:0 10px 0 0;column-gap:10px}ol.run .decade,ol.run .day{padding:0 10px}}
+@media (max-width:640px){ol.run{--rw:18px;--bw:78px;--pm:1.221px}ol.run .row{padding:0 10px 0 0}ol.run .row>.t{margin-left:10px;margin-right:8px}ol.run .decade,ol.run .day{padding:0 10px}}
 '''
 snow = idx[idx.index('<script>'):]
 snow = snow[:snow.index('// Light string')] + '</script>\n</body>\n</html>\n'
@@ -209,7 +220,7 @@ page = f'''{head}{style}</style>
 {header('The 90s Reruns', f'{n90} entries.')}
 {r90}
 {header('The 00s Marathon', 'This year. Pre-show Friday at 8:12 PM, first film at 9 PM.')}
-<li class="row k-ads"><span class="t">Pre-show<span class="m">Yule log, then the pre-show</span></span><span class="at">Fri Dec 18, 8:12 PM</span>{band(48)}</li>
+<li class="row k-ads">{rt(48)}<span class="t">Pre-show</span><span class="at">Fri Dec 18, 8:12 PM</span>{band(48)}</li>
 {chr(10).join(mrows)}
     </ol>
   </section>
