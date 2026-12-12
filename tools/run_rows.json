@@ -551,14 +551,15 @@
 },
 {
 "key": "sbtb1",
-"title": "Saved by the Bell – Home for Christmas (1)",
+"title": "Saved by the Bell – Home for Christmas",
 "year": 1991,
-"mins": 23,
+"mins": 46,
 "kind": "TV",
 "start": "2026-12-15T15:05:55"
 },
 {
 "key": "sbtb2",
+"hide": true,
 "title": "Saved by the Bell – Home for Christmas (2)",
 "year": 1991,
 "mins": 23,
