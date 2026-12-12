@@ -17,7 +17,7 @@ LOGO_MAX = 50   # rows this short sit at (or near) the text's minimum height (~6
 
 def logo_band(key, mins):
     lp = LOGOS.get(key)
-    if not lp or not mins or mins < 20 or mins > LOGO_MAX:
+    if not lp or not mins or mins > LOGO_MAX:   # any short row with a logo (ads and promos have none)
         return None
     cls = 'band logo' + (' dark' if lp[1] < 0.35 else '')   # dark logos get a light card behind them
     return f'<span class="{cls}" style="--m:{mins:g};background-image:url(\'https://image.tmdb.org/t/p/w300{lp[0]}\')"></span>'
