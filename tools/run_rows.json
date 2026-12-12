@@ -953,14 +953,6 @@
 "start": "2026-12-17T10:53:03"
 },
 {
-"key": "rerun09",
-"title": "We Wish You a Turtle Christmas",
-"year": 1996,
-"mins": 23,
-"kind": "Special",
-"start": "2026-12-17T12:59:30"
-},
-{
 "key": "muscles",
 "title": "Santa with Muscles",
 "year": 1996,
@@ -968,7 +960,15 @@
 "kind": "Film",
 "lb": "santa-with-muscles",
 "lbr": "1.90",
-"start": "2026-12-17T13:25:20"
+"start": "2026-12-17T13:02:24"
+},
+{
+"key": "rerun09",
+"title": "We Wish You a Turtle Christmas",
+"year": 1996,
+"mins": 23,
+"kind": "Special",
+"start": "2026-12-17T14:40:04"
 },
 {
 "key": "roseanne",
