@@ -879,20 +879,12 @@
 "start": "2026-12-17T06:51:18"
 },
 {
-"key": "rerun09",
-"title": "We Wish You a Turtle Christmas",
-"year": 1996,
-"mins": 23,
-"kind": "Special",
-"start": "2026-12-17T08:04:14"
-},
-{
 "key": "goof",
 "title": "Goof Troop Christmas",
 "year": 1992,
 "mins": 24,
 "kind": "Special",
-"start": "2026-12-17T08:27:10"
+"start": "2026-12-17T08:04:14"
 },
 {
 "key": "rerun12",
@@ -900,7 +892,7 @@
 "year": 1993,
 "mins": 21,
 "kind": "TV",
-"start": "2026-12-17T08:51:21"
+"start": "2026-12-17T08:28:25"
 },
 {
 "key": "rerun35",
@@ -908,7 +900,7 @@
 "year": 1993,
 "mins": 21,
 "kind": "TV",
-"start": "2026-12-17T09:12:35"
+"start": "2026-12-17T08:49:39"
 },
 {
 "key": "rerun13",
@@ -916,7 +908,7 @@
 "year": 1991,
 "mins": 11,
 "kind": "TV",
-"start": "2026-12-17T09:33:53"
+"start": "2026-12-17T09:10:57"
 },
 {
 "key": "rerun14",
@@ -924,7 +916,7 @@
 "year": 1990,
 "mins": 23,
 "kind": "TV",
-"start": "2026-12-17T09:45:23"
+"start": "2026-12-17T09:22:27"
 },
 {
 "key": "rerun36",
@@ -932,7 +924,7 @@
 "year": 1991,
 "mins": 23,
 "kind": "TV",
-"start": "2026-12-17T10:08:17"
+"start": "2026-12-17T09:45:21"
 },
 {
 "key": "rerun15",
@@ -940,7 +932,7 @@
 "year": 1991,
 "mins": 20,
 "kind": "TV",
-"start": "2026-12-17T10:31:19"
+"start": "2026-12-17T10:08:23"
 },
 {
 "key": "rerun16",
@@ -948,7 +940,7 @@
 "year": 1996,
 "mins": 20,
 "kind": "TV",
-"start": "2026-12-17T10:51:49"
+"start": "2026-12-17T10:28:53"
 },
 {
 "key": "batmanreturns",
@@ -958,7 +950,7 @@
 "kind": "Film",
 "lb": "batman-returns",
 "lbr": "3.60",
-"start": "2026-12-17T11:15:59"
+"start": "2026-12-17T10:53:03"
 },
 {
 "key": "muscles",
@@ -968,7 +960,15 @@
 "kind": "Film",
 "lb": "santa-with-muscles",
 "lbr": "1.90",
-"start": "2026-12-17T13:25:20"
+"start": "2026-12-17T13:02:24"
+},
+{
+"key": "rerun09",
+"title": "We Wish You a Turtle Christmas",
+"year": 1996,
+"mins": 23,
+"kind": "Special",
+"start": "2026-12-17T14:40:04"
 },
 {
 "key": "roseanne",
