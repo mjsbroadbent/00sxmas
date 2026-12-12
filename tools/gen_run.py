@@ -29,12 +29,21 @@ def band(mins=None, img=None):
     if mins: st.append(f'--m:{mins:g}')
     if img and mins and mins >= 20:
         cr = CROPS.get(img.rsplit('/', 1)[-1].rsplit('.', 1)[0], {})
+        img = cr.get('src', img)   # a poster Chief supplied replaces the TMDB one
         if 'ext' in cr:   # solid poster edge: show the whole poster across the width, extend its edge colours
             t, b = cr['ext']
             if t.startswith('linear-gradient'):   # a patterned top edge (e.g. Love Actually's ribbon) repeats down the top half
                 st.append(f"background:url('{img}') 50% {cr['y']}%/100% auto no-repeat,{t} top/100% 50% no-repeat,{b}")
             else:
                 st.append(f"background:url('{img}') 50% {cr['y']}%/100% auto no-repeat,linear-gradient({t} 0 50%,{b} 50% 100%)")
+        elif 'f' in cr:   # focus point (fraction of poster width/height) + zoom (poster width / band width), clamped to the poster's edges
+            fx, fy, z = cr['f']
+            a = cr.get('a', 1.5)
+            z = max(z, mins * 1.503 / 96 / a)   # never smaller than cover (px/min to band width is the same on mobile)
+            h = 'var(--m)*var(--pm)'
+            st.append(f"background-image:url('{img}');background-size:calc(var(--bw)*{z:.3f}) auto;"
+                      f"background-position:clamp(calc(var(--bw)*{1 - z:.3f}),calc(var(--bw)*{0.5 - fx * z:.3f}),0px) "
+                      f"clamp(calc({h} - var(--bw)*{z * a:.3f}),calc({h}/2 - var(--bw)*{fy * z * a:.3f}),0px)")
         else:
             st.append(f"background-image:url('{img}')")
             if 'pos' in cr:

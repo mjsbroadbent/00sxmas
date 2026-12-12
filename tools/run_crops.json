@@ -1,10 +1,10 @@
 {
 "6m0F7fsXjQvUbCZrPWcJNrjvIui": {
-"ext": [
-"#023371",
-"#01072f"
-],
-"y": 50
+"f": [
+0.5,
+0.8,
+1.4
+]
 },
 "aAoKKJH5wqyPbogT4FTgP0TQYy": {
 "pos": "50% 85%"
@@ -72,7 +72,11 @@
 "y": 50
 },
 "2w09J0KUnVtJvqPYu8N63XjAyCR": {
-"pos": "15% 50%"
+"f": [
+0.58,
+0.2,
+1.2
+]
 },
 "f7EsJ9YCIslx2pf4AGOGe8GfqgJ": {
 "ext": [
@@ -144,11 +148,11 @@
 "y": 0
 },
 "jKBjeXM7iBBV9UkUcOXx3m7FSHY": {
-"ext": [
-"#010102",
-"#010204"
-],
-"y": 50
+"f": [
+0.5,
+0.74,
+1.6
+]
 },
 "ldxrT4FkyJWENpqy0ZucCu1HgAj": {
 "ext": [
@@ -158,7 +162,11 @@
 "y": 50
 },
 "sXOATwGluNbb9ezfG6DvXCiXvJp": {
-"pos": "50% 0%"
+"f": [
+0.5,
+0.1,
+1.15
+]
 },
 "1Oc6wObXYHThbBGsozL7WuilqOS": {
 "pos": "50% 0%"
@@ -246,16 +254,67 @@
 "y": 50
 },
 "7QPeVsr9rcFU9Gl90yg0gTOTpVv": {
+"src": "img/love-actually.jpg",
 "ext": [
-"linear-gradient(90deg,#fff 44.3%,#8d3a3b 44.3% 45.2%,#c23630 45.2% 51.6%,#8d383b 51.6% 52.5%,#fff 52.5%)",
+"#ffffff",
 "#ffffff"
 ],
-"y": 50
+"y": 50,
+"a": 1.415
 },
 "oOleziEempUPu96jkGs0Pj6tKxj": {
 "ext": [
 "#a7d6f4",
 "#b4c6e2"
+],
+"y": 50
+},
+"8uvEijsQVg6HEg6x58LAeL6qjeF": {
+"f": [
+0.5,
+0.82,
+1.0
+]
+},
+"7KCC7vvseIUXbeRZ6wTIlBtmbII": {
+"f": [
+0.38,
+0.14,
+1.35
+]
+},
+"ssrV29QSVVJuemBHho0Qx7pFYak": {
+"f": [
+0.5,
+0.2,
+1.1
+]
+},
+"dSA5fLdk14CglFluKVMohrjo7L4": {
+"f": [
+0.5,
+0.2,
+1.05
+]
+},
+"m9ktBVhFfFznsMqU1EsRNKRbRWj": {
+"f": [
+0.64,
+0.2,
+1.15
+]
+},
+"68Iqdumc1bOScyWoF7YRn93bd2l": {
+"f": [
+0.53,
+0.72,
+1.5
+]
+},
+"2rto4EhQrUsJoGGgWcwiRv6hB3H": {
+"ext": [
+"#000000",
+"#000000"
 ],
 "y": 50
 }
