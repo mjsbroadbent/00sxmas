@@ -212,6 +212,7 @@ class Movie:
     tmdb_id: int
     cast: list[CastMember] = field(default_factory=list)
     info: dict = field(default_factory=dict)     # see Sources.movie_info
+    animated: bool = False                       # marathon posts skip cast photos for animation
 
 
 BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -978,16 +979,28 @@ class Sources:
 
     async def movie_with_photos(self, title: str, year: int | None = None,
                                 guids: list[str] | None = None, top: int = 6,
-                                with_info: bool = False) -> Movie | None:
-        """with_info adds the fact sheet (marathon posts only; tag lookups skip it)."""
+                                with_info: bool = False, skip_animated: bool = False) -> Movie | None:
+        """with_info adds the fact sheet (marathon posts only; tag lookups skip it). skip_animated: no cast
+        photos for animated films (voice actors' faces aren't the point)."""
         found = await self.find_movie(title, year, guids)
         if not found:
             return None
         mid, mtitle, myear = found
+        if skip_animated and await self.is_animated(mid):
+            info = await self.movie_info(mid) if with_info else {}
+            return Movie(mtitle, myear, mid, [], info, animated=True)
         cast = await self.movie_cast(mid, top)
         info, _ = await asyncio.gather(self.movie_info(mid) if with_info else asyncio.sleep(0, {}),
                                        asyncio.gather(*(self.fill(c) for c in cast)))
         return Movie(mtitle, myear, mid, cast, info)
+
+    async def is_animated(self, tmdb_id: int) -> bool:
+        try:
+            d = await self.tmdb(f"/movie/{tmdb_id}")
+        except Exception as e:  # noqa: BLE001
+            log.info("tmdb genres failed for %s: %s", tmdb_id, e)
+            return False
+        return any(g.get("id") == 16 for g in d.get("genres") or [])
 
     async def prefetch_info(self, title: str, year: int | None = None, guids: list[str] | None = None) -> dict:
         """Collect a marathon movie's fact sheet ahead of time so its post doesn't wait on (or miss) the

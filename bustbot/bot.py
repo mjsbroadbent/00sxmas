@@ -304,7 +304,7 @@ async def send_movie(dest: discord.abc.Messageable, movie: Movie,
     """A header line, then one post per cast member, so reactions (swaps, stamps) apply to one person."""
     head = f"{intro} **{movie.title}**" + (f" ({movie.year})" if movie.year else "")
     head += ("\nThe top-billed cast, in their prime and now:" if movie.cast
-             else "\nTMDB doesn't list a cast for this one, so no photos.")
+             else "" if movie.animated else "\nTMDB doesn't list a cast for this one, so no photos.")
     await dest.send(content=head, embed=movie_embed(movie) if movie.info else None)
     sent = []
     for c in movie.cast:
@@ -379,10 +379,11 @@ class BustBot(discord.Client):
         o = self.overrides.get(prog["title"].casefold())
         return [f"tmdb://{o}"] if o else prog["guids"]
 
-    async def _build(self, prog: dict, with_info: bool = False) -> Movie | None:
-        """with_info: the fact sheet, for marathon posts and "info" tags only."""
+    async def _build(self, prog: dict, with_info: bool = False, auto: bool = False) -> Movie | None:
+        """with_info: the fact sheet, for marathon posts and "info" tags only. auto: a marathon post, which
+        skips cast photos for animated films."""
         return await self.src.movie_with_photos(prog["title"], prog["year"], self._guids_for(prog), TOP_N,
-                                                with_info=with_info)
+                                                with_info=with_info, skip_animated=auto)
 
     async def _prefetch(self, progs: list[dict]):
         """Collect fact sheets (scores, credits, links) for every marathon movie in the guide, one at a time,
@@ -436,7 +437,7 @@ class BustBot(discord.Client):
                     # Warm the cache for the next movie so its post goes out right on time.
                     if 0 < until <= 600 and key not in self.warm:
                         self.warm.add(key)
-                        self.loop.create_task(self._build(prog, with_info=True))
+                        self.loop.create_task(self._build(prog, with_info=True, auto=True))
                     if not (ACTIVE_FROM <= now <= ACTIVE_UNTIL):
                         continue
                     if prog["start"] <= now < prog["stop"] and key not in self.posted:
@@ -445,7 +446,7 @@ class BustBot(discord.Client):
                         if (now - prog["start"]).total_seconds() > LATE_LIMIT_MIN * 60:
                             log.info("skipping %s, started too long ago", prog["title"])
                             continue
-                        movie = await self._build(prog, with_info=True)
+                        movie = await self._build(prog, with_info=True, auto=True)
                         if movie:
                             self._remember_all(await send_movie(channel, movie, "🎬 Now playing:"))
                         else:
