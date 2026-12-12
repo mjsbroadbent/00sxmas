@@ -2,8 +2,8 @@
 "6m0F7fsXjQvUbCZrPWcJNrjvIui": {
 "f": [
 0.5,
-0.8,
-1.4
+0.85,
+1.0
 ]
 },
 "aAoKKJH5wqyPbogT4FTgP0TQYy": {
@@ -72,11 +72,13 @@
 "y": 50
 },
 "2w09J0KUnVtJvqPYu8N63XjAyCR": {
+"src": "img/brazil.jpg",
 "f": [
-0.565,
-0.18,
+0.5,
+0.82,
 1.0
-]
+],
+"a": 1.5
 },
 "f7EsJ9YCIslx2pf4AGOGe8GfqgJ": {
 "ext": [
@@ -150,8 +152,8 @@
 "jKBjeXM7iBBV9UkUcOXx3m7FSHY": {
 "f": [
 0.5,
-0.74,
-1.6
+0.8,
+1.0
 ]
 },
 "ldxrT4FkyJWENpqy0ZucCu1HgAj": {
