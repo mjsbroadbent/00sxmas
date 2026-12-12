@@ -994,11 +994,11 @@ playout:
 - count: 1
   content: brazil
 - count: 1
+  content: lessthanzero
+- count: 1
   content: surething
 - count: 1
   content: betteroff
-- count: 1
-  content: lessthanzero
 - count: 1
   content: scrooged
 - pre_roll: false
