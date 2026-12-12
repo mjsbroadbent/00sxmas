@@ -53,7 +53,7 @@ STATE_FILE = Path(env("STATE_FILE", "/data/posted.json"))
 OVERRIDES_FILE = Path(env("OVERRIDES_FILE", "/app/overrides.json"))
 # Movie-start posts only happen inside this window, so rehearsals and test playouts stay quiet.
 # Tags work any time. Defaults cover the 2026 marathon (Vancouver time, UTC-7).
-ACTIVE_FROM = dt.datetime.fromisoformat(env("ACTIVE_FROM", "2026-12-13T00:30:00-07:00"))
+ACTIVE_FROM = dt.datetime.fromisoformat(env("ACTIVE_FROM", "2026-12-12T22:55:00-07:00"))
 ACTIVE_UNTIL = dt.datetime.fromisoformat(env("ACTIVE_UNTIL", "2026-12-21T02:00:00-07:00"))
 SKIP_TITLES = {t.strip().casefold() for t in (env("SKIP_TITLES", "") or "").split("|") if t.strip()}
 

@@ -105,7 +105,7 @@ The bot only remembers its last 400 posts, and forgets them on restart, so vote 
 | `TOP_N` | 6 | How many cast members to post |
 | `LATE_LIMIT_MINUTES` | 15 | If the bot restarts mid-movie, it only posts if the movie started less than this long ago |
 | `XMLTV_URL` | `http://localhost:8409/iptv/xmltv.xml` | ErsatzTV guide |
-| `ACTIVE_FROM` / `ACTIVE_UNTIL` | `2026-12-13T00:30:00-07:00` / `2026-12-21T02:00:00-07:00` | Movie-start posts only happen in this window: from the rerun marathon (Sun Dec 13, 12:30 AM) through the 00s marathon. Tags work any time. Set `ACTIVE_FROM` to an earlier time to test. |
+| `ACTIVE_FROM` / `ACTIVE_UNTIL` | `2026-12-12T22:55:00-07:00` / `2026-12-21T02:00:00-07:00` | Movie-start posts only happen in this window: from the final rerun pass (Sat Dec 12, 10:55 PM, Gremlins 11:05 PM) through the 00s marathon. Tags work any time. Set `ACTIVE_FROM` to an earlier time to test. |
 | `WIKIMEDIA_CONTACT` | blank | An email or web page added to the bot's User-Agent for Wikimedia. Their policy asks for one, and they throttle anonymous clients harder. Optional. |
 | `STAMP_VOTES` | 3 | Votes needed for a FRESH or BUSTED stamp (`BUSTED_VOTES` also works). |
 | `FRESH_EMOJI` / `BUSTED_EMOJI` | FRESH / BUSTED | Names of the custom emoji that count as votes. |
