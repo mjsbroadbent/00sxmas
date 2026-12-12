@@ -259,7 +259,7 @@ page = f'''{head}{style}</style>
 {header('The 90s Reruns', f'{n90} entries.')}
 {r90}
 {header('The 00s Marathon', 'This year. Pre-show Friday at 8:12 PM, first film at 9 PM.')}
-<li class="row k-ads">{rt(48)}<span class="t">Pre-show</span><span class="at">Fri Dec 18, 8:12 PM</span>{band(48)}</li>
+<li class="row k-ads">{rt(48)}<span class="t">00s Marathon Preshow</span><span class="at">Fri Dec 18, 8:12 PM</span>{band(48)}</li>
 {chr(10).join(mrows)}
     </ol>
   </section>
