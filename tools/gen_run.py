@@ -182,6 +182,10 @@ ol.run .row::after{content:"";position:absolute;top:0;left:calc(var(--cw) + var(
 ol.run .row::before{content:"";position:absolute;top:0;left:var(--cw);width:var(--rw);border-top:1px solid var(--line)}
 /* day strip: one segment per day down the far right; the label follows the middle of the part you can see */
 ol.run .days{position:absolute;top:0;right:0;bottom:0;width:var(--dw);pointer-events:none}
+ol.run .now{position:absolute;left:0;width:calc(var(--cw) + var(--rw) + var(--bw));height:0;border-top:2px solid #ff4d5e;z-index:3;pointer-events:none;box-shadow:0 0 8px rgba(255,77,94,.8)}
+ol.run .now span{position:absolute;left:0;top:-9px;width:var(--cw);text-align:center;font-size:.55rem;font-weight:800;letter-spacing:.06em;color:#fff;background:#ff4d5e;border-radius:3px;line-height:16px}
+ol.run .row.playing .t{color:#fff}
+ol.run .row.playing{background-color:rgba(255,77,94,.08)}
 ol.run .decs{position:absolute;top:0;left:0;bottom:0;width:var(--cw);pointer-events:none}
 ol.run .decs .dseg{border-top:2px solid var(--gold)}
 ol.run .decs .dseg:first-child{border-top:0}
@@ -218,11 +222,16 @@ st.build=function(){box.innerHTML='';const segs=st.segs=[];let cur=null,dec=null
 const d=key(li,dec);if(!d){cur=null;continue}if(!cur||cur.d!==d){cur={d:d,top:li.offsetTop,bot:0};segs.push(cur)}cur.bot=li.offsetTop+li.offsetHeight}
 for(const s of segs){const e=document.createElement('div');e.className='dseg';e.style.top=s.top+'px';e.style.height=(s.bot-s.top)+'px';const l=document.createElement('span');l.className='dl';e.appendChild(l);box.appendChild(e);s.l=l;
 for(const t of variants(s.d)){l.textContent=t;if(l.offsetHeight<=s.bot-s.top-12)break}}}}
+// "Now" marker: the schedule is fixed, so the page places it from the clock (no server call); refreshed every 30 s
+const now=document.createElement('div');now.className='now';now.innerHTML='<span>NOW</span>';now.hidden=true;ol.appendChild(now);
+function mark(){const rows=[...ol.querySelectorAll('li[data-t]')],t=Date.now();now.hidden=true;for(let i=0;i<rows.length;i++){const a=Date.parse(rows[i].dataset.t),b=rows[i+1]?Date.parse(rows[i+1].dataset.t):a+90*60000;
+if(t>=a&&t<b){now.style.top=(rows[i].offsetTop+rows[i].offsetHeight*(t-a)/(b-a))+'px';now.hidden=false;rows.forEach(r=>r.classList.toggle('playing',r===rows[i]));break}}}
+setInterval(mark,30000);
 strip('days',(li)=>li.dataset.day,d=>[d,d.replace('December','Dec'),d.replace(/^(\w{3})\w*/,'$1').replace('December','Dec'),d.replace(/^(\w{3})\w*, December/,'$1')]);
 strip('decs',(li,dec)=>li.classList.contains('row')?dec:null,d=>[d,d.replace(/^The /,''),d.replace(/^The (\S+).*/,'$1')]);
 function place(){const vt=-ol.getBoundingClientRect().top,vb=vt+innerHeight;for(const st of all)for(const s of st.segs){const a=Math.max(s.top,vt),b=Math.min(s.bot,vb),h=s.l.offsetHeight,H=s.bot-s.top;
 let c=(a<b?(a+b)/2:(s.top+s.bot)/2)-s.top-h/2;c=Math.max(6,Math.min(c,H-h-6));s.l.style.top=c+'px'}}
-function build(){for(const st of all)st.build();place()}
+function build(){for(const st of all)st.build();place();mark()}
 addEventListener('scroll',place,{passive:true});addEventListener('resize',build);addEventListener('load',build);document.fonts&&document.fonts.ready.then(build);build()})();
 '''
 snow = idx[idx.index('<script>'):]
@@ -271,7 +280,7 @@ def tod(m):
     d, day, h, mi, ap = mm.groups(); h = int(h) % 12 + (12 if ap == 'PM' else 0)
     _, key, icon, name = period(h)
     hh = int(mm.group(3))
-    return (f'<li class="row {cls} tod-{key}" data-day="{FULL[d]}, December {day}">{rest}<span class="at"><span class="ic" title="{name}">{icon}</span>'
+    return (f'<li class="row {cls} tod-{key}" data-day="{FULL[d]}, December {day}" data-t="2026-12-{int(day):02d}T{h:02d}:{mi}:00-07:00">{rest}<span class="at"><span class="ic" title="{name}">{icon}</span>'
                   f'{hh}:{mi} {ap}</span>{bd}</li>')
 page = re.sub(r'<li class="row ?([^"]*)">(.*?)<span class="at">([^<]*)</span>(<span class="band[^>]*></span>)</li>', tod, page)
 legend = ''.join(f'<span class="lg tod-{k}"><span class="ic">{i}</span>{n}</span>' for _, k, i, n in PERIODS)
