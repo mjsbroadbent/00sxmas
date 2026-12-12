@@ -20,7 +20,7 @@ def logo_band(key, mins):
     if not lp or not mins or mins > LOGO_MAX:   # any short row with a logo (ads and promos have none)
         return None
     cls = 'band logo' + (' dark' if lp[1] < 0.35 else '')   # dark logos get a light card behind them
-    return f'<span class="{cls}" style="--m:{mins:g};background-image:url(\'https://image.tmdb.org/t/p/w300{lp[0]}\')"></span>'
+    return f'<span class="{cls}" style="--m:{mins:g};background-image:url(\'{lp[0] if lp[0].startswith('img/') else 'https://image.tmdb.org/t/p/w300' + lp[0]}\')"></span>'
 
 def band(mins=None, img=None):
     # poster band on the right: 96 px wide, 1.5 px per minute (the average film = the main page's 144 px poster);
