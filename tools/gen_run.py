@@ -97,7 +97,8 @@ def decade(dec):
     return '\n'.join(out), n, mins
 
 def header(text, sub):
-    return f'<li class="row decade"><span class="t">{text}<span class="m">{sub}</span></span></li>'
+    # no header row: an invisible marker starts the decade strip on the far left, so every strip runs unbroken
+    return f'<li class="decmark" data-dec="{text}" hidden></li>'
 
 # 00s marathon rows from the main page lineup
 lu = idx[idx.index('<section id="lineup">'):]
@@ -175,12 +176,16 @@ ol.run .day .t{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;co
 .legend .lg{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#fff;background:var(--tod);border-radius:999px;padding:4px 12px 4px 9px}
 /* poster band: one continuous strip down the left edge, height follows running time.
    The Christmas pattern is painted once on the list itself, so filler sections next to each other join up seamlessly. */
-ol.run{--dw:24px;--rw:22px;--bw:96px;--pm:1.503px;position:relative;background:linear-gradient(#0a1526,#0a1526) 100% 0/var(--dw) 100% no-repeat,repeating-linear-gradient(135deg,#b3172f 0 9px,#f3ede2 9px 13px,#1f7a4c 13px 22px,#f3ede2 22px 26px) var(--rw) 0/var(--bw) 100% no-repeat,var(--card)}
-ol.run .row{grid-template-columns:var(--rw) var(--bw) 1fr auto;padding:0 calc(16px + var(--dw)) 0 0;column-gap:0;border-top:0;position:relative}
-ol.run .row::after{content:"";position:absolute;top:0;left:calc(var(--rw) + var(--bw));right:var(--dw);border-top:1px solid var(--line)}
-ol.run .row::before{content:"";position:absolute;top:0;left:0;width:var(--rw);border-top:1px solid var(--line)}
+ol.run{--cw:24px;--dw:24px;--rw:22px;--bw:96px;--pm:1.503px;position:relative;background:linear-gradient(#0a1526,#0a1526) 100% 0/var(--dw) 100% no-repeat,linear-gradient(90deg,#3a1420,#14301f) 0 0/var(--cw) 100% no-repeat,repeating-linear-gradient(135deg,#b3172f 0 9px,#f3ede2 9px 13px,#1f7a4c 13px 22px,#f3ede2 22px 26px) calc(var(--cw) + var(--rw)) 0/var(--bw) 100% no-repeat,var(--card)}
+ol.run .row{grid-template-columns:var(--rw) var(--bw) 1fr auto;padding:0 calc(16px + var(--dw)) 0 var(--cw);column-gap:0;border-top:0;position:relative}
+ol.run .row::after{content:"";position:absolute;top:0;left:calc(var(--cw) + var(--rw) + var(--bw));right:var(--dw);border-top:1px solid var(--line)}
+ol.run .row::before{content:"";position:absolute;top:0;left:var(--cw);width:var(--rw);border-top:1px solid var(--line)}
 /* day strip: one segment per day down the far right; the label follows the middle of the part you can see */
 ol.run .days{position:absolute;top:0;right:0;bottom:0;width:var(--dw);pointer-events:none}
+ol.run .decs{position:absolute;top:0;left:0;bottom:0;width:var(--cw);pointer-events:none}
+ol.run .decs .dseg{border-top:2px solid var(--gold)}
+ol.run .decs .dseg:first-child{border-top:0}
+ol.run .decs .dl{color:var(--gold);font-size:.7rem}
 ol.run .dseg{position:absolute;left:0;width:100%;overflow:hidden;border-top:1px solid rgba(255,255,255,.22)}
 ol.run .dl{position:absolute;left:0;width:100%;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--snow);white-space:nowrap;line-height:1}
 ol.run .row:first-child::after,ol.run .row:first-child::before,ol.run .day::before,ol.run .decade::before{display:none}
@@ -190,7 +195,7 @@ ol.run .row>.t{margin-left:14px;margin-right:12px}
 ol.run .y{font-weight:400;font-size:.82rem;color:var(--muted);margin-left:8px}
 ol.run .row>.t{padding:9px 0}
 ol.run .gap{grid-template-columns:var(--rw) var(--bw) 1fr auto}
-ol.run .gap{background:linear-gradient(rgba(255,255,255,.03),rgba(255,255,255,.03)) calc(var(--rw) + var(--bw)) 0/calc(100% - var(--dw) - var(--rw) - var(--bw)) 100% no-repeat}
+ol.run .gap{background:linear-gradient(rgba(255,255,255,.03),rgba(255,255,255,.03)) calc(var(--cw) + var(--rw) + var(--bw)) 0/calc(100% - var(--cw) - var(--dw) - var(--rw) - var(--bw)) 100% no-repeat}
 ol.run .day{grid-template-columns:1fr;padding:0 16px;background:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06)),#0f1d31;border-top:1px solid rgba(255,255,255,.18)}
 ol.run .day::after{display:none}
 ol.run .gap>.t{padding:7px 0}
@@ -203,18 +208,21 @@ ol.run .band{align-self:stretch;width:var(--bw);min-height:calc(var(--m,0) * var
 ol.run .band.pat{background:none}
 ol.run .band.logo{background:#10233b center/contain no-repeat content-box padding-box;padding:5px 8px;box-sizing:border-box}
 ol.run .band.logo.dark{background-color:#efe7d6}
-@media (max-width:640px){ol.run{--dw:20px;--rw:18px;--bw:78px;--pm:1.221px}ol.run .row{padding:0 calc(10px + var(--dw)) 0 0}ol.run .row>.t{margin-left:10px;margin-right:8px}ol.run .decade,ol.run .day{padding:0 10px}}
+@media (max-width:640px){ol.run{--cw:20px;--dw:20px;--rw:18px;--bw:78px;--pm:1.221px}ol.run .row{padding:0 calc(10px + var(--dw)) 0 var(--cw)}ol.run .row>.t{margin-left:10px;margin-right:8px}ol.run .decade,ol.run .day{padding:0 10px}}
 '''
 DAYJS = r'''
-// Day strip: group rows by data-day, keep each label centred in the visible part of its day
-(function(){const ol=document.querySelector('ol.run');if(!ol)return;const box=document.createElement('div');box.className='days';ol.appendChild(box);let segs=[];
-function build(){box.innerHTML='';segs=[];let cur=null;for(const li of ol.children){if(li===box)continue;const d=li.dataset.day;if(!d){cur=null;continue}
-if(!cur||cur.d!==d){cur={d:d,top:li.offsetTop,bot:0};segs.push(cur)}cur.bot=li.offsetTop+li.offsetHeight}
+// Side strips: days on the right, decades on the left. Each label stays centred in the visible part of its section
+(function(){const ol=document.querySelector('ol.run');if(!ol)return;const all=[];
+function strip(cls,key,variants){const box=document.createElement('div');box.className=cls;ol.appendChild(box);const st={box:box,segs:[]};all.push(st);
+st.build=function(){box.innerHTML='';const segs=st.segs=[];let cur=null,dec=null;for(const li of ol.children){if(li.tagName!=='LI')continue;if(li.dataset.dec){dec=li.dataset.dec;continue}
+const d=key(li,dec);if(!d){cur=null;continue}if(!cur||cur.d!==d){cur={d:d,top:li.offsetTop,bot:0};segs.push(cur)}cur.bot=li.offsetTop+li.offsetHeight}
 for(const s of segs){const e=document.createElement('div');e.className='dseg';e.style.top=s.top+'px';e.style.height=(s.bot-s.top)+'px';const l=document.createElement('span');l.className='dl';e.appendChild(l);box.appendChild(e);s.l=l;
-const v=[s.d,s.d.replace('December','Dec'),s.d.replace(/^(\w{3})\w*/,'$1').replace('December','Dec'),s.d.replace(/^(\w{3})\w*, December/,'$1')];
-for(const t of v){l.textContent=t;if(l.offsetHeight<=s.bot-s.top-12)break}}place()}
-function place(){const vt=-ol.getBoundingClientRect().top,vb=vt+innerHeight;for(const s of segs){const a=Math.max(s.top,vt),b=Math.min(s.bot,vb),h=s.l.offsetHeight,H=s.bot-s.top;
+for(const t of variants(s.d)){l.textContent=t;if(l.offsetHeight<=s.bot-s.top-12)break}}}}
+strip('days',(li)=>li.dataset.day,d=>[d,d.replace('December','Dec'),d.replace(/^(\w{3})\w*/,'$1').replace('December','Dec'),d.replace(/^(\w{3})\w*, December/,'$1')]);
+strip('decs',(li,dec)=>li.classList.contains('row')?dec:null,d=>[d,d.replace(/^The /,''),d.replace(/^The (\S+).*/,'$1')]);
+function place(){const vt=-ol.getBoundingClientRect().top,vb=vt+innerHeight;for(const st of all)for(const s of st.segs){const a=Math.max(s.top,vt),b=Math.min(s.bot,vb),h=s.l.offsetHeight,H=s.bot-s.top;
 let c=(a<b?(a+b)/2:(s.top+s.bot)/2)-s.top-h/2;c=Math.max(6,Math.min(c,H-h-6));s.l.style.top=c+'px'}}
+function build(){for(const st of all)st.build();place()}
 addEventListener('scroll',place,{passive:true});addEventListener('resize',build);addEventListener('load',build);document.fonts&&document.fonts.ready.then(build);build()})();
 '''
 snow = idx[idx.index('<script>'):]
