@@ -183,7 +183,7 @@ ol.run .row::before{content:"";position:absolute;top:0;left:var(--cw);width:var(
 /* day strip: one segment per day down the far right; the label follows the middle of the part you can see */
 ol.run .days{position:absolute;top:0;right:0;bottom:0;width:var(--dw);pointer-events:none}
 ol.run .row.playing .t{color:#fff}
-ol.run .row.playing{background-color:rgba(255,77,94,.08)}
+ol.run .row.playing{background:linear-gradient(rgba(255,77,94,.1),rgba(255,77,94,.1)) calc(var(--cw) + var(--rw) + var(--bw)) 0/calc(100% - var(--cw) - var(--rw) - var(--bw) - var(--dw)) 100% no-repeat}
 ol.run .decs{position:absolute;top:0;left:0;bottom:0;width:var(--cw);pointer-events:none}
 ol.run .decs .dseg{border-top:2px solid var(--gold)}
 ol.run .decs .dseg:first-child{border-top:0}
