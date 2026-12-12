@@ -175,10 +175,14 @@ ol.run .day .t{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;co
 .legend .lg{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#fff;background:var(--tod);border-radius:999px;padding:4px 12px 4px 9px}
 /* poster band: one continuous strip down the left edge, height follows running time.
    The Christmas pattern is painted once on the list itself, so filler sections next to each other join up seamlessly. */
-ol.run{--rw:22px;--bw:96px;--pm:1.503px;background:repeating-linear-gradient(135deg,#b3172f 0 9px,#f3ede2 9px 13px,#1f7a4c 13px 22px,#f3ede2 22px 26px) var(--rw) 0/var(--bw) 100% no-repeat,var(--card)}
-ol.run .row{grid-template-columns:var(--rw) var(--bw) 1fr auto;padding:0 16px 0 0;column-gap:0;border-top:0;position:relative}
-ol.run .row::after{content:"";position:absolute;top:0;left:calc(var(--rw) + var(--bw));right:0;border-top:1px solid var(--line)}
-ol.run .row::before{content:"";position:absolute;top:0;left:0;width:var(--rw);border-top:1px solid var(--line)}
+ol.run{--dw:24px;--rw:22px;--bw:96px;--pm:1.503px;position:relative;background:linear-gradient(#0a1526,#0a1526) 0 0/var(--dw) 100% no-repeat,repeating-linear-gradient(135deg,#b3172f 0 9px,#f3ede2 9px 13px,#1f7a4c 13px 22px,#f3ede2 22px 26px) calc(var(--dw) + var(--rw)) 0/var(--bw) 100% no-repeat,var(--card)}
+ol.run .row{grid-template-columns:var(--rw) var(--bw) 1fr auto;padding:0 16px 0 var(--dw);column-gap:0;border-top:0;position:relative}
+ol.run .row::after{content:"";position:absolute;top:0;left:calc(var(--dw) + var(--rw) + var(--bw));right:0;border-top:1px solid var(--line)}
+ol.run .row::before{content:"";position:absolute;top:0;left:var(--dw);width:var(--rw);border-top:1px solid var(--line)}
+/* day strip: one segment per day down the far left; the label follows the middle of the part you can see */
+ol.run .days{position:absolute;top:0;left:0;bottom:0;width:var(--dw);pointer-events:none}
+ol.run .dseg{position:absolute;left:0;width:100%;overflow:hidden;border-top:1px solid rgba(255,255,255,.22)}
+ol.run .dl{position:absolute;left:0;width:100%;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--snow);white-space:nowrap;line-height:1}
 ol.run .row:first-child::after,ol.run .row:first-child::before,ol.run .day::before,ol.run .decade::before{display:none}
 ol.run .row>.rt{order:-2;align-self:stretch;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:.66rem;line-height:1;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums;background:rgba(0,0,0,.18)}
 ol.run .row>.band{order:-1}
@@ -186,7 +190,7 @@ ol.run .row>.t{margin-left:14px;margin-right:12px}
 ol.run .y{font-weight:400;font-size:.82rem;color:var(--muted);margin-left:8px}
 ol.run .row>.t{padding:9px 0}
 ol.run .gap{grid-template-columns:var(--rw) var(--bw) 1fr auto}
-ol.run .gap{background:linear-gradient(rgba(255,255,255,.03),rgba(255,255,255,.03)) right/calc(100% - var(--rw) - var(--bw)) 100% no-repeat}
+ol.run .gap{background:linear-gradient(rgba(255,255,255,.03),rgba(255,255,255,.03)) right/calc(100% - var(--dw) - var(--rw) - var(--bw)) 100% no-repeat}
 ol.run .day{grid-template-columns:1fr;padding:0 16px;background:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06)),#0f1d31;border-top:1px solid rgba(255,255,255,.18)}
 ol.run .day::after{display:none}
 ol.run .gap>.t{padding:7px 0}
@@ -199,10 +203,20 @@ ol.run .band{align-self:stretch;width:var(--bw);min-height:calc(var(--m,0) * var
 ol.run .band.pat{background:none}
 ol.run .band.logo{background:#10233b center/contain no-repeat content-box padding-box;padding:5px 8px;box-sizing:border-box}
 ol.run .band.logo.dark{background-color:#efe7d6}
-@media (max-width:640px){ol.run{--rw:18px;--bw:78px;--pm:1.221px}ol.run .row{padding:0 10px 0 0}ol.run .row>.t{margin-left:10px;margin-right:8px}ol.run .decade,ol.run .day{padding:0 10px}}
+@media (max-width:640px){ol.run{--dw:20px;--rw:18px;--bw:78px;--pm:1.221px}ol.run .row{padding:0 10px 0 var(--dw)}ol.run .row>.t{margin-left:10px;margin-right:8px}ol.run .decade,ol.run .day{padding:0 10px}}
+'''
+DAYJS = r'''
+// Day strip: group rows by data-day, keep each label centred in the visible part of its day
+(function(){const ol=document.querySelector('ol.run');if(!ol)return;const box=document.createElement('div');box.className='days';ol.appendChild(box);let segs=[];
+function build(){box.innerHTML='';segs=[];let cur=null;for(const li of ol.children){if(li===box)continue;const d=li.dataset.day;if(!d){cur=null;continue}
+if(!cur||cur.d!==d){cur={d:d,top:li.offsetTop,bot:0};segs.push(cur)}cur.bot=li.offsetTop+li.offsetHeight}
+for(const s of segs){const e=document.createElement('div');e.className='dseg';e.style.top=s.top+'px';e.style.height=(s.bot-s.top)+'px';const l=document.createElement('span');l.className='dl';l.textContent=s.d;e.appendChild(l);box.appendChild(e);s.l=l}place()}
+function place(){const vt=-ol.getBoundingClientRect().top,vb=vt+innerHeight;for(const s of segs){const a=Math.max(s.top,vt),b=Math.min(s.bot,vb),h=s.l.offsetHeight,H=s.bot-s.top;
+let c=(a<b?(a+b)/2:(s.top+s.bot)/2)-s.top-h/2;c=Math.max(6,Math.min(c,H-h-6));s.l.style.top=c+'px'}}
+addEventListener('scroll',place,{passive:true});addEventListener('resize',build);addEventListener('load',build);document.fonts&&document.fonts.ready.then(build);build()})();
 '''
 snow = idx[idx.index('<script>'):]
-snow = snow[:snow.index('// Light string')] + '</script>\n</body>\n</html>\n'
+snow = snow[:snow.index('// Light string')] + DAYJS + '</script>\n</body>\n</html>\n'
 
 page = f'''{head}{style}</style>
 </head>
@@ -246,12 +260,8 @@ def tod(m):
     if not mm: return li
     d, day, h, mi, ap = mm.groups(); h = int(h) % 12 + (12 if ap == 'PM' else 0)
     _, key, icon, name = period(h)
-    out = ''
-    if day != last_day[0]:
-        last_day[0] = day
-        out = f'<li class="row day"><span class="t">{FULL[d]}, December {day}</span></li>\n'
     hh = int(mm.group(3))
-    return out + (f'<li class="row {cls} tod-{key}">{rest}<span class="at"><span class="ic" title="{name}">{icon}</span>'
+    return (f'<li class="row {cls} tod-{key}" data-day="{FULL[d]}, December {day}">{rest}<span class="at"><span class="ic" title="{name}">{icon}</span>'
                   f'{hh}:{mi} {ap}</span>{bd}</li>')
 page = re.sub(r'<li class="row ?([^"]*)">(.*?)<span class="at">([^<]*)</span>(<span class="band[^>]*></span>)</li>', tod, page)
 legend = ''.join(f'<span class="lg tod-{k}"><span class="ic">{i}</span>{n}</span>' for _, k, i, n in PERIODS)
