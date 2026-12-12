@@ -1138,9 +1138,6 @@ playout:
   content: brigade
 - pre_roll: false
 - count: 1
-  content: rerun09
-  custom_title: We Wish You a Turtle Christmas
-- count: 1
   content: goof
 - count: 1
   content: rerun12
@@ -1170,6 +1167,9 @@ playout:
 - count: 1
   content: muscles
 - pre_roll: false
+- count: 1
+  content: rerun09
+  custom_title: We Wish You a Turtle Christmas
 - count: 1
   content: roseanne
   custom_title: Roseanne – White Trash Christmas
