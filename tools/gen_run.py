@@ -36,6 +36,10 @@ def band(mins=None, img=None):
                 st.append(f"background:url('{img}') 50% {cr['y']}%/100% auto no-repeat,{t} top/100% 50% no-repeat,{b}")
             else:
                 st.append(f"background:url('{img}') 50% {cr['y']}%/100% auto no-repeat,linear-gradient({t} 0 50%,{b} 50% 100%)")
+        elif 'box' in cr:   # short row: fit a horizontal slice (y0..y1 of the poster, e.g. its title) to the band height, sides filled with the poster's edge colour
+            y0, y1, fill = cr['box']
+            k = y1 - y0
+            st.append(f"background:url('{img}') 50% {100 * y0 / (1 - k):.1f}%/auto {100 / k:.1f}% no-repeat,{fill}")
         elif 'f' in cr:   # focus point (fraction of poster width/height) + zoom (poster width / band width), clamped to the poster's edges
             fx, fy, z = cr['f']
             a = cr.get('a', 1.5)
