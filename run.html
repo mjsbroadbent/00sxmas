@@ -409,7 +409,9 @@ ol.run .band.logo.dark{background-color:#efe7d6}
 (function(){const ol=document.querySelector('ol.run');if(!ol)return;const box=document.createElement('div');box.className='days';ol.appendChild(box);let segs=[];
 function build(){box.innerHTML='';segs=[];let cur=null;for(const li of ol.children){if(li===box)continue;const d=li.dataset.day;if(!d){cur=null;continue}
 if(!cur||cur.d!==d){cur={d:d,top:li.offsetTop,bot:0};segs.push(cur)}cur.bot=li.offsetTop+li.offsetHeight}
-for(const s of segs){const e=document.createElement('div');e.className='dseg';e.style.top=s.top+'px';e.style.height=(s.bot-s.top)+'px';const l=document.createElement('span');l.className='dl';l.textContent=s.d;e.appendChild(l);box.appendChild(e);s.l=l}place()}
+for(const s of segs){const e=document.createElement('div');e.className='dseg';e.style.top=s.top+'px';e.style.height=(s.bot-s.top)+'px';const l=document.createElement('span');l.className='dl';e.appendChild(l);box.appendChild(e);s.l=l;
+const v=[s.d,s.d.replace('December','Dec'),s.d.replace(/^(\w{3})\w*/,'$1').replace('December','Dec'),s.d.replace(/^(\w{3})\w*, December/,'$1')];
+for(const t of v){l.textContent=t;if(l.offsetHeight<=s.bot-s.top-12)break}}place()}
 function place(){const vt=-ol.getBoundingClientRect().top,vb=vt+innerHeight;for(const s of segs){const a=Math.max(s.top,vt),b=Math.min(s.bot,vb),h=s.l.offsetHeight,H=s.bot-s.top;
 let c=(a<b?(a+b)/2:(s.top+s.bot)/2)-s.top-h/2;c=Math.max(6,Math.min(c,H-h-6));s.l.style.top=c+'px'}}
 addEventListener('scroll',place,{passive:true});addEventListener('resize',build);addEventListener('load',build);document.fonts&&document.fonts.ready.then(build);build()})();
