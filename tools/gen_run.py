@@ -147,6 +147,13 @@ r90, n90, m90 = decade('90s')
 head = idx[:idx.index('<style>')]
 head = re.sub(r'<title>.*?</title>', '<title>The Full Run · The 00s Christmas Marathon</title>', head)
 head = re.sub(r'(<meta name="description" content=")[^"]*', r'\1Everything on the channel: the 80s and 90s Christmas marathon reruns, then the 00s marathon.', head)
+# its own share card (run-og.jpg, 1200x630: lights, title, 80s/90s/00s poster columns)
+RUN_DESC = 'The 80s and 90s Christmas marathons, then the 00s. Every minute on channel 1, start to finish.'
+head = head.replace('https://mjsbroadbent.github.io/00sxmas/og.jpg', 'https://mjsbroadbent.github.io/00sxmas/run-og.jpg')
+head = head.replace('content="https://mjsbroadbent.github.io/00sxmas/"', 'content="https://mjsbroadbent.github.io/00sxmas/run.html"')
+head = re.sub(r'(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*', r'\1The Full Run · The 00s Christmas Marathon', head)
+head = re.sub(r'(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*', r'\1' + RUN_DESC, head)
+head = re.sub(r'(<meta property="og:image:alt" content=")[^"]*', r'\1The Full Run: a string of Christmas lights over the title and three columns of posters for the 80s, 90s and 00s, including Gremlins, Batman Returns and Bad Santa.', head)
 style = idx[idx.index('<style>'):idx.index('</style>')] + '''
 .back{display:inline-block;margin-top:18px;color:var(--ice);text-decoration:none;font-weight:600}
 .back:hover{color:var(--gold)}
