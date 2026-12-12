@@ -133,13 +133,16 @@ ol.run .tag{display:none}
 .tod-afternoon{--tod:#c99a00}
 .tod-evening{--tod:#7b3fc4}
 .tod-night{--tod:#1d3a94}
-ol.run .at{display:inline-flex;align-items:center;gap:8px;justify-content:flex-start;width:108px;box-sizing:border-box;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;background:var(--tod,transparent);border-radius:999px;padding:4px 12px 4px 9px}
+ol.run .at{display:inline-flex;align-items:center;gap:8px;justify-content:flex-start;width:108px;box-sizing:border-box;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;background:none;padding:4px 0}
 .ic{display:inline-flex}
 .ic svg{width:16px;height:16px;display:block}
 ol.run .day{grid-template-columns:1fr;padding:8px 16px;background:rgba(255,255,255,.06);border-top:1px solid rgba(255,255,255,.18)}
 ol.run .day .t{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--snow);font-weight:700}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
-.legend .lg{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#fff;background:var(--tod);border-radius:999px;padding:4px 12px 4px 9px}
+.legend .lg{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;font-weight:600;color:#fff;padding:4px 6px}
+/* time-of-day bar: a thin strip just inside the day strip, a continuous gradient following the clock (night blue, sunrise orange, day gold, dusk purple) */
+ol.run .todbar{position:absolute;top:0;bottom:0;right:var(--dw);width:6px;pointer-events:none}
+ol.run .todbar div{position:absolute;left:0;width:100%}
 /* poster band: one continuous strip down the left edge, height follows running time.
    The Christmas pattern is painted once on the list itself, so filler sections next to each other join up seamlessly. */
 ol.run{--cw:24px;--dw:24px;--rw:22px;--bw:96px;--pm:1.503px;position:relative;background:linear-gradient(#0a1526,#0a1526) 100% 0/var(--dw) 100% no-repeat,linear-gradient(90deg,#3a1420,#14301f) 0 0/var(--cw) 100% no-repeat,repeating-linear-gradient(135deg,#b3172f 0 9px,#f3ede2 9px 13px,#1f7a4c 13px 22px,#f3ede2 22px 26px) calc(var(--cw) + var(--rw)) 0/var(--bw) 100% no-repeat,var(--card)}
@@ -428,11 +431,19 @@ function mark(){const rows=[...ol.querySelectorAll('li[data-t]')],t=Date.now();p
 if(t>=a&&t<b){const f=(t-a)/(b-a),y=rows[i].offsetTop+rows[i].offsetHeight*f;prog.style.top=rows[0].offsetTop+'px';prog.style.height=(y-rows[0].offsetTop)+'px';prog.hidden=false;
 rows.forEach((r,j)=>{r.classList.toggle('playing',j===i);const rt=r.querySelector('.rt');if(rt)rt.classList.toggle('dk',j<i||(j===i&&f>=.5))});break}}}
 setInterval(mark,30000);
+// time-of-day bar: colour for each minute of the day, interpolated between these stops (hour, colour)
+const STOPS=[[0,[22,40,110]],[4.5,[29,58,148]],[6.5,[224,98,13]],[9,[240,180,41]],[13,[247,214,110]],[16.5,[232,140,45]],[18.5,[123,63,196]],[21,[45,50,145]],[24,[22,40,110]]];
+function col(h){h=((h%24)+24)%24;for(let i=1;i<STOPS.length;i++)if(h<=STOPS[i][0]){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i],f=(h-a)/(b-a);return'rgb('+ca.map((v,k)=>Math.round(v+(cb[k]-v)*f)).join(',')+')'}return'rgb(22,40,110)'}
+const tb=document.createElement('div');tb.className='todbar';ol.appendChild(tb);
+function hourOf(ms){const d=new Date(ms+(new Date(ms).getTimezoneOffset()-420)*60000);return d.getHours()+d.getMinutes()/60}   // Pacific (UTC-7) wall clock
+function buildTod(){tb.innerHTML='';const rows=[...ol.querySelectorAll('li[data-t]')];rows.forEach((r,i)=>{const a=Date.parse(r.dataset.t),b=rows[i+1]?Date.parse(rows[i+1].dataset.t):a+60*60000;
+const n=Math.max(2,Math.ceil((b-a)/1800000)+1),st=[];for(let k=0;k<n;k++){const t=a+(b-a)*k/(n-1);st.push(col(hourOf(t))+' '+(100*k/(n-1)).toFixed(1)+'%')}
+const e=document.createElement('div');e.style.top=r.offsetTop+'px';e.style.height=r.offsetHeight+'px';e.style.background='linear-gradient('+st.join(',')+')';tb.appendChild(e)})}
 strip('days',(li)=>li.dataset.day,d=>[d,d.replace('December','Dec'),d.replace(/^(\w{3})\w*/,'$1').replace('December','Dec'),d.replace(/^(\w{3})\w*, December/,'$1')]);
 strip('decs',(li,dec)=>li.classList.contains('row')?dec:null,d=>[d,d.replace(/^The /,''),d.replace(/^The (\S+).*/,'$1')]);
 function place(){const vt=-ol.getBoundingClientRect().top,vb=vt+innerHeight;for(const st of all)for(const s of st.segs){const a=Math.max(s.top,vt),b=Math.min(s.bot,vb),h=s.l.offsetHeight,H=s.bot-s.top;
 let c=(a<b?(a+b)/2:(s.top+s.bot)/2)-s.top-h/2;c=Math.max(6,Math.min(c,H-h-6));s.l.style.top=c+'px'}}
-function build(){for(const st of all)st.build();place();mark()}
+function build(){for(const st of all)st.build();buildTod();place();mark()}
 addEventListener('scroll',place,{passive:true});addEventListener('resize',build);addEventListener('load',build);document.fonts&&document.fonts.ready.then(build);build()})();
 </script>
 </body>
