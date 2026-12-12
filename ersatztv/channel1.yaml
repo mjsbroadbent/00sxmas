@@ -1164,12 +1164,15 @@ playout:
   sequence: feature_bumper90
 - count: 1
   content: batmanreturns
-- count: 1
-  content: muscles
 - pre_roll: false
 - count: 1
   content: rerun09
   custom_title: We Wish You a Turtle Christmas
+- pre_roll: true
+  sequence: feature_bumper90
+- count: 1
+  content: muscles
+- pre_roll: false
 - count: 1
   content: roseanne
   custom_title: Roseanne – White Trash Christmas
