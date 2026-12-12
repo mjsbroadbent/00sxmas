@@ -149,7 +149,7 @@ head = re.sub(r'<title>.*?</title>', '<title>The Full Run · The 00s Christmas M
 head = re.sub(r'(<meta name="description" content=")[^"]*', r'\1Everything on the channel: the 80s and 90s Christmas marathon reruns, then the 00s marathon.', head)
 # its own share card (run-og.jpg, 1200x630: lights, title, 80s/90s/00s poster columns)
 RUN_DESC = 'The 80s and 90s Christmas marathons, then the 00s. Every minute on channel 1, start to finish.'
-head = head.replace('https://mjsbroadbent.github.io/00sxmas/og.jpg', 'https://mjsbroadbent.github.io/00sxmas/run-og.jpg')
+head = head.replace('https://mjsbroadbent.github.io/00sxmas/og.jpg?v=2', 'https://mjsbroadbent.github.io/00sxmas/run-og.jpg?v=2')
 head = head.replace('content="https://mjsbroadbent.github.io/00sxmas/"', 'content="https://mjsbroadbent.github.io/00sxmas/run.html"')
 head = re.sub(r'(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*', r'\1The Full Run · The 00s Christmas Marathon', head)
 head = re.sub(r'(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*', r'\1' + RUN_DESC, head)
