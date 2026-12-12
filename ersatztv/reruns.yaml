@@ -890,7 +890,7 @@ playout:
 - count: 1
   content: batmanreturns
 - count: 1
-  content: longkiss
+  content: muscles
 - pre_roll: false
 - count: 1
   content: roseanne
@@ -910,7 +910,7 @@ playout:
 - pre_roll: true
   sequence: feature_bumper90
 - count: 1
-  content: muscles
+  content: longkiss
 - count: 1
   content: skipatrol
 - pre_roll: false
