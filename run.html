@@ -160,6 +160,8 @@ ol.run .dseg{position:absolute;left:0;width:100%;overflow:hidden;border-top:1px 
 ol.run .dl{position:absolute;left:0;width:100%;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--snow);white-space:nowrap;line-height:1}
 ol.run .row:first-child::after,ol.run .row:first-child::before,ol.run .day::before,ol.run .decade::before{display:none}
 ol.run .row>.rt{order:-2;align-self:stretch;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:.66rem;line-height:1;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums;background:rgba(0,0,0,.18)}
+ol.run .row>.rt{background:repeating-linear-gradient(45deg,#b98088 0 5px,#e6dccf 5px 9px) bottom/100% var(--fill,0%) no-repeat,rgba(0,0,0,.18)}
+ol.run .row>.rt.dk{color:#3a2328;font-weight:700}
 ol.run .row>.band{order:-1}
 ol.run .row>.t{margin-left:14px;margin-right:12px}
 ol.run .y{font-weight:400;font-size:.82rem;color:var(--muted);margin-left:8px}
@@ -423,7 +425,8 @@ for(const t of variants(s.d)){l.textContent=t;if(l.offsetHeight<=s.bot-s.top-12)
 // "Now" marker: the schedule is fixed, so the page places it from the clock (no server call); refreshed every 30 s
 const now=document.createElement('div');now.className='now';now.innerHTML='<span>NOW</span>';now.hidden=true;ol.appendChild(now);
 function mark(){const rows=[...ol.querySelectorAll('li[data-t]')],t=Date.now();now.hidden=true;for(let i=0;i<rows.length;i++){const a=Date.parse(rows[i].dataset.t),b=rows[i+1]?Date.parse(rows[i+1].dataset.t):a+90*60000;
-if(t>=a&&t<b){now.style.top=(rows[i].offsetTop+rows[i].offsetHeight*(t-a)/(b-a))+'px';now.hidden=false;rows.forEach(r=>r.classList.toggle('playing',r===rows[i]));break}}}
+if(t>=a&&t<b){const f=(t-a)/(b-a);now.style.top=(rows[i].offsetTop+rows[i].offsetHeight*f)+'px';now.hidden=false;
+rows.forEach((r,j)=>{r.classList.toggle('playing',j===i);r.classList.toggle('aired',j<i);const rt=r.querySelector('.rt');if(rt){rt.style.setProperty('--fill',j<i?'100%':j===i?(f*100).toFixed(1)+'%':'0%');rt.classList.toggle('dk',j<i||(j===i&&f>=.5))}});break}}}
 setInterval(mark,30000);
 strip('days',(li)=>li.dataset.day,d=>[d,d.replace('December','Dec'),d.replace(/^(\w{3})\w*/,'$1').replace('December','Dec'),d.replace(/^(\w{3})\w*, December/,'$1')]);
 strip('decs',(li,dec)=>li.classList.contains('row')?dec:null,d=>[d,d.replace(/^The /,''),d.replace(/^The (\S+).*/,'$1')]);
