@@ -108,7 +108,7 @@ def _similarity(a, b) -> float:
         return float(_cv["rec"].match(a, b, cv2.FaceRecognizerSF_FR_COSINE))
 
 
-def pick_face(jpg: bytes, ref) -> tuple[Face | None, str]:
+def pick_face(jpg: bytes, ref, strict: bool = False) -> tuple[Face | None, str]:
     """Choose the person's face in a photo. With a reference feature (from their headshot), take the
     face that matches it best and reject photos where nobody matches; without one, take the largest
     face. Returns (face or None, reason)."""
@@ -124,7 +124,7 @@ def pick_face(jpg: bytes, ref) -> tuple[Face | None, str]:
         return (big[0], "largest") if big[0][2] >= 0.07 else (None, "face too small")
     scored = sorted(((_similarity(ref, f[1]), f[0]) for f in faces), reverse=True)
     best, face = scored[0]
-    need = SAME_PERSON_SOLO if len(faces) == 1 else SAME_PERSON
+    need = SAME_PERSON_SOLO if len(faces) == 1 and not strict else SAME_PERSON
     if best >= need:
         return face, f"match {best:.2f}"
     return None, f"no match (best {best:.2f} of {len(faces)} faces)"
@@ -387,11 +387,14 @@ class Sources:
         self._photo_cache[key] = (time.time(), feat, None)
         return feat
 
-    async def _face(self, member: CastMember, jpg: bytes, what: str) -> Face | None:
+    async def _face(self, member: CastMember, jpg: bytes, what: str, strict: bool = False) -> Face | None:
         if self.is_banned(member, jpg):
             log.info("skip for %s (%s): voted down earlier", member.name, what)
             return None
-        face, why = await asyncio.to_thread(pick_face, jpg, await self._ref(member))
+        ref = await self._ref(member)
+        if strict and ref is None:
+            return None
+        face, why = await asyncio.to_thread(pick_face, jpg, ref, strict)
         if face:
             w, h = Image.open(io.BytesIO(jpg)).size
             px = crop_height(w, h, face)
@@ -770,6 +773,8 @@ class Sources:
             if real_age is not None and (ages[best] or 0) < real_age - AGE_TOLERANCE:
                 log.info("no recent-looking photo for %s: best looks %s", member.name,
                          f"{ages[best]:.0f}" if ages[best] else "?")
+                if ages[best] is not None and ages[best] < real_age - 2 * AGE_TOLERANCE:
+                    return None       # decades too young: an old photo or someone else, not "now"
             return cands[best]
         return None
 
@@ -971,11 +976,44 @@ class Sources:
         except Exception as e:  # noqa: BLE001
             log.info("tmdb person failed for %s: %s", member.name, e)
 
-    async def fill(self, member: CastMember) -> None:
+    async def fill(self, member: CastMember, movie: tuple[int, str, int | None] | None = None) -> None:
+        """movie: (tmdb id, title, year) of the movie being posted. When nothing turns up for their prime,
+        a frame from that movie with their face in it stands in (obscure casts rarely have anything else)."""
         member.photo = await self.best_photo(member)     # also learns birth/death years
         await self._tmdb_life(member)
         if member.photo:
             member.then = await self.prime_photo(member)
+            if not member.then and movie:
+                member.then = await self.movie_frame_photo(member, *movie)
+
+    async def _movie_frames(self, mid: int) -> list[bytes]:
+        """Up to 10 backdrops/stills of a movie, downloaded once and shared by the whole cast."""
+        key = f"frames:{mid}"
+        if key not in self._photo_cache:
+            self._photo_cache[key] = (time.time(), asyncio.ensure_future(self._fetch_frames(mid)), None)
+        return await asyncio.shield(self._photo_cache[key][1])
+
+    async def _fetch_frames(self, mid: int) -> list[bytes]:
+        try:
+            d = await self.tmdb(f"/movie/{mid}/images", include_image_language="null,en")
+        except Exception as e:  # noqa: BLE001
+            log.info("tmdb movie images failed for %s: %s", mid, e)
+            return []
+        paths = [b["file_path"] for b in sorted(d.get("backdrops") or [], key=lambda b: -(b.get("vote_count") or 0))
+                 if b.get("file_path") and not b.get("iso_639_1")][:10]   # language-tagged ones carry titles
+        raws = await asyncio.gather(*(self._get_bytes("https://image.tmdb.org/t/p/w1280" + p) for p in paths))
+        return [j for j in (raw and self._to_jpeg(raw) for raw in raws) if j]
+
+    async def movie_frame_photo(self, member: CastMember, mid: int, title: str, year: int | None) -> Photo | None:
+        if not year or (member.born and year - member.born < 16):
+            return None
+        for jpg in await self._movie_frames(mid):
+            face = await self._face(member, jpg, "movie frame", strict=True)   # a clear match, not just a face
+            if face:
+                log.info("prime photo for %s: frame from %s (%s)", member.name, title, year)
+                return Photo(jpg, year, "tmdb_still", f"{title} ({year}) · TMDB",
+                             f"https://www.themoviedb.org/movie/{mid}", from_title=title, face=face)
+        return None
 
     async def movie_with_photos(self, title: str, year: int | None = None,
                                 guids: list[str] | None = None, top: int = 6,
@@ -991,7 +1029,8 @@ class Sources:
             return Movie(mtitle, myear, mid, [], info, animated=True)
         cast = await self.movie_cast(mid, top)
         info, _ = await asyncio.gather(self.movie_info(mid) if with_info else asyncio.sleep(0, {}),
-                                       asyncio.gather(*(self.fill(c) for c in cast)))
+                                       asyncio.gather(*(self.fill(c, found) for c in cast)))
+        self._photo_cache.pop(f"frames:{mid}", None)      # ~2 MB of images: don't keep them all marathon
         return Movie(mtitle, myear, mid, cast, info)
 
     async def is_animated(self, tmdb_id: int) -> bool:
