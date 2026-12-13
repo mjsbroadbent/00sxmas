@@ -306,7 +306,8 @@ class Sources:
             wait = 0
         wait = max(wait, 90)
         if not self._wm_blocked():
-            log.warning("Wikimedia is throttling us: skipping it for %.0f s (set WIKIMEDIA_CONTACT to help)", wait)
+            log.warning("Wikimedia is throttling us: skipping it for %.0f s%s", wait,
+                        "" if _contact else " (set WIKIMEDIA_CONTACT to help)")
         self._wm_block_until = time.monotonic() + wait
 
     async def _get_json(self, url: str, params: dict | None = None, headers: dict | None = None):

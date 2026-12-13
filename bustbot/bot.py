@@ -619,7 +619,8 @@ class BustBot(discord.Client):
         log.info("swapped %s photo(s) for %s in message %s", "/".join(changed), c.name, message_id)
 
     async def on_ready(self):
-        log.info("logged in as %s", self.user)
+        log.info("logged in as %s (Wikimedia contact %s)", self.user,
+                 "set" if os.environ.get("WIKIMEDIA_CONTACT", "").strip() else "NOT set")
 
     async def on_message(self, msg: discord.Message):
         if msg.author.bot or not self.user:
