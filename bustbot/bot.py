@@ -397,7 +397,7 @@ class BustBot(discord.Client):
                     self.prefetched[key] = float("inf")
             except Exception as e:  # noqa: BLE001
                 log.info("fact sheet prefetch failed for %s: %s", prog["title"], e)
-            await asyncio.sleep(5)
+            await asyncio.sleep(15)   # gentle on Wikimedia: photo lookups need it more
 
     async def guide_loop(self):
         await self.wait_until_ready()

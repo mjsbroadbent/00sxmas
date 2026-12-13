@@ -318,7 +318,6 @@ class Sources:
             # skip it for a while and let TMDB stills / Brave fill in.
             if self._wm_blocked():
                 raise RuntimeError("Wikimedia skipped (throttled recently)")
-            params = {**(params or {}), "maxlag": "5"}
         async with self._wm_sem if wikimedia else _nullcontext():
             if wikimedia and self._wm_blocked():
                 raise RuntimeError("Wikimedia skipped (throttled recently)")
@@ -1016,17 +1015,19 @@ class Sources:
         hit = self._disk.get(key)
         if hit and time.time() - hit[0] < 3 * 86400 and hit[1].get("imdb_score") and hit[1].get("letterboxd_score"):
             return hit[1]
-        info = await self._movie_info(tmdb_id)
+        info = await self._movie_info(tmdb_id, known_wiki=(hit[1].get("wiki_url") if hit else None))
         if not info:
             return hit[1] if hit else {}
         if hit:
             for k in ("imdb_score", "letterboxd_score"):
                 info[k] = info.get(k) or hit[1].get(k)
+            if "/wiki/" in (hit[1].get("wiki_url") or "") and "/wiki/" not in (info.get("wiki_url") or ""):
+                info["wiki_url"] = hit[1]["wiki_url"]
         self._disk[key] = (time.time(), info)
         self._save_disk()
         return info
 
-    async def _movie_info(self, tmdb_id: int) -> dict:
+    async def _movie_info(self, tmdb_id: int, known_wiki: str | None = None) -> dict:
         """Facts for the movie header: TMDB for credits, money, dates and companies; IMDb and Letterboxd
         for their scores (best effort: either site may refuse a bot); Wikipedia via Wikidata."""
         try:
@@ -1059,7 +1060,7 @@ class Sources:
             "tmdb_url": f"https://www.themoviedb.org/movie/{tmdb_id}",
         }
         wiki, imdb_score, lb_score = await asyncio.gather(
-            self._wikipedia_url(ext.get("wikidata_id"), title, year),
+            self._wikipedia_url(None if "/wiki/" in (known_wiki or "") else ext.get("wikidata_id"), title, year),
             self._imdb_score(imdb_id), self._letterboxd_score(tmdb_id))
         info.update(wiki_url=wiki, imdb_score=imdb_score, letterboxd_score=lb_score)
         log.info("movie info for %s: imdb %s, letterboxd %s, wiki %s", title, imdb_score, lb_score, bool(wiki))
