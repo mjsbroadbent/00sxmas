@@ -50,7 +50,8 @@ BRAVE_JUNK_RE = re.compile(
 BRAVE_STILL_RE = re.compile(
     r"\bstill\b|screenshot|screen ?cap|\bscene\b|trailer|\bcast\b|season \d|episode|"
     r"imdb\.com/title|themoviedb\.org/movie|promo", re.I)
-SKIP_FILE_RE = re.compile(r"signature|autogra|\bstill\b|screenshot|screen ?cap|trailer|protagonists|\bgrave\b|\bstar on\b|walk of fame|poster|logo|\.svg$|\.pdf$|\.tif", re.I)
+SKIP_FILE_RE = re.compile(r"signature|autogra|hand ?prints?|foot ?prints?|handabdr|record label|\bvinyl\b|"
+                          r"\b(?:45|single|album|lp)\b.*\b(?:label|cover|sleeve)\b|sleeve|discogs|\bstill\b|screenshot|screen ?cap|trailer|protagonists|\bgrave\b|\bstar on\b|walk of fame|poster|logo|\.svg$|\.pdf$|\.tif", re.I)
 
 
 FACE_MODEL = os.environ.get("FACE_MODEL", str(Path(__file__).with_name("face_yunet.onnx")))
@@ -631,7 +632,6 @@ class Sources:
             pool.sort(key=lambda c: (abs(c["year"] - target), -c["size"]))
         else:
             pool.sort(key=lambda c: (c["year"], c["size"]), reverse=True)
-        fallback = None
         for c in pool[:6]:
             ii = c["page"]["_ii"]
             raw = None
@@ -649,9 +649,9 @@ class Sources:
             photo = Photo(jpg, c["year"], "commons", credit, ii.get("descriptionurl", ""), face=await self._face(member, jpg, "commons"))
             if photo.face:
                 return photo
-            if not self.is_banned(member, jpg):
-                fallback = fallback or photo  # dated Commons photo with no clear face: last resort
-        return fallback
+            # No matching face: never used. It used to be a last resort, which posted handprints and
+            # record labels (Dec 13: Mel Gibson, Darlene Love).
+        return None
 
     # ----------------------------------------------------------------- Brave
     async def _brave_query(self, q: str) -> dict | None:
