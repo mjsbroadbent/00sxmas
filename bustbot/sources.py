@@ -58,7 +58,8 @@ FACE_MODEL = os.environ.get("FACE_MODEL", str(Path(__file__).with_name("face_yun
 # back to "largest face".
 FACE_REC_MODEL = os.environ.get("FACE_REC_MODEL", str(Path(__file__).with_name("face_sface.onnx")))
 SAME_PERSON = 0.30      # cosine similarity; OpenCV suggests 0.363, a bit lower allows for 20+ years of ageing
-SAME_PERSON_SOLO = 0.18  # a lone face only has to not be clearly someone else
+# A lone face only has to not be clearly someone else. 0.18 let strangers through (Dec 13: Lethal Weapon).
+SAME_PERSON_SOLO = float(os.environ.get("SAME_PERSON_SOLO", "0.25"))
 # Age estimation (DEX VGG-16 trained on IMDB-WIKI celebrity photos, ONNX Model Zoo, Apache-2.0, ~540 MB,
 # downloaded in the Dockerfile). Used only to rank a few recent candidates of one person by apparent age.
 AGE_MODEL = os.environ.get("AGE_MODEL", str(Path(__file__).with_name("age_dex.onnx")))
@@ -403,6 +404,8 @@ class Sources:
                                    f"need {MIN_CROP_PX}/{MIN_FACE_PX})")
         if not face:
             log.info("face check failed for %s (%s): %s", member.name, what, why)
+        else:
+            log.info("face ok for %s (%s): %s", member.name, what, why)
         return face
 
     # ------------------------------------------------------------------ TMDB
