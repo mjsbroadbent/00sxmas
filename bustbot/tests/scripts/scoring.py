@@ -102,4 +102,8 @@ async def flows():
     s.best_photo, s.prime_photo, s.estimate_age = b1, p1, est
     x = S.CastMember("A B", tmdb_id=8, born=1960); await s.fill(x); assert x.photo is same and x.then is None
 asyncio.run(flows())
+# died at 38: an undated photo looking 33 is a fine peak photo (nothing later exists to confuse it with)
+g = S.CastMember("G S", born=1955, died=1993)
+assert s.prime_score(g, ph("brave", looks=33), 1980, 1989) is not None
+assert s.prime_score(S.CastMember("H I", born=Y - 70), ph("brave", looks=58), Y - 50, Y - 41) is None
 print("ok")
