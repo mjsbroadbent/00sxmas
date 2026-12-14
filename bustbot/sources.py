@@ -59,8 +59,8 @@ FACE_MODEL = os.environ.get("FACE_MODEL", str(Path(__file__).with_name("face_yun
 # back to "largest face".
 FACE_REC_MODEL = os.environ.get("FACE_REC_MODEL", str(Path(__file__).with_name("face_sface.onnx")))
 SAME_PERSON = 0.30      # cosine similarity; OpenCV suggests 0.363, a bit lower allows for 20+ years of ageing
-# A lone face only has to not be clearly someone else. 0.18 let strangers through (Dec 13: Lethal Weapon).
-SAME_PERSON_SOLO = float(os.environ.get("SAME_PERSON_SOLO", "0.25"))
+# A lone face only has to not be clearly someone else. 0.18 let strangers through (Dec 13). Tested: same person 0.72+, a different person up to 0.22.
+SAME_PERSON_SOLO = float(os.environ.get("SAME_PERSON_SOLO", "0.30"))
 # Age estimation (DEX VGG-16 trained on IMDB-WIKI celebrity photos, ONNX Model Zoo, Apache-2.0, ~540 MB,
 # downloaded in the Dockerfile). Used only to rank a few recent candidates of one person by apparent age.
 AGE_MODEL = os.environ.get("AGE_MODEL", str(Path(__file__).with_name("age_dex.onnx")))
