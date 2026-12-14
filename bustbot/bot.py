@@ -104,12 +104,17 @@ def year_label(c: CastMember) -> str:
         label = f"Photo from {p.year}"
     elif p.source == "brave" and p.likely_year:
         label = f"Photo likely from {p.likely_year}"
-    elif p.source == "brave" and not c.died:
+    elif p.era:
+        return f"Photo from the {p.era}" + (f" · died {c.died}" if c.died else "")
+    elif p.source == "brave" and not c.died and not undated(p, True):
         label = "Recent photo (year unknown)"
     else:
         # A TMDB headshot (or an undated file) used because nothing recent was found. It says nothing about
         # when it was taken, so the caption must not read as "now" (Dec 14: old headshots captioned "now 72").
-        label = "Undated photo" + (f", looks about {round(p.looks)}" if p.looks is not None else "")
+        end = min(dt.date.today().year, c.died or 9999)
+        prime = p.looks is not None and p.looks <= 38 and bool(c.born) and (end - c.born) - p.looks >= 15
+        label = (("Undated photo from their prime" if prime else "Undated photo")
+                 + (f", looks about {round(p.looks)}" if p.looks is not None else ""))
         if c.born and not c.died:
             label += f" · {dt.date.today().year - c.born} today"
         return label + (f" · died {c.died}" if c.died else "")
@@ -118,6 +123,12 @@ def year_label(c: CastMember) -> str:
     gap = age_gap(c, p)
     label += f" (but looks about {gap[0]})" if gap else ""
     return label + (f" · died {c.died}" if c.died and "died at" not in label else "")
+
+
+def undated(p: Photo, recent: bool) -> bool:
+    """Nothing says when the photo was taken. A web photo in the recent slot came from a recent page, which
+    counts as a claim; one found by the peak search, or sitting in the peak slot, makes no such claim."""
+    return not photo_year(p) and not p.era and (p.source != "brave" or p.peak or not recent)
 
 
 def short_year(p: Photo) -> str:
@@ -131,11 +142,12 @@ def short_year(p: Photo) -> str:
 
 
 def panel_label(c: CastMember, p: Photo, recent: bool) -> str:
-    if recent and not photo_year(p) and p.source != "brave":
-        # No evidence of when this was taken: never "now".
+    if undated(p, recent):
+        # No evidence of when this was taken: never "now". (An undated peak photo on the left was
+        # labelled "Now" from Dec 13 to 14.)
         return "Undated" + (f" · looks {round(p.looks)}" if p.looks is not None else "")
     age, yr = age_at(c, p, recent), short_year(p)
-    gap = age_gap(c, p) if recent else None
+    gap = age_gap(c, p) if recent and not p.era else None
     if gap:                                    # "Est. 45 · now 88" / "2024 · est. 45, age 86"
         return f"Est. {gap[0]} · {age}" if not photo_year(p) else f"{yr} · est. {gap[0]}, {age}"
     if yr == "Now" and age.startswith("now "):
@@ -150,7 +162,8 @@ def person_embed(c: CastMember, fname: str | None) -> discord.Embed:
         t = c.then
         then_txt = (f"still from {t.from_title} ({t.year})" if t.source == "tmdb_still" else
                     f"photo from {t.year}" if t.year else f"photo likely from {t.likely_year}" if t.likely_year
-                    else f"photo from the {t.era}")
+                    else f"photo from the {t.era}" if t.era
+                    else "undated photo" + (f", looks about {round(t.looks)}" if t.looks is not None else ""))
         age = age_at(c, t, recent=False)
         desc += f"\nPrime (left): {then_txt}" + (f", {age}" if age else "")
     e = discord.Embed(title=c.name, description=desc, color=0xC8102E,

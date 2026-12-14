@@ -200,6 +200,7 @@ class Photo:
     looks: float | None = None   # the age the face looks, by the age model
     match: float | None = None   # how well the face matched their headshots (0.3 passes, 0.7+ is certain)
     px: float = 0                # height in source pixels of the crop around the face
+    peak: bool = False           # found by the peak search: an undated one makes no claim to be recent
 
 
 @dataclass
@@ -1212,6 +1213,26 @@ class Sources:
             member.then = await self.prime_photo(member, movie)
             if member.then and self.photo_id(member.then.image) == self.photo_id(member.photo.image):
                 member.then = None                      # the same picture can't be both then and now
+            self._order_slots(member)
+
+    @staticmethod
+    def _shown_age(member: CastMember, p: Photo) -> float | None:
+        """Their age in the photo: from its date when it has one, else how old the face looks."""
+        y = p.year or p.likely_year
+        return float(y - member.born) if y and member.born else p.looks
+
+    def _order_slots(self, member: CastMember) -> None:
+        """When nothing recent was found, the right-hand photo is an undated headshot that could be from any
+        time. If it shows them younger than the "peak" photo does, the two are the wrong way round: the
+        younger one goes on the left and the later one on the right (user's rule, Dec 14)."""
+        p, t = member.photo, member.then
+        if not p or not t or p.year or p.likely_year or p.source == "brave":
+            return
+        a, b = self._shown_age(member, p), self._shown_age(member, t)
+        if a is not None and b is not None and a < b - 3:
+            log.info("slots for %s: undated headshot looks %.0f, the other photo %.0f: swapped", member.name, a, b)
+            t.peak = True
+            member.photo, member.then = t, p
 
     async def estimate_age(self, photo: Photo | None) -> None:
         """Note how old the face in a recent photo looks, so the post can say when that's far from their
