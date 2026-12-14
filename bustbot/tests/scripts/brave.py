@@ -25,7 +25,15 @@ async def main():
     a, b = [q for q in dict.fromkeys([f"Jane Doe red carpet {Y}", f"Jane Doe spotted {Y}"])]
     order = None
     # first query asked (order is shuffled per person): find which, then fill pages
-    await s._brave_recent(m); first, second = queries[0], queries[1]; queries.clear()
+    await s._brave_recent(m); first, second = queries[0], queries[1]
+    assert len(queries) == 2, queries          # nothing about her twice in a row: stop paying
+    queries.clear()
+    # results about her that only fail the date check are not "nothing": the walk back goes on
+    old = [res("Jane Doe 1995 premiere", 97), res("Jane Doe at a gala", 96)]
+    async def bq_old(q): queries.append(q); return {"results": old}
+    s._brave_query = bq_old
+    assert await s._brave_recent(m) == [] and len(queries) == 6, queries
+    queries.clear(); s._brave_query = bq
     pages[first] = [res(f"Jane Doe poster {Y}", 99), res(f"Someone else {Y}", 98), res("Jane Doe 1995 premiere", 97),
                     res("Jane Doe at a gala", 96), res(f"Jane Doe gala {Y}", 10), res(f"Jane Doe again {Y}", 10),
                     res(f"Jane Doe more {Y}", 20)]

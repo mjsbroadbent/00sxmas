@@ -113,6 +113,7 @@ The bot only remembers its last 400 posts, and forgets them on restart, so vote 
 | `FRESH_EMOJI` / `BUSTED_EMOJI` | FRESH / BUSTED | Names of the custom emoji that count as votes. |
 | `MARATHON_CHANNEL_ID` | same as `DISCORD_CHANNEL_ID` | Channel (ID or link) for the automatic movie-start posts, if they should go somewhere other than tag replies. |
 | `OMDB_API_KEY` | blank | Free key from omdbapi.com for reliable IMDb scores in the movie fact sheet. Without it the bot reads IMDb's page, which sometimes refuses bots. |
+| `BRAVE_DRY_STOP` | 2 | Stop a web search after this many searches in a row that return nothing about the person. 0 never gives up (costs more). |
 | `SAME_PERSON_SOLO` | 0.30 | How closely a photo with only one face must match the TMDB headshot (0 to 1). Raise it if wrong people get through; lower it if real photos get rejected. |
 | `REF_PHOTOS` | 5 | How many TMDB headshots of a person are used as face references. More headshots from different years means fewer missed matches on old or recent photos. |
 | `AGE_GAP_NOTE` | 20 | When the recent photo looks at least this many years off the person's real age, the caption says so ("Est. 45 · now 88"). The age model tends to guess older people 10 to 15 years young, so lower values flag genuine photos. |
