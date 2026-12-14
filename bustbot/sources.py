@@ -66,6 +66,8 @@ SAME_PERSON_SOLO = float(os.environ.get("SAME_PERSON_SOLO", "0.30"))
 REF_PHOTOS = int(os.environ.get("REF_PHOTOS", "5"))    # TMDB headshots used as face references per person
 AGE_MODEL = os.environ.get("AGE_MODEL", str(Path(__file__).with_name("age_dex.onnx")))
 AGE_CANDIDATES = int(os.environ.get("AGE_CANDIDATES", "3"))
+BRAVE_DRY_STOP = int(os.environ.get("BRAVE_DRY_STOP", "2"))   # give up after this many searches in a row
+                                                              # with nothing about the person (0 = never)
 AGE_TOLERANCE = 14        # celebrities often look younger than they are; the model's own error is ~5 years
 _cv = {"lock": threading.Lock()}
 
@@ -229,6 +231,8 @@ OMDB_KEY = os.environ.get("OMDB_API_KEY", "").strip()
 
 
 class Sources:
+    brave_paid = 0          # searches actually sent to Brave (cache hits are free)
+
     def __init__(self, session: aiohttp.ClientSession, tmdb_key: str, brave_key: str | None,
                  min_year: int = 2020):
         self.s = session
@@ -735,6 +739,7 @@ class Sources:
                 return None
             finally:
                 self._brave_last = time.monotonic()
+        self.brave_paid += 1
         keep = [{"title": r.get("title"), "url": r.get("url"), "source": r.get("source"),
                  "properties": {"url": (r.get("properties") or {}).get("url")},
                  "thumbnail": {"src": (r.get("thumbnail") or {}).get("src")}} for r in d.get("results") or []]
@@ -754,11 +759,12 @@ class Sources:
             return []
         surname = member.name.split()[-1].casefold()
         cands: list[Photo] = []
+        dry = 0
         for q, qyear in queries:
             d = await self._brave_query(q)
             if d is None:
                 break
-            tried, found = 0, 0
+            tried, found, about = 0, 0, 0
             for r in d.get("results") or []:
                 img = (r.get("properties") or {}).get("url") or ""
                 text = " ".join([r.get("title") or "", r.get("url") or "", img]).casefold()
@@ -766,6 +772,7 @@ class Sources:
                         or (not allow_stills and BRAVE_STILL_RE.search(text))):
                     log.info("brave skip: %s", (r.get("title") or "")[:80])
                     continue
+                about += 1
                 likely, era = None, ""
                 if check:
                     verdict = check((r.get("title") or "").casefold(),
@@ -810,6 +817,14 @@ class Sources:
                 log.info("brave apparent ages for %s: %s", member.name,
                          ", ".join(f"{p.looks:.0f}" if p.looks is not None else "?" for p in cands))
             if (enough and enough(cands)) or len(cands) >= 3 * per_query:
+                break
+            # Searching harder only pays when the web has pictures of this person at all. When searches
+            # come back with nothing usable about them (obscure cast), more of the same finds nothing
+            # either: stop paying. Results that are about them but fail a date check still count as
+            # "something", so a famous person who has aged out of the news keeps being searched.
+            dry = 0 if about else dry + 1
+            if BRAVE_DRY_STOP and dry >= BRAVE_DRY_STOP:
+                log.info("brave: nothing about %s in %d searches, stopping", member.name, dry)
                 break
         return cands
 
@@ -1025,8 +1040,8 @@ class Sources:
         end = min(dt.date.today().year, member.died or 9999)
 
         def settled(p: Photo) -> bool:
-            # A dated photo from the last couple of years that looks their age: no need to pay for a search.
-            return bool(p.source == "commons" and p.year and p.year >= end - 1
+            # A dated photo from the last two years that looks their age: no need to pay for a search.
+            return bool(p.source == "commons" and p.year and p.year >= end - 2
                         and (p.looks is None or not member.born or (end - member.born) - p.looks <= AGE_TOLERANCE))
 
         if not any(settled(p) for p in pool):
@@ -1153,7 +1168,8 @@ class Sources:
 
         def enough(cands: list[Photo]) -> bool:
             ok = [p for p in cands if self.prime_score(member, p, lo, hi) is not None]
-            return any(p.likely_year and lo <= p.likely_year <= hi for p in ok) or len(ok) >= 3
+            # One with evidence of the decade, or two that look the part, is enough to stop paying.
+            return any((p.likely_year and lo <= p.likely_year <= hi) or p.era for p in ok) or len(ok) >= 2
 
         queries = [(f"{member.name} {decade}s", None), (f"{member.name} {decade}s movie still", None)]
         queries += [(f"{member.name} red carpet {y}", y) for y in range(lo + 2, hi + 1, 4)]
@@ -1239,8 +1255,10 @@ class Sources:
             info = await self.movie_info(mid) if with_info else {}
             return Movie(mtitle, myear, mid, [], info, animated=True)
         cast = await self.movie_cast(mid, top)
+        paid = self.brave_paid
         info, _ = await asyncio.gather(self.movie_info(mid) if with_info else asyncio.sleep(0, {}),
                                        asyncio.gather(*(self.fill(c, found) for c in cast)))
+        log.info("web searches for %s: %d paid (%d since start)", mtitle, self.brave_paid - paid, self.brave_paid)
         self._photo_cache.pop(f"frames:{mid}", None)      # ~2 MB of images: don't keep them all marathon
         # Cached picks are only reused for 12 hours, but nothing removed them: over a 50-hour marathon that
         # is hundreds of photos held in memory.
