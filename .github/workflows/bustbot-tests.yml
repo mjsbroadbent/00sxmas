@@ -1,0 +1,19 @@
+name: bustbot tests
+on:
+  pull_request:
+    paths: ["bustbot/**", ".github/workflows/bustbot-tests.yml"]
+  push:
+    branches: [main]
+    paths: ["bustbot/**"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "discord.py==2.7.1" "aiohttp>=3.9,<4" "Pillow>=10" pytest
+      - run: python -m pytest bustbot/tests -q
