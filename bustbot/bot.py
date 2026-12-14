@@ -107,7 +107,12 @@ def year_label(c: CastMember) -> str:
     elif p.source == "brave" and not c.died:
         label = "Recent photo (year unknown)"
     else:
-        label = "Photo (year unknown)"
+        # A TMDB headshot (or an undated file) used because nothing recent was found. It says nothing about
+        # when it was taken, so the caption must not read as "now" (Dec 14: old headshots captioned "now 72").
+        label = "Undated photo" + (f", looks about {round(p.looks)}" if p.looks is not None else "")
+        if c.born and not c.died:
+            label += f" · {dt.date.today().year - c.born} today"
+        return label + (f" · died {c.died}" if c.died else "")
     age = age_at(c, p, recent=True)
     label += f", {age}" if age else ""
     gap = age_gap(c, p)
@@ -126,6 +131,9 @@ def short_year(p: Photo) -> str:
 
 
 def panel_label(c: CastMember, p: Photo, recent: bool) -> str:
+    if recent and not photo_year(p) and p.source != "brave":
+        # No evidence of when this was taken: never "now".
+        return "Undated" + (f" · looks {round(p.looks)}" if p.looks is not None else "")
     age, yr = age_at(c, p, recent), short_year(p)
     gap = age_gap(c, p) if recent else None
     if gap:                                    # "Est. 45 · now 88" / "2024 · est. 45, age 86"

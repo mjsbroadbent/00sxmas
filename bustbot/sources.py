@@ -1015,7 +1015,10 @@ class Sources:
             # No date at all: the age model decides. They must look 20-38, and clearly younger than
             # they are now, or this is just another recent photo.
             end = min(dt.date.today().year, member.died or 9999)
-            if p.looks is None or not 20 <= p.looks <= 38 or (member.born and (end - member.born) - p.looks < 15):
+            # "Clearly younger" is 15 years, but less for someone who died young, when there are no later
+            # photos to confuse it with: Gerry Sundquist died at 38, and photos looking 33-35 were all out.
+            need = 0 if not member.born else 15 if not member.died else min(15, max(0, end - member.born - 38))
+            if p.looks is None or not 20 <= p.looks <= 38 or (member.born and (end - member.born) - p.looks < need):
                 return None
             s -= abs(p.looks - 27)
         if p.source == "tmdb_still":
