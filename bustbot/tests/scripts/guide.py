@@ -41,4 +41,11 @@ print(builds, sent)
 assert sent == ["Now Movie"], sent                      # failed once, retried, posted once
 assert builds.count("Soon Movie") == 1                   # warmed once
 assert "Old Movie" not in builds
+# the same showing listed again with a shifted start is not a new post; a rerun days later is
+t0 = dt.datetime(2026, 12, 13, 20, 0, tzinfo=dt.timezone.utc)
+b.posted = {f"Lethal Weapon|{t0.isoformat()}", f"Cheers S6E12 Christmas Cheers|{t0.isoformat()}"}
+k = lambda name, mins: f"{name}|{(t0 + dt.timedelta(minutes=mins)).isoformat()}"
+assert b._was_posted(k("Lethal Weapon", 0)) and b._was_posted(k("Lethal Weapon", 3)) and b._was_posted(k("Lethal Weapon", -1))
+assert not b._was_posted(k("Lethal Weapon", 60 * 30)) and not b._was_posted(k("Lethal Weapon 2", 3))
+assert b._was_posted(k("Cheers S6E12 Christmas Cheers", 2)) and not b._was_posted(k("Cheers S6E13 Woody for Hire", 25))
 print("ok")

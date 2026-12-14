@@ -55,6 +55,7 @@ OVERRIDES_FILE = Path(env("OVERRIDES_FILE", "/app/overrides.json"))
 # Tags work any time. Defaults cover the 2026 marathon (Vancouver time, UTC-7).
 ACTIVE_FROM = dt.datetime.fromisoformat(env("ACTIVE_FROM", "2026-12-12T22:55:00-07:00"))
 ACTIVE_UNTIL = dt.datetime.fromisoformat(env("ACTIVE_UNTIL", "2026-12-21T02:00:00-07:00"))
+SAME_SHOWING_HOURS = float(env("SAME_SHOWING_HOURS", "4"))   # same title again this soon = same showing
 TV_MIN_MINUTES = int(env("TV_MIN_MINUTES", "5"))     # shorter TV items (bumpers, ads) get no info box
 SKIP_TITLES = {t.strip().casefold() for t in (env("SKIP_TITLES", "") or "").split("|") if t.strip()}
 
@@ -480,6 +481,29 @@ class BustBot(discord.Client):
         return await self.src.movie_with_photos(prog["title"], prog["year"], self._guids_for(prog), TOP_N,
                                                 with_info=with_info, skip_animated=auto)
 
+    def _was_posted(self, key: str) -> bool:
+        """True when this programme was posted already. The guide can list the same showing again with a
+        slightly different start (ErsatzTV rebuilding its playout, or a pre-roll shifting the film), which
+        made a new key and a second post (Dec 13). So the same title starting within SAME_SHOWING_HOURS
+        of one already posted counts as the same showing."""
+        if key in self.posted:
+            return True
+        name, _, start = key.rpartition("|")
+        try:
+            at = dt.datetime.fromisoformat(start)
+        except ValueError:
+            return False
+        for old in self.posted:
+            oname, _, ostart = old.rpartition("|")
+            if oname != name:
+                continue
+            try:
+                if abs((dt.datetime.fromisoformat(ostart) - at).total_seconds()) < SAME_SHOWING_HOURS * 3600:
+                    return True
+            except ValueError:
+                continue
+        return False
+
     @staticmethod
     def _prefetch_key(prog: dict) -> str:
         return prog["title"].casefold() + (f"|{prog['season']}|{prog['episode']}" if prog["is_tv"] else "")
@@ -558,9 +582,12 @@ class BustBot(discord.Client):
                     if prog["title"].casefold() in SKIP_TITLES:
                         continue
                     if self._tv_ok(prog):
-                        key = f"{prog['title']}|{prog['start'].isoformat()}"
+                        # The episode is part of the name: two episodes of a show often air back to back.
+                        key = (f"{prog['title']} S{prog['season']}E{prog['episode']} {prog['sub_title']}"
+                               f"|{prog['start'].isoformat()}")
                         if (ACTIVE_FROM <= now <= ACTIVE_UNTIL and prog["start"] <= now < prog["stop"]
-                                and key not in self.posted):
+                                and not self._was_posted(key)
+                                and f"{prog['title']}|{prog['start'].isoformat()}" not in self.posted):  # pre-Dec 13 key
                             if (now - prog["start"]).total_seconds() > LATE_LIMIT_MIN * 60:
                                 self.posted.add(key)
                                 self._save_state()
@@ -585,7 +612,7 @@ class BustBot(discord.Client):
                         self._spawn(self._build(prog, with_info=True, auto=True), f"warm-up for {prog['title']}")
                     if not (ACTIVE_FROM <= now <= ACTIVE_UNTIL):
                         continue
-                    if prog["start"] <= now < prog["stop"] and key not in self.posted:
+                    if prog["start"] <= now < prog["stop"] and not self._was_posted(key):
                         if (now - prog["start"]).total_seconds() > LATE_LIMIT_MIN * 60:
                             self.posted.add(key)
                             self._save_state()
