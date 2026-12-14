@@ -257,7 +257,7 @@ class Sources:
                if not (isinstance(v, list) and v and isinstance(v[0], (int, float)) and time.time() - v[0] < 8 * 86400)]
         for k in old:
             del self._disk[k]
-        self._disk_dirty, self._disk_saved = bool(old), 0.0
+        self._disk_dirty, self._disk_saved = bool(old), float("-inf")   # monotonic() can be under 30 on a fresh boot
         # Reaction feedback: photos voted down never come back for that person.
         self._fb_path = Path(os.environ.get("FEEDBACK_FILE", "/data/feedback.json"))
         try:
