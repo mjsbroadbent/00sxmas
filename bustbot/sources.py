@@ -1082,6 +1082,7 @@ class Sources:
             await self._set_looks(last)
             photo = self._pick([(self.recent_score(member, p), p) for p in last])
             pool += last
+        self._keep_pool(key, pool)
         log.info("photo for %s: %s %s (best of %d: %s)", member.name, photo and photo.source,
                  photo and photo.year, len(pool),
                  ", ".join(f"{p.source} {p.year or p.likely_year or '?'} looks {p.looks:.0f}" if p.looks is not None
@@ -1148,6 +1149,7 @@ class Sources:
         except Exception as e:  # noqa: BLE001
             log.warning("prime photo failed for %s: %s", member.name, e)
         photo = self._pick([(score(p), p) for p in pool])
+        self._keep_pool(key[6:], pool)
         log.info("prime photo for %s (%ss, %s-%s): %s (best of %d: %s)", member.name, decade, lo, hi,
                  photo and (photo.year or photo.likely_year or photo.era or f"looks {photo.looks:.0f}"), len(pool),
                  ", ".join(f"{p.source} {p.year or p.likely_year or p.era or '?'}"
@@ -1213,7 +1215,22 @@ class Sources:
             member.then = await self.prime_photo(member, movie)
             if member.then and self.photo_id(member.then.image) == self.photo_id(member.photo.image):
                 member.then = None                      # the same picture can't be both then and now
-            self._order_slots(member)
+            pid = str(member.tmdb_id or member.name.casefold())
+            before = (member.photo, member.then)
+            self._arrange(member, self._pools.pop(pid, []))
+            if (member.photo, member.then) != before:
+                # Later lookups of this person get the same pair, not the two searches' separate picks.
+                if pid in self._photo_cache:
+                    self._photo_cache[pid] = (time.time(), member.photo, (member.died, member.born))
+                if f"prime:{pid}" in self._photo_cache:
+                    self._photo_cache[f"prime:{pid}"] = (time.time(), member.then, None)
+
+    _pools: dict[str, list[Photo]] = {}     # person -> every face-checked photo the two searches found
+
+    def _keep_pool(self, pid: str, pool: list[Photo]) -> None:
+        self._pools.setdefault(pid, []).extend(pool)
+        while len(self._pools) > 40:                    # tag redos search without arranging: don't pile up
+            self._pools.pop(next(iter(self._pools)))
 
     @staticmethod
     def _shown_age(member: CastMember, p: Photo) -> float | None:
@@ -1221,18 +1238,39 @@ class Sources:
         y = p.year or p.likely_year
         return float(y - member.born) if y and member.born else p.looks
 
-    def _order_slots(self, member: CastMember) -> None:
-        """When nothing recent was found, the right-hand photo is an undated headshot that could be from any
-        time. If it shows them younger than the "peak" photo does, the two are the wrong way round: the
-        younger one goes on the left and the later one on the right (user's rule, Dec 14)."""
-        p, t = member.photo, member.then
-        if not p or not t or p.year or p.likely_year or p.source == "brave":
-            return
-        a, b = self._shown_age(member, p), self._shown_age(member, t)
-        if a is not None and b is not None and a < b - 3:
-            log.info("slots for %s: undated headshot looks %.0f, the other photo %.0f: swapped", member.name, a, b)
-            t.peak = True
-            member.photo, member.then = t, p
+    def _arrange(self, member: CastMember, pool: list[Photo]) -> None:
+        """The goal is two photos: ideally one from their 20s and one from today. When the searches couldn't
+        deliver that, make the pair as far apart as the photos allow (user's rule, Dec 14): the oldest they
+        appear in anything found on the right, the youngest (as an adult) on the left.
+        A right-hand photo with evidence of being recent, and a left-hand one the peak search chose, stay."""
+        p = member.photo
+        age = lambda x: self._shown_age(member, x)
+        seen, cands = set(), []
+        for x in (p, member.then, *pool):
+            a = age(x) if x else None
+            if a is None or a < 18 or (x.looks is not None and x.looks < 17):
+                continue
+            i = self.photo_id(x.image)
+            if i not in seen:
+                seen.add(i)
+                cands.append(x)
+        weak = not p.year and not p.likely_year and (p.source != "brave" or p.peak)   # no claim to be recent
+        if weak and age(p) is not None:
+            oldest = max(cands, key=age, default=None)
+            if oldest is not None and oldest is not p and age(oldest) > age(p) + 3:
+                log.info("slots for %s: nothing recent; %s looking %.0f replaces the undated one looking %.0f",
+                         member.name, oldest.source, age(oldest), age(p))
+                oldest.peak = True                      # it was not found as a recent photo: never label it so
+                member.photo = p = oldest
+        t = member.then
+        if t is not None and self.photo_id(t.image) == self.photo_id(p.image):
+            t = member.then = None
+        if t is None and age(p) is not None:
+            younger = [x for x in cands if x is not p and age(x) <= age(p) - 5]
+            if younger:
+                member.then = min(younger, key=age)
+                log.info("slots for %s: no peak photo; using the youngest found, looking %.0f", member.name,
+                         age(member.then))
 
     async def estimate_age(self, photo: Photo | None) -> None:
         """Note how old the face in a recent photo looks, so the post can say when that's far from their

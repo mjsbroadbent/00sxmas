@@ -106,9 +106,16 @@ asyncio.run(flows())
 g = S.CastMember("G S", born=1955, died=1993)
 assert s.prime_score(g, ph("brave", looks=33), 1980, 1989) is not None
 assert s.prime_score(S.CastMember("H I", born=Y - 70), ph("brave", looks=58), Y - 50, Y - 41) is None
-# nothing recent, so the right slot is an undated headshot: the younger-looking photo goes left
-o = S.CastMember("J K", born=Y - 72); head, other = ph("tmdb", looks=30), ph("brave", likely=Y - 30, looks=44)
-o.photo, o.then = head, other; s._order_slots(o); assert o.then is head and o.photo is other and other.peak
-o.photo, o.then = ph("tmdb", looks=50), ph("brave", looks=28); keep = o.photo; s._order_slots(o); assert o.photo is keep
-web = ph("brave", looks=25); o.photo, o.then = web, ph("brave", looks=30); s._order_slots(o); assert o.photo is web   # a web "recent" pick is left alone
+# ---- the pair is as far apart as the photos allow
+o = S.CastMember("J K", born=Y - 72)
+head, other = ph("tmdb", looks=30), ph("brave", likely=Y - 30, looks=44)
+o.photo, o.then = head, other; s._arrange(o, []); assert o.photo is other and o.then is head and other.peak   # headshot is the younger one
+o.photo, o.then = ph("tmdb", looks=50), ph("brave", looks=28); keep = (o.photo, o.then); s._arrange(o, []); assert (o.photo, o.then) == keep
+web, t30 = ph("brave", looks=25), ph("brave", looks=30)
+o.photo, o.then = web, t30; s._arrange(o, [ph("brave", looks=60)]); assert o.photo is web and o.then is t30      # a web "recent" pick and a peak pick stay
+# nothing recent and no peak: oldest found goes right, youngest adult goes left; minors never
+kid, mid, old = ph("brave", looks=14), ph("brave", looks=45), ph("brave", looks=58)
+o.photo, o.then = ph("tmdb", looks=47), None; s._arrange(o, [kid, mid, old]); assert o.photo is old and o.then is mid, (o.photo.looks, o.then and o.then.looks)
+o.photo, o.then = ph("commons", Y - 1, looks=66), None; s._arrange(o, [mid, kid]); assert o.then is mid and o.photo.year == Y - 1   # dated recent stays, peak filled
+solo = ph("tmdb", looks=40); o.photo, o.then = solo, None; s._arrange(o, [ph("brave", looks=38)]); assert o.photo is solo and o.then is None   # too close to be a pair
 print("ok")
