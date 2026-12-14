@@ -195,6 +195,7 @@ class Photo:
     era: str = ""                # Brave only: a decade the result mentions, e.g. "1990s"
     from_title: str = ""         # TMDB still: the movie/show it's from
     face: tuple[float, float, float] | None = None   # (cx, cy, height) as fractions, if a face was found
+    looks: float | None = None   # recent photos: the age the face looks, by the age model
 
 
 @dataclass
@@ -801,6 +802,8 @@ class Sources:
             # too, since every photo so far may be a throwback.
             ages += await asyncio.gather(*(asyncio.to_thread(apparent_age, p.image, p.face)
                                            for p in cands[len(ages):]))
+            for p, a in zip(cands, ages):
+                p.looks = a
             log.info("brave apparent ages for %s (real age %s): %s", member.name, real_age or "?",
                      ", ".join(f"{a:.0f}" if a is not None else "?" for a in ages))
             if real_age is not None:
@@ -1023,10 +1026,20 @@ class Sources:
         a frame from that movie with their face in it stands in (obscure casts rarely have anything else)."""
         member.photo = await self.best_photo(member)     # also learns birth/death years
         await self._tmdb_life(member)
+        await self.estimate_age(member.photo)
         if member.photo:
             member.then = await self.prime_photo(member)
             if not member.then and movie:
                 member.then = await self.movie_frame_photo(member, *movie)
+
+    async def estimate_age(self, photo: Photo | None) -> None:
+        """Note how old the face in a recent photo looks, so the post can say when that's far from their
+        real age (an old photo passing as new)."""
+        if photo and photo.looks is None and photo.face:
+            try:
+                photo.looks = await asyncio.to_thread(apparent_age, photo.image, photo.face)
+            except Exception as e:  # noqa: BLE001
+                log.info("age estimate failed: %s", e)
 
     async def _movie_frames(self, mid: int) -> list[bytes]:
         """Up to 10 backdrops/stills of a movie, downloaded once and shared by the whole cast."""
@@ -1101,6 +1114,89 @@ class Sources:
         found = await self.find_movie(title, year, guids)
         return await self.movie_info(found[0]) if found else {}
 
+    # ---------------------------------------------------------------- TV facts
+    async def find_tv(self, title: str) -> tuple[int, str, int | None] | None:
+        """(tmdb id, name, first-air year) for a show whose name matches the guide title exactly (loosely
+        compared), the best known one when several do. None otherwise: a wrong show's sheet is worse than
+        none, and bumpers and filler in the guide must not match anything."""
+        d = await self.tmdb("/search/tv", query=title, include_adult="false")
+        key = title_key(title)
+        same = [r for r in d.get("results") or []
+                if key in (title_key(r.get("name") or ""), title_key(r.get("original_name") or ""))]
+        if not same:
+            return None
+        r = max(same, key=lambda r: r.get("vote_count") or 0)
+        return r["id"], r["name"], _year(r.get("first_air_date"))
+
+    async def tv_info(self, title: str, season: int | None = None, episode: int | None = None) -> dict:
+        """Fact sheet for a show (and the episode, when the guide gives its numbers). Cached on disk for 3
+        days once the IMDb score is in; {} when no show matches."""
+        found = await self.find_tv(title)
+        if not found:
+            return {}
+        tid = found[0]
+        key = f"tvinfo:{tid}:{season}:{episode}"
+        hit = self._disk.get(key)
+        if hit and time.time() - hit[0] < 3 * 86400 and hit[1].get("imdb_score"):
+            return hit[1]
+        try:
+            d = await self.tmdb(f"/tv/{tid}", append_to_response="aggregate_credits,external_ids")
+        except Exception as e:  # noqa: BLE001
+            log.warning("tmdb tv details failed for %s: %s", title, e)
+            return hit[1] if hit else {}
+        person = lambda c: {"name": c["name"], "url": f"https://www.themoviedb.org/person/{c['id']}"}
+        ext = d.get("external_ids") or {}
+        cast = sorted((d.get("aggregate_credits") or {}).get("cast") or [], key=lambda c: c.get("order", 999))[:20]
+        name, year = d.get("name") or found[1], _year(d.get("first_air_date"))
+        info = {
+            "tmdb_id": tid, "title": name, "year": year, "end_year": _year(d.get("last_air_date")),
+            "status": d.get("status") or "",
+            "creators": [person(c) for c in d.get("created_by") or []],
+            "cast": [person(c) for c in cast],
+            "networks": [n["name"] for n in d.get("networks") or []][:3],
+            "companies": [c["name"] for c in d.get("production_companies") or []][:4],
+            "seasons": d.get("number_of_seasons"), "episodes": d.get("number_of_episodes"),
+            "first_air_date": d.get("first_air_date") or None,
+            "countries": [c["name"] for c in d.get("production_countries") or []],
+            "animated": any(g.get("id") == 16 for g in d.get("genres") or []),
+            "imdb_url": f"https://www.imdb.com/title/{ext['imdb_id']}/" if ext.get("imdb_id") else None,
+            "tmdb_url": f"https://www.themoviedb.org/tv/{tid}",
+            "episode": None,
+        }
+        async def ep():
+            if season is None or episode is None:
+                return None
+            try:
+                e = await self.tmdb(f"/tv/{tid}/season/{season}/episode/{episode}")
+            except Exception as err:  # noqa: BLE001
+                log.info("tmdb episode failed for %s S%sE%s: %s", name, season, episode, err)
+                return None
+            crew = e.get("crew") or []
+            return {"season": season, "number": episode, "name": e.get("name") or "",
+                    "air_date": e.get("air_date") or None,
+                    "directors": [person(c) for c in crew if c.get("job") == "Director"],
+                    "writers": [person(c) for c in crew if c.get("department") == "Writing"][:6],
+                    "guests": [person(c) for c in sorted(e.get("guest_stars") or [],
+                                                         key=lambda c: c.get("order", 999))[:10]]}
+        # The score and Wikipedia link belong to the show: looked up once, shared by all its episodes.
+        show = self._disk.get(f"tvshow:{tid}")
+        show = show[1] if show and time.time() - show[0] < 3 * 86400 else {}
+        async def ready(v):
+            return v
+        wiki, score, info["episode"] = await asyncio.gather(
+            ready(show["wiki_url"]) if "/wiki/" in (show.get("wiki_url") or "")
+            else self._wikipedia_url(ext.get("wikidata_id"), name, year, "TV series"),
+            ready(show["imdb_score"]) if show.get("imdb_score") else self._imdb_score(ext.get("imdb_id")),
+            ep())
+        info.update(wiki_url=wiki, imdb_score=score)
+        if score or "/wiki/" in wiki:
+            self._disk[f"tvshow:{tid}"] = (time.time(), {"wiki_url": wiki, "imdb_score": score})
+        log.info("tv info for %s%s: imdb %s, wiki %s", name,
+                 f" S{season}E{episode}" if info["episode"] else "", info["imdb_score"], "/wiki/" in info["wiki_url"])
+        self._disk[key] = (time.time(), info)
+        self._save_disk()
+        return info
+
     # ------------------------------------------------------------- movie facts
     async def movie_info(self, tmdb_id: int) -> dict:
         """The fact sheet, from the disk cache when it was collected in the last 3 days. A fresh fetch that
@@ -1160,7 +1256,7 @@ class Sources:
         log.info("movie info for %s: imdb %s, letterboxd %s, wiki %s", title, imdb_score, lb_score, bool(wiki))
         return info
 
-    async def _wikipedia_url(self, qid: str | None, title: str, year: int | None) -> str:
+    async def _wikipedia_url(self, qid: str | None, title: str, year: int | None, kind: str = "film") -> str:
         if qid:
             try:
                 d = await self._get_json(WIKIDATA, {"action": "wbgetentities", "ids": qid, "props": "sitelinks",
@@ -1173,7 +1269,7 @@ class Sources:
             except Exception as e:  # noqa: BLE001
                 log.info("wikipedia link lookup failed for %s: %s", title, e)
         from urllib.parse import quote_plus
-        return f"https://en.wikipedia.org/w/index.php?search={quote_plus(f'{title} {year or ''} film')}"
+        return f"https://en.wikipedia.org/w/index.php?search={quote_plus(f'{title} {year or ''} {kind}')}"
 
     async def _page(self, url: str) -> str | None:
         try:

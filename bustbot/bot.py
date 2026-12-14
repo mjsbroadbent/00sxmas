@@ -55,6 +55,7 @@ OVERRIDES_FILE = Path(env("OVERRIDES_FILE", "/app/overrides.json"))
 # Tags work any time. Defaults cover the 2026 marathon (Vancouver time, UTC-7).
 ACTIVE_FROM = dt.datetime.fromisoformat(env("ACTIVE_FROM", "2026-12-12T22:55:00-07:00"))
 ACTIVE_UNTIL = dt.datetime.fromisoformat(env("ACTIVE_UNTIL", "2026-12-21T02:00:00-07:00"))
+TV_MIN_MINUTES = int(env("TV_MIN_MINUTES", "5"))     # shorter TV items (bumpers, ads) get no info box
 SKIP_TITLES = {t.strip().casefold() for t in (env("SKIP_TITLES", "") or "").split("|") if t.strip()}
 
 
@@ -79,6 +80,19 @@ def age_at(c: CastMember, p: Photo | None, recent: bool) -> str:
     return ""
 
 
+AGE_GAP_NOTE = int(env("AGE_GAP_NOTE", "20"))   # say so when the recent photo looks this many years off
+
+
+def age_gap(c: CastMember, p: Photo | None) -> tuple[int, int] | None:
+    """(age the face looks, real age when the photo is supposed to be from) when the age model puts the
+    recent photo far from the person's real age: probably an old photo, whatever its label says."""
+    if not p or p.looks is None or not c.born:
+        return None
+    real = (photo_year(p) or min(dt.date.today().year, c.died or 9999)) - c.born
+    looks = round(p.looks)
+    return (looks, real) if abs(real - looks) >= AGE_GAP_NOTE else None
+
+
 def year_label(c: CastMember) -> str:
     p = c.photo
     if not p:
@@ -95,6 +109,8 @@ def year_label(c: CastMember) -> str:
         label = "Photo (year unknown)"
     age = age_at(c, p, recent=True)
     label += f", {age}" if age else ""
+    gap = age_gap(c, p)
+    label += f" (but looks about {gap[0]})" if gap else ""
     return label + (f" · died {c.died}" if c.died and "died at" not in label else "")
 
 
@@ -110,6 +126,9 @@ def short_year(p: Photo) -> str:
 
 def panel_label(c: CastMember, p: Photo, recent: bool) -> str:
     age, yr = age_at(c, p, recent), short_year(p)
+    gap = age_gap(c, p) if recent else None
+    if gap:                                    # "Est. 45 · now 88" / "2024 · est. 45, age 86"
+        return f"Est. {gap[0]} · {age}" if not photo_year(p) else f"{yr} · est. {gap[0]}, {age}"
     if yr == "Now" and age.startswith("now "):
         age = "age " + age[4:]
     return f"{yr} · {age}" if age else yr
@@ -299,6 +318,56 @@ def person_info_embed(i: dict) -> discord.Embed:
     return e
 
 
+def tv_embed(i: dict) -> discord.Embed:
+    """A show's fact sheet, with the episode's own details when the guide says which episode it is."""
+    links = [f"[Wikipedia]({i['wiki_url']})"] if i.get("wiki_url") else []
+    if i.get("imdb_url"):
+        links.append(f"[IMDb]({i['imdb_url']})" + (f" ★ {i['imdb_score']}/10" if i.get("imdb_score") else ""))
+    links.append(f"[TMDB]({i['tmdb_url']})")
+    years = str(i["year"] or "")
+    if i.get("year") and i.get("end_year") and i["end_year"] != i["year"] and i.get("status") in ("Ended", "Canceled"):
+        years = f"{i['year']}–{i['end_year']}"
+    elif i.get("year") and i.get("status") == "Returning Series":
+        years = f"{i['year']}–"
+    e = discord.Embed(title=i["title"] + (f" ({years})" if years else ""), url=i.get("wiki_url") or i.get("tmdb_url"),
+                      description=" · ".join(links), color=0x1E7B34)
+    ep = i.get("episode") or {}
+    if ep:
+        line = f"S{ep['season']}E{ep['number']}" + (f" · {ep['name']}" if ep.get("name") else "")
+        line += f"\nFirst aired {_when(ep['air_date'])}" if ep.get("air_date") else ""
+        e.add_field(name="Episode", value=line[:1024], inline=False)
+        if ep.get("directors"):
+            e.add_field(name="Directed by", value=_links(ep["directors"]), inline=True)
+        if ep.get("writers"):
+            e.add_field(name="Written by", value=_links(ep["writers"]), inline=True)
+    if i.get("creators"):
+        e.add_field(name="Created by", value=_links(i["creators"]), inline=True)
+    cast = i.get("cast") or []
+    if cast:
+        half = (len(cast) + 1) // 2 if len(_links(cast, 10_000)) > 1000 else len(cast)
+        e.add_field(name="Cast", value=_links(cast[:half]), inline=False)
+        if cast[half:]:
+            e.add_field(name="\u200b", value=_links(cast[half:]), inline=False)
+    if ep.get("guests"):
+        e.add_field(name="Guest stars", value=_links(ep["guests"]), inline=False)
+    facts = []
+    if i.get("networks"):
+        facts.append(("Network", ", ".join(i["networks"])))
+    if i.get("companies"):
+        facts.append(("Production", ", ".join(i["companies"])))
+    if i.get("seasons"):
+        facts.append(("Run", f"{i['seasons']} season{'s' if i['seasons'] != 1 else ''}"
+                             + (f", {i['episodes']} episodes" if i.get("episodes") else "")))
+    if i.get("first_air_date"):
+        facts.append(("Premiered", _when(i["first_air_date"])))
+    if i.get("countries"):
+        facts.append(("Country", ", ".join(i["countries"])))
+    for name, value in facts:
+        e.add_field(name=name, value=value[:1024], inline=True)
+    e.set_footer(text="Facts: TMDB · Score: IMDb")
+    return e
+
+
 async def send_movie(dest: discord.abc.Messageable, movie: Movie,
                      intro: str) -> list[tuple[discord.Message, list[CastMember]]]:
     """A header line, then one post per cast member, so reactions (swaps, stamps) apply to one person."""
@@ -323,7 +392,19 @@ def parse_guide(xml_text: str) -> list[dict]:
         cats = {(c.text or "").strip().casefold() for c in p.findall("category")}
         title = (p.findtext("title") or "").strip()
         date = (p.findtext("date") or "").strip()
+        # Episode numbers: "S02E05" (onscreen) or "1.4.0/1" (xmltv_ns, counted from zero).
+        season = episode = None
+        nums = {n.get("system"): (n.text or "").strip() for n in p.findall("episode-num")}
+        m = re.search(r"S(\d+)\s*E(\d+)", nums.get("onscreen", ""), re.I)
+        if m:
+            season, episode = int(m.group(1)), int(m.group(2))
+        else:
+            m = re.match(r"\s*(\d+)\s*\.\s*(\d+)", nums.get("xmltv_ns", ""))
+            if m:
+                season, episode = int(m.group(1)) + 1, int(m.group(2)) + 1
         out.append({
+            "is_tv": "movie" not in cats and bool(nums or "series" in cats),
+            "sub_title": (p.findtext("sub-title") or "").strip(), "season": season, "episode": episode,
             "start": dt.datetime.strptime(p.get("start"), "%Y%m%d%H%M%S %z"),
             "stop": dt.datetime.strptime(p.get("stop"), "%Y%m%d%H%M%S %z"),
             "title": title,
@@ -399,15 +480,50 @@ class BustBot(discord.Client):
         return await self.src.movie_with_photos(prog["title"], prog["year"], self._guids_for(prog), TOP_N,
                                                 with_info=with_info, skip_animated=auto)
 
+    @staticmethod
+    def _prefetch_key(prog: dict) -> str:
+        return prog["title"].casefold() + (f"|{prog['season']}|{prog['episode']}" if prog["is_tv"] else "")
+
+    @staticmethod
+    def _tv_ok(prog: dict) -> bool:
+        """A TV episode worth an info box: not a bumper or filler (short, or a season-0 extra)."""
+        return (prog["is_tv"] and bool(prog["title"]) and prog["season"] != 0
+                and (prog["stop"] - prog["start"]).total_seconds() >= TV_MIN_MINUTES * 60)
+
+    async def _post_tv(self, channel, prog: dict, key: str) -> None:
+        """Info box for a TV episode at its start. No cast photos: the show's sheet with the episode's details."""
+        try:
+            info = await self.src.tv_info(prog["title"], prog["season"], prog["episode"])
+        except Exception:  # noqa: BLE001
+            log.exception("couldn't build the info box for %s, will retry", prog["title"])
+            return
+        self.posted.add(key)
+        self._save_state()
+        if not info:
+            log.info("no TMDB show called %r: no info box", prog["title"])
+            return
+        ep = info.get("episode") or {}
+        head = f"📺 Now playing: **{info['title']}**"
+        if ep or prog["sub_title"]:
+            head += " · " + " ".join(x for x in (f"S{ep['season']}E{ep['number']}" if ep else "",
+                                                 f"“{ep.get('name') or prog['sub_title']}”"
+                                                 if (ep.get("name") or prog["sub_title"]) else "") if x)
+        await channel.send(content=head, embed=tv_embed(info))
+
     async def _prefetch(self, progs: list[dict]):
         """Collect fact sheets (scores, credits, links) for every marathon movie in the guide, one at a time,
         well before each one starts. Cached on disk for 3 days."""
         for prog in progs:
-            key = prog["title"].casefold()
+            key = self._prefetch_key(prog)
             self.prefetched[key] = time.monotonic()   # a miss is retried in an hour
             try:
-                info = await self.src.prefetch_info(prog["title"], prog["year"], self._guids_for(prog))
-                if info.get("imdb_score") and info.get("letterboxd_score"):
+                if prog["is_tv"]:
+                    info = await self.src.tv_info(prog["title"], prog["season"], prog["episode"])
+                    done = not info or info.get("imdb_score")     # no such show: nothing to retry
+                else:
+                    info = await self.src.prefetch_info(prog["title"], prog["year"], self._guids_for(prog))
+                    done = info.get("imdb_score") and info.get("letterboxd_score")
+                if done:
                     self.prefetched[key] = float("inf")
             except Exception as e:  # noqa: BLE001
                 log.info("fact sheet prefetch failed for %s: %s", prog["title"], e)
@@ -432,13 +548,26 @@ class BustBot(discord.Client):
                     progs = parse_guide(await r.text())
                 now = dt.datetime.now(dt.timezone.utc)
                 # Fact sheets for movies that air during the marathon, gathered ahead of time.
-                ahead = [p for p in progs if p["is_movie"] and p["title"]
-                         and p["title"].casefold() not in SKIP_TITLES and time.monotonic() - self.prefetched.get(p["title"].casefold(), -1e9) > 3600
+                ahead = [p for p in progs if ((p["is_movie"] and p["title"]) or self._tv_ok(p))
+                         and p["title"].casefold() not in SKIP_TITLES
+                         and time.monotonic() - self.prefetched.get(self._prefetch_key(p), -1e9) > 3600
                          and ACTIVE_FROM <= p["start"] <= ACTIVE_UNTIL and p["stop"] > now]
                 if ahead and (self.prefetch_task is None or self.prefetch_task.done()):
                     self.prefetch_task = self.loop.create_task(self._prefetch(ahead))
                 for prog in progs:
-                    if not prog["is_movie"] or prog["title"].casefold() in SKIP_TITLES:
+                    if prog["title"].casefold() in SKIP_TITLES:
+                        continue
+                    if self._tv_ok(prog):
+                        key = f"{prog['title']}|{prog['start'].isoformat()}"
+                        if (ACTIVE_FROM <= now <= ACTIVE_UNTIL and prog["start"] <= now < prog["stop"]
+                                and key not in self.posted):
+                            if (now - prog["start"]).total_seconds() > LATE_LIMIT_MIN * 60:
+                                self.posted.add(key)
+                                self._save_state()
+                            else:
+                                await self._post_tv(channel, prog, key)
+                        continue
+                    if not prog["is_movie"]:
                         continue
                     if not prog["title"]:
                         if not self.blank_warned:
@@ -626,6 +755,7 @@ class BustBot(discord.Client):
         new = CastMember(c.name, c.character, c.tmdb_id, c.profile_path, died=c.died, born=c.born)
         async with channel.typing():
             new.photo = await self.src.best_photo(new) if "recent" in slots else c.photo
+            await self.src.estimate_age(new.photo)
             await self.src._tmdb_life(new)
             new.then = (await self.src.prime_photo(new) if "prime" in slots else c.then) if new.photo else None
         changed = [s for s in slots if (new.photo if s == "recent" else new.then) is not None]
