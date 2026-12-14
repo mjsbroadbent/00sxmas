@@ -106,4 +106,9 @@ asyncio.run(flows())
 g = S.CastMember("G S", born=1955, died=1993)
 assert s.prime_score(g, ph("brave", looks=33), 1980, 1989) is not None
 assert s.prime_score(S.CastMember("H I", born=Y - 70), ph("brave", looks=58), Y - 50, Y - 41) is None
+# nothing recent, so the right slot is an undated headshot: the younger-looking photo goes left
+o = S.CastMember("J K", born=Y - 72); head, other = ph("tmdb", looks=30), ph("brave", likely=Y - 30, looks=44)
+o.photo, o.then = head, other; s._order_slots(o); assert o.then is head and o.photo is other and other.peak
+o.photo, o.then = ph("tmdb", looks=50), ph("brave", looks=28); keep = o.photo; s._order_slots(o); assert o.photo is keep
+web = ph("brave", looks=25); o.photo, o.then = web, ph("brave", looks=30); s._order_slots(o); assert o.photo is web   # a web "recent" pick is left alone
 print("ok")
