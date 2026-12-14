@@ -343,6 +343,7 @@ class BustBot(discord.Client):
         self.posted: set[str] = set()
         self.warm: set[str] = set()
         self.prefetched: dict[str, float] = {}    # title -> when tried; inf once both scores are in
+        self.tasks: set[asyncio.Task] = set()     # background warm-ups, held so they aren't garbage-collected
         self.prefetch_task: asyncio.Task | None = None
         self.overrides: dict = {}
         self.blank_warned = False
@@ -363,7 +364,20 @@ class BustBot(discord.Client):
         else:
             log.warning("DISCORD_CHANNEL_ID not set: movie-start posts are off, @mentions still work")
 
+    def _spawn(self, coro, what: str):
+        """Run in the background, keep a reference, and log a failure instead of losing it."""
+        async def run():
+            try:
+                await coro
+            except Exception:  # noqa: BLE001
+                log.exception("%s failed", what)
+        t = self.loop.create_task(run())
+        self.tasks.add(t)
+        t.add_done_callback(self.tasks.discard)
+
     async def close(self):
+        if self.src:
+            self.src.flush_disk(force=True)
         if self.http_session:
             await self.http_session.close()
         await super().close()
@@ -434,25 +448,35 @@ class BustBot(discord.Client):
                         continue
                     key = f"{prog['title']}|{prog['start'].isoformat()}"
                     until = (prog["start"] - now).total_seconds()
-                    # Warm the cache for the next movie so its post goes out right on time.
-                    if 0 < until <= 600 and key not in self.warm:
+                    # Warm the cache for the next movie so its post goes out right on time. Only for movies
+                    # that will be posted: outside the window it would spend web searches on nothing.
+                    if (0 < until <= 600 and key not in self.warm
+                            and ACTIVE_FROM <= prog["start"] <= ACTIVE_UNTIL):
                         self.warm.add(key)
-                        self.loop.create_task(self._build(prog, with_info=True, auto=True))
+                        self._spawn(self._build(prog, with_info=True, auto=True), f"warm-up for {prog['title']}")
                     if not (ACTIVE_FROM <= now <= ACTIVE_UNTIL):
                         continue
                     if prog["start"] <= now < prog["stop"] and key not in self.posted:
-                        self.posted.add(key)
-                        self._save_state()
                         if (now - prog["start"]).total_seconds() > LATE_LIMIT_MIN * 60:
+                            self.posted.add(key)
+                            self._save_state()
                             log.info("skipping %s, started too long ago", prog["title"])
                             continue
-                        movie = await self._build(prog, with_info=True, auto=True)
+                        try:
+                            movie = await self._build(prog, with_info=True, auto=True)
+                        except Exception:  # noqa: BLE001
+                            # Not marked as posted: the next poll tries again (until it's too late in).
+                            log.exception("couldn't build the post for %s, will retry", prog["title"])
+                            continue
+                        self.posted.add(key)
+                        self._save_state()
                         if movie:
                             self._remember_all(await send_movie(channel, movie, "🎬 Now playing:"))
                         else:
                             log.warning("no TMDB match for %r (%s)", prog["title"], prog["year"])
             except Exception:  # noqa: BLE001
                 log.exception("guide poll failed")
+            self.src.flush_disk()
             await asyncio.sleep(POLL_SECONDS)
 
     def _remember_all(self, sent: list[tuple[discord.Message, list[CastMember]]], asker: int | None = None):
@@ -480,7 +504,7 @@ class BustBot(discord.Client):
         if (ev.emoji.name or "").casefold() in {n.casefold() for n in STAMP_EMOJIS.values()}:
             await self._stamp_vote(ev, people)
             return
-        if emoji not in DELETE | DOWN | LEFT | RIGHT | set(NUMBERS):
+        if emoji not in DELETE | UP | DOWN | LEFT | RIGHT | set(NUMBERS):
             return
         if await self._has_stamp_votes(ev):
             log.info("ignoring %s on %s: FRESH/BUSTED votes pending, post is locked", emoji, ev.message_id)

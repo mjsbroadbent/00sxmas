@@ -63,6 +63,7 @@ SAME_PERSON = 0.30      # cosine similarity; OpenCV suggests 0.363, a bit lower 
 SAME_PERSON_SOLO = float(os.environ.get("SAME_PERSON_SOLO", "0.30"))
 # Age estimation (DEX VGG-16 trained on IMDB-WIKI celebrity photos, ONNX Model Zoo, Apache-2.0, ~540 MB,
 # downloaded in the Dockerfile). Used only to rank a few recent candidates of one person by apparent age.
+REF_PHOTOS = int(os.environ.get("REF_PHOTOS", "5"))    # TMDB headshots used as face references per person
 AGE_MODEL = os.environ.get("AGE_MODEL", str(Path(__file__).with_name("age_dex.onnx")))
 AGE_CANDIDATES = int(os.environ.get("AGE_CANDIDATES", "3"))
 AGE_TOLERANCE = 14        # celebrities often look younger than they are; the model's own error is ~5 years
@@ -111,20 +112,22 @@ def _similarity(a, b) -> float:
 
 
 def pick_face(jpg: bytes, ref, strict: bool = False) -> tuple[Face | None, str]:
-    """Choose the person's face in a photo. With a reference feature (from their headshot), take the
-    face that matches it best and reject photos where nobody matches; without one, take the largest
+    """Choose the person's face in a photo. With reference features (from their headshots), take the
+    face that matches best and reject photos where nobody matches; without any, take the largest
     face. Returns (face or None, reason)."""
+    # ref is one feature or several (headshots from different years): a face scores its best match.
+    refs = ref if isinstance(ref, list) else [] if ref is None else [ref]
     try:
-        faces = _faces(jpg, ref is not None)
+        faces = _faces(jpg, bool(refs))
     except Exception as e:  # noqa: BLE001
         log.warning("face detection unavailable: %s", e)
         return None, "no detector"
     if not faces:
         return None, "no face"
-    if ref is None or faces[0][1] is None:
+    if not refs or faces[0][1] is None:
         big = max(faces, key=lambda f: f[0][2])
         return (big[0], "largest") if big[0][2] >= 0.07 else (None, "face too small")
-    scored = sorted(((_similarity(ref, f[1]), f[0]) for f in faces), reverse=True)
+    scored = sorted(((max(_similarity(r, f[1]) for r in refs), f[0]) for f in faces), reverse=True)
     best, face = scored[0]
     need = SAME_PERSON_SOLO if len(faces) == 1 and not strict else SAME_PERSON
     if best >= need:
@@ -242,6 +245,12 @@ class Sources:
             self._disk = json.loads(self._disk_path.read_text())
         except (OSError, ValueError):
             self._disk = {}
+        # Nothing in it is used after 7 days, and the file is rewritten whole on every save.
+        old = [k for k, v in self._disk.items()
+               if not (isinstance(v, list) and v and isinstance(v[0], (int, float)) and time.time() - v[0] < 8 * 86400)]
+        for k in old:
+            del self._disk[k]
+        self._disk_dirty, self._disk_saved = bool(old), 0.0
         # Reaction feedback: photos voted down never come back for that person.
         self._fb_path = Path(os.environ.get("FEEDBACK_FILE", "/data/feedback.json"))
         try:
@@ -376,18 +385,38 @@ class Sources:
 
     # ------------------------------------------------------------------ faces
     async def _ref(self, member: CastMember):
-        """Reference face feature from the person's TMDB headshot (cached)."""
+        """Reference face features from the person's TMDB headshots (cached): the main one plus up to
+        REF_PHOTOS - 1 more. TMDB usually has headshots from different years, and a face that has aged
+        30 years scores about as low against a single headshot as a stranger does."""
         key = f"ref:{member.tmdb_id or member.name.casefold()}"
-        if key in self._photo_cache:
-            return self._photo_cache[key][1]
-        feat = None
-        if member.profile_path:
-            raw = await self._get_bytes(TMDB_IMG + member.profile_path)
+        if key not in self._photo_cache:
+            self._photo_cache[key] = (time.time(), asyncio.ensure_future(self._fetch_refs(member)), None)
+        feats, complete = await asyncio.shield(self._photo_cache[key][1])
+        if not complete:                 # a download failed: try again next time rather than keep a gap
+            self._photo_cache.pop(key, None)
+        return feats or None
+
+    async def _fetch_refs(self, member: CastMember) -> tuple[list, bool]:
+        paths, complete = ([member.profile_path] if member.profile_path else []), True
+        if member.tmdb_id and REF_PHOTOS > 1:
+            try:
+                d = await self.tmdb(f"/person/{member.tmdb_id}/images")
+                more = sorted(d.get("profiles") or [], key=lambda p: -(p.get("vote_count") or 0))
+                paths += [p["file_path"] for p in more if p.get("file_path") and p["file_path"] not in paths]
+            except Exception as e:  # noqa: BLE001
+                log.info("tmdb person images failed for %s: %s", member.name, e)
+                complete = False
+        paths = paths[:REF_PHOTOS]
+        raws = await asyncio.gather(*(self._get_bytes("https://image.tmdb.org/t/p/w500" + p) for p in paths))
+        feats = []
+        for raw in raws:
             jpg = raw and self._to_jpeg(raw)
-            if jpg:
-                feat = await asyncio.to_thread(ref_feature, jpg)
-        self._photo_cache[key] = (time.time(), feat, None)
-        return feat
+            feat = await asyncio.to_thread(ref_feature, jpg) if jpg else None
+            if feat is not None:
+                feats.append(feat)
+            complete = complete and bool(raw)
+        log.info("face references for %s: %d of %d headshots", member.name, len(feats), len(paths))
+        return feats, complete
 
     async def _face(self, member: CastMember, jpg: bytes, what: str, strict: bool = False) -> Face | None:
         if self.is_banned(member, jpg):
@@ -604,7 +633,13 @@ class Sources:
             self._save_disk()
         return cands
 
-    def _save_disk(self):
+    def _save_disk(self, force: bool = False):
+        """Rewrite the cache file, at most every 30 s: it holds every person's Commons listing, and a save
+        per web search stalled the bot more and more as it grew. flush_disk() catches the last changes."""
+        self._disk_dirty = True
+        if not force and time.monotonic() - self._disk_saved < 30:
+            return
+        self._disk_saved, self._disk_dirty = time.monotonic(), False
         try:
             self._disk_path.parent.mkdir(parents=True, exist_ok=True)
             tmp = self._disk_path.with_suffix(".tmp")
@@ -612,6 +647,10 @@ class Sources:
             tmp.replace(self._disk_path)
         except OSError as e:
             log.info("couldn't save cache: %s", e)
+
+    def flush_disk(self, force: bool = False):
+        if self._disk_dirty:
+            self._save_disk(force)
 
     async def commons_photo(self, member: CastMember, lo: int | None = None, hi: int | None = None,
                             target: int | None = None) -> Photo | None:
@@ -1010,13 +1049,20 @@ class Sources:
     async def movie_frame_photo(self, member: CastMember, mid: int, title: str, year: int | None) -> Photo | None:
         if not year or (member.born and year - member.born < 16):
             return None
+        key = f"frame:{mid}:{self.person_key(member)}"     # the warm-up and the post both ask
+        hit = self._photo_cache.get(key)
+        if hit and time.time() - hit[0] < 3600 and not (hit[1] and self.is_banned(member, hit[1].image)):
+            return hit[1]
+        photo = None
         for jpg in await self._movie_frames(mid):
             face = await self._face(member, jpg, "movie frame", strict=True)   # a clear match, not just a face
             if face:
                 log.info("prime photo for %s: frame from %s (%s)", member.name, title, year)
-                return Photo(jpg, year, "tmdb_still", f"{title} ({year}) · TMDB",
-                             f"https://www.themoviedb.org/movie/{mid}", from_title=title, face=face)
-        return None
+                photo = Photo(jpg, year, "tmdb_still", f"{title} ({year}) · TMDB",
+                              f"https://www.themoviedb.org/movie/{mid}", from_title=title, face=face)
+                break
+        self._photo_cache[key] = (time.time(), photo, None)
+        return photo
 
     async def movie_with_photos(self, title: str, year: int | None = None,
                                 guids: list[str] | None = None, top: int = 6,
@@ -1034,6 +1080,11 @@ class Sources:
         info, _ = await asyncio.gather(self.movie_info(mid) if with_info else asyncio.sleep(0, {}),
                                        asyncio.gather(*(self.fill(c, found) for c in cast)))
         self._photo_cache.pop(f"frames:{mid}", None)      # ~2 MB of images: don't keep them all marathon
+        # Cached picks are only reused for 12 hours, but nothing removed them: over a 50-hour marathon that
+        # is hundreds of photos held in memory.
+        now = time.time()
+        for k in [k for k, v in self._photo_cache.items() if now - v[0] > 13 * 3600]:
+            del self._photo_cache[k]
         return Movie(mtitle, myear, mid, cast, info)
 
     async def is_animated(self, tmdb_id: int) -> bool:
