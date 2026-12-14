@@ -20,6 +20,11 @@ async def main():
     async def gb(url, limit=0): return jpg(int(url.rsplit("/", 1)[1].split(".")[0]))
     async def face(mem, j, what, strict=False): return (.5, .5, .3)
     s._brave_query, s._get_bytes, s._face = bq, gb, face
+    async def noref(mem): return None
+    async def ref(mem): return ["feature"]
+    s._ref = noref                             # no headshot: nothing to check faces against, so no paid search
+    assert await s._brave_recent(S.CastMember("No Face", born=Y - 60)) == [] and not queries, queries
+    s._ref = ref
     m = S.CastMember("Jane Doe", born=Y - 60)
     LOOKS.update({10: 30, 20: 31, 30: 58})
     a, b = [q for q in dict.fromkeys([f"Jane Doe red carpet {Y}", f"Jane Doe spotted {Y}"])]

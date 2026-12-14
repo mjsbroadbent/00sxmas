@@ -757,6 +757,12 @@ class Sources:
         inside it keeps that date as its year. After each query `enough(photos)` can stop the search."""
         if not self.brave_key:
             return []
+        if await self._ref(member) is None:
+            # No TMDB headshot to compare faces with: any face a search turned up would be accepted
+            # unchecked, and someone with no headshot rarely has photos on the web anyway. Commons, TMDB
+            # stills and frames from the movie are tied to the person by their source, so those still run.
+            log.info("brave: no headshot to check faces against for %s, not searching", member.name)
+            return []
         surname = member.name.split()[-1].casefold()
         cands: list[Photo] = []
         dry = 0
