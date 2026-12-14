@@ -982,12 +982,19 @@ class Sources:
             s = 20.0 if p.source == "brave" else 0.0           # a recent page / an undated headshot
         if member.born and p.looks is not None:
             gap = (end - member.born) - p.looks                # how much younger than their age they look
-            if gap >= 2 * AGE_TOLERANCE and p.source == "brave" and not p.year:
-                return None            # decades too young: an old photo or someone else, not "now"
-            s -= max(0.0, gap - 8) * 2.5
+            # The age model reads people over 60 as 10-15 years younger than they are, so they get more room.
+            too_young = 2 * AGE_TOLERANCE if end - member.born >= 60 else 20
+            if gap >= too_young and p.source == "brave" and not p.year:
+                return None            # far too young: an old photo or someone else, not "now"
+            # Every year younger costs: of two photos with the same evidence, the older-looking one is
+            # the later one. (A free 8 years plus a bonus for matching the headshots let sharp OLD photos
+            # win the "now" slot, Dec 14: the headshots are mostly old, so old photos match them best.)
+            if gap >= 20 and not p.year and p.likely_year:
+                s = min(s, 20.0)       # the page names a recent year but the face says otherwise: a throwback
+            s -= max(0.0, gap) * 2
         if p.source == "tmdb_still":
             s -= 10                    # in costume and make-up: a real-life photo is better
-        return s + self._quality(p)
+        return s + min(p.px or 480, 800) / 80          # sharpness only: the face match is a gate here
 
     def prime_score(self, member: CastMember, p: Photo, lo: int, hi: int) -> float | None:
         """How good a "peak" photo this is. lo..hi is the decade holding most of their 20s. Dated evidence

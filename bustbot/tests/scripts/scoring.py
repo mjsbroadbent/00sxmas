@@ -23,6 +23,11 @@ assert best(m, [ph("commons", Y, looks=60), web_now], r) == 0  # a dated photo f
 assert best(m, [c2020, head], r) == 0
 assert best(m, [still, ph("commons", Y - 1, looks=62)], r) == 1   # real-life photo over a film still, same year
 assert best(m, [head, ph("commons", 2012, looks=52)], r) == 1     # nothing recent: the later-looking one
+# two undated web photos: the older-looking one is the later one, however sharp and well-matched the other is
+assert best(m, [ph("brave", looks=46, match=0.9, px=800), ph("brave", looks=60, match=0.35, px=420)], r) == 1
+assert best(m, [ph("brave", likely=Y, looks=44, match=0.9, px=800), ph("brave", looks=61, match=0.35)], r) == 1  # a throwback in a new article
+y = S.CastMember("E F", born=Y - 50)
+assert r(y, ph("brave", looks=29)) is None and r(y, ph("brave", looks=38)) is not None   # under 60: 20+ years too young is out
 # ---- recent, died 1995 aged 70: as late as possible
 d = S.CastMember("C D", born=1925, died=1995)
 assert best(d, [ph("commons", 1960, looks=36), ph("commons", 1988, looks=60), ph("tmdb", looks=45)], r) == 1
